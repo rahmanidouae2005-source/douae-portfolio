@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Douae Rahmani — Génie Financier · Actuariat &amp; Finance</title>
+  <meta name="description" content="Portfolio de Douae Rahmani, élève-ingénieure en 5e année de Génie Financier (Actuariat &amp; Finance) à l'EMSI Tanger. Modélisation actuarielle, pricing, gestion des risques et finance d'entreprise. Recherche stage PFE (Février 2027)." />
+  <meta property="og:title" content="Douae Rahmani — Génie Financier · Actuariat &amp; Finance" />
+  <meta property="og:description" content="Portfolio bilingue FR/EN avec laboratoire quantitatif interactif (GLM Non-Vie, Black-Scholes &amp; Monte Carlo, VaR/CVaR, Financement d'infrastructures), parcours et projets." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://rahmanidouae2005-source.github.io/douae-portfolio/" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0d12'/%3E%3Crect x='2' y='2' width='60' height='60' rx='12' fill='none' stroke='%23d4b475' stroke-width='2.5'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-family='Georgia,serif' font-size='28' fill='%23d4b475'%3EDR%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="grid-backdrop" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand" aria-label="Douae Rahmani">
+        <span class="brand-mark">DR</span>
+        <span class="brand-name">Douae Rahmani</span>
+      </a>
+
+      <nav class="main-nav" aria-label="Navigation principale">
+        <a href="#lab" data-i18n="nav.lab">Lab Quantitatif</a>
+        <a href="#experience" data-i18n="nav.experience">Parcours</a>
+        <a href="#projects" data-i18n="nav.projects">Projets</a>
+        <a href="#distinctions" data-i18n="nav.distinctions">Distinctions</a>
+        <a href="#skills" data-i18n="nav.skills">Compétences</a>
+        <a href="#contact" data-i18n="nav.contact">Contact</a>
+      </nav>
+
+      <div class="header-actions">
+        <div class="lang-toggle" role="group" aria-label="Language switcher">
+          <button type="button" class="lang-btn active" data-lang="fr" aria-pressed="true">FR</button>
+          <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+        <a href="#contact" class="btn btn-sm btn-gold" data-i18n="nav.cta">PFE · Fév. 2027</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero container">
+      <div class="hero-top">
+        <div class="status-pill">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span data-i18n="hero.status">Ouverte au stage PFE · Février 2027 (4 mois)</span>
+        </div>
+        <span class="mono-tag">TANGER · MAROC · ACTUARIAT &amp; FINANCE</span>
+      </div>
+
+      <h1 class="hero-title">
+        <span data-i18n="hero.headlinePrefix">Je conçois des modèles financiers et actuariels qui</span>
+        <span class="rotating-wrap">
+          <span id="rotating-phrase" class="rotating-phrase">quantifient le risque.</span>
+          <span class="caret" aria-hidden="true"></span>
+        </span>
+      </h1>
+
+      <p class="hero-bio" data-i18n="hero.bio">
+        Élève-ingénieure en 5e année de Génie Financier (option Actuariat &amp; Finance) à l’EMSI Tanger.
+        Formée aux mathématiques actuarielles, à l’assurance vie &amp; non-vie, à la gestion des risques et au diagnostic financier,
+        j’allie rigueur quantitative (Python, R, Excel, SPSS) et vision métier pour éclairer la décision.
+      </p>
+
+      <div class="hero-cta">
+        <a href="#lab" class="btn btn-gold" data-i18n="hero.ctaLab">Explorer le Lab Quantitatif ↓</a>
+        <a href="mailto:rahmanidouae2005@gmail.com" class="btn btn-ghost" data-i18n="hero.ctaEmail">Me contacter</a>
+        <a href="https://github.com/rahmanidouae2005-source" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">GitHub ↗</a>
+        <a href="https://www.linkedin.com/in/douae-rahmani-706a262aa/" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">LinkedIn ↗</a>
+      </div>
+
+      <div class="exec-strip" aria-label="Synthèse exécutive">
+        <div class="exec-cell">
+          <span class="exec-label" data-i18n="strip.todayLabel">Aujourd’hui</span>
+          <p class="exec-value" data-i18n="strip.todayValue">5e année Génie Financier · Recherche PFE (Fév. 2027)</p>
+        </div>
+        <div class="exec-cell">
+          <span class="exec-label" data-i18n="strip.beforeLabel">Avant</span>
+          <p class="exec-value" data-i18n="strip.beforeValue">Tanger Med (TMSA) · DRI Tanger · STM</p>
+        </div>
+        <div class="exec-cell">
+          <span class="exec-label" data-i18n="strip.eduLabel">Formation</span>
+          <p class="exec-value" data-i18n="strip.eduValue">Cycle Ingénieur Actuariat &amp; Finance, EMSI ’27</p>
+        </div>
+        <div class="exec-cell">
+          <span class="exec-label" data-i18n="strip.specLabel">Spécialités</span>
+          <p class="exec-value" data-i18n="strip.specValue">Actuariat · Risques · Valorisation · Python / R</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="lab" class="section container">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow" data-i18n="lab.eyebrow">01 · LABORATOIRE INTERACTIF</span>
+          <h2 class="section-title" data-i18n="lab.title">Finance &amp; Actuariat en direct</h2>
+        </div>
+        <p class="section-subtitle" data-i18n="lab.subtitle">
+          Quatre modèles exécutés en temps réel dans votre navigateur — tarification GLM, pricing d’options, risque de queue et financement d’infrastructure.
+        </p>
+      </div>
+
+      <div class="disclaimer-bar" role="note">
+        <span class="mono-badge" data-i18n="lab.badge">SIMULATION</span>
+        <span data-i18n="lab.disclaimer">Données simulées à titre illustratif — ces simulateurs démontrent des méthodologies actuarielles et financières et ne reflètent aucune donnée confidentielle d’entreprise.</span>
+      </div>
+
+      <div class="lab-tabs" role="tablist" aria-label="Simulateurs financiers">
+        <button type="button" class="lab-tab active" role="tab" aria-selected="true" data-tab="glm">
+          <span class="tab-num">01</span>
+          <span data-i18n="lab.tabs.glm">Tarification GLM Non-Vie</span>
+        </button>
+        <button type="button" class="lab-tab" role="tab" aria-selected="false" data-tab="bs">
+          <span class="tab-num">02</span>
+          <span data-i18n="lab.tabs.bs">Black-Scholes &amp; Monte Carlo</span>
+        </button>
+        <button type="button" class="lab-tab" role="tab" aria-selected="false" data-tab="var">
+          <span class="tab-num">03</span>
+          <span data-i18n="lab.tabs.var">Risque · VaR &amp; CVaR</span>
+        </button>
+        <button type="button" class="lab-tab" role="tab" aria-selected="false" data-tab="infra">
+          <span class="tab-num">04</span>
+          <span data-i18n="lab.tabs.infra">Infrastructure · VAN / TRI / DSCR</span>
+        </button>
+      </div>
+
+      <article class="lab-panel active" id="panel-glm" role="tabpanel">
+        <div class="lab-grid">
+          <div class="lab-controls">
+            <h3 class="lab-card-title" data-i18n="glm.title">Tarification Auto · Modèle GLM (Fréquence × Coût)</h3>
+            <p class="lab-card-desc" data-i18n="glm.desc">
+              Modèle multiplicatif Poisson (fréquence) × Gamma (sévérité). Ajustez le profil de risque pour observer l’impact immédiat sur la prime pure.
+            </p>
+
+            <div class="control-group">
+              <div class="control-head">
+                <label for="glm-bm" data-i18n="glm.bm">Coefficient Bonus-Malus (CRM)</label>
+                <span class="mono-val" id="glm-bm-val">0.85</span>
+              </div>
+              <input type="range" id="glm-bm" min="0.50" max="1.50" step="0.05" value="0.85" />
+            </div>
+
+            <div class="control-group">
+              <div class="control-head">
+                <label for="glm-age" data-i18n="glm.age">Âge du conducteur</label>
+                <span class="mono-val" id="glm-age-val">32 ans</span>
+              </div>
+              <input type="range" id="glm-age" min="19" max="70" step="1" value="32" />
+            </div>
+
+            <div class="control-group">
+              <div class="control-head">
+                <label for="glm-power" data-i18n="glm.power">Puissance fiscale</label>
+                <span class="mono-val" id="glm-power-val">7 CV</span>
+              </div>
+              <input type="range" id="glm-power" min="4" max="14" step="1" value="7" />
+            </div>
+
+            <div class="kpi-grid">
+              <div class="kpi-box">
+                <span class="kpi-label" data-i18n="glm.kpiFreq">Fréquence (λ)</span>
+                <span class="kpi-value" id="glm-out-freq">6.8%</span>
+              </div>
+              <div class="kpi-box">
+                <span class="kpi-label" data-i18n="glm.kpiSev">Coût moyen (μ)</span>
+                <span class="kpi-value" id="glm-out-sev">14 200 MAD</span>
+              </div>
+              <div class="kpi-box highlight">
+                <span class="kpi-label" data-i18n="glm.kpiPure">Prime pure</span>
+                <span class="kpi-value" id="glm-out-pure">966 MAD</span>
+              </div>
+              <div class="kpi-box">
+                <span class="kpi-label" data-i18n="glm.kpiComm">Prime commerciale (+22%)</span>
+                <span class="kpi-value" id="glm-out-comm">1 178 MAD</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="lab-visual">
+            <div class="visual-header">
+              <span class="mono-caption" data-i18n="glm.chartTitle">Courbe de prime pure par tranche d’âge (MAD)</span>
+              <span class="sim-pill" data-i18n="lab.simTag">Données simulées · illustratif</span>
+            </div>
+            <svg id="svg-glm" class="chart-svg" viewBox="0 0 600 320" role="img" aria-label="Courbe GLM prime pure"></svg>
+          </div>
+        </div>
+      </article>
+
+      <article class="lab-panel" id="panel-bs" role="tabpanel">
+        <div class="lab-grid">
+          <div class="lab-controls">
+            <h3 class="lab-card-title" data-i18n="bs.title">Pricing d’Options · Black-Scholes &amp; Monte Carlo</h3>
+            <p class="lab-card-desc" data-i18n="bs.desc">
+              Valorisation analytique Call/Put européen (r = 3,5 %), calcul des Grecs et trajectoires simulées par mouvement brownien géométrique (GBM).
+            </p>
+
+            <div class="control-group">
+              <div class="control-head">
+                <label for="bs-spot" data-i18n="bs.spot">Cours Spot (S₀)</label>
+                <span class="mono-val" id="bs-spot-val">100</span>
+              </div>
+              <input type="range" id="bs-spot" min="60" max="140" step="1" value="100" />
+            </div>
+
+            <div class="control-group">
+              <div class="control-head">
+                <label for="bs-strike" data-i18n="bs.strike">Prix d’exercice Strike (K)</label>
+                <span class="mono-val" id="bs-strike-val">100</span>
+              </div>
+              <input type="range" id="bs-strike" min="60" max="140" step="1" value="100" />
+            </div>
+
+            <div class="control-group">
+              <div class="control-head">
+                <label for="bs-vol" data-i18n="bs.vol">Volatilité (σ)</label>
+                <span class="mono-val" id="bs-vol-val">24%</span>
+              </div>
+              <input type="range" id="bs-vol" min="10" max="60" step="1" value="24" />
+            </div>
+
+            <div class="control-group">
+              <div class="control-head">
+                <label for="bs-mat" data-i18n="bs.mat">Maturité (T)</label>
+                <span class="mono-val" id="bs-mat-val">1.00 an</span>
+              </div>
+              <input type="range" id="bs-mat" min="0.25" max="2.00" step="0.25" value="1.00" />
+            </div>
+
+            <div class="kpi-grid">
+              <div class="kpi-box highlight">
+                <span class="kpi-label">Call (BS)</span>
+                <span class="kpi-value" id="bs-out-call">11.24</span>
+              </div>
+              <div class="kpi-box">
+                <span class="kpi-label">Put (BS)</span>
+                <span class="kpi-value" id="bs-out-put">7.80</span>
+              </div>
+              <div class="kpi-box">
+                <span class="kpi-label">Delta (Δ) / Gamma (Γ)</span>
+                <span class="kpi-value" id="bs-out-dg">0.60 / 0.016</span>
+              </div>
+              <div class="kpi-box">
+                <span class="kpi-label">Vega (ν · +1% σ)</span>
+                <span class="kpi-value" id="bs-out-vega">0.38</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="lab-visual">
+            <div class="visual-header">
+              <span class="mono-caption" data-i18n="bs.chartTitle">Trajectoires GBM simulées (24 chemins + Strike K)</span>
+              <div class="visual-actions">
+                <button type="button" id="bs-resim" class="btn-mini" data-i18n="bs.resim">Resimuler</button>
+                <span class="sim-pill" data-i18n="lab.simTag">Données simulées · illustratif</span>
+              </div>
+            </div>
+            <svg id="svg-bs" class="chart-svg" viewBox="0 0 600 320" role="img" aria-label="Trajectoires Monte Carlo GBM"></svg>
+          </div>
+        </div>
+      </article>
+
+      <article class="lab-panel" id="panel-var" role="tabpanel">
+        <div class="lab-grid">
+          <div class="lab-controls">
+            <h3 class="lab-card-title" data-i18n="var.title">Gestion des Risques · VaR &amp; CVaR (Expected Shortfall)</h3>
+            <p class="lab-card-desc" data-i18n="var.desc">
+              Quantification du risque de perte extrême sur un portefeuille financier selon le niveau de confiance (95 % ou 99 %) et la volatilité annuelle.
+            </p>
+
+            <div class="control-group">
+              <div class="control-head">
+                <label data-i18n="var.conf">Niveau de confiance</label>
+                <div class="seg-toggle" role="group" aria-label="Confidence level">
+                  <button type="button" class="seg-btn active" data-conf="95">95%</button>
+                  <button type="button" class="seg-btn" data-conf="99">99%</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-head">
+                <label for="var-vol" data-i18n="var.vol">Volatilité annuelle du portefeuille</label>
+                <span class="mono-val" id="var-vol-val">18%</span>
+              </div>
+              <input type="range" id="var-vol" min="8" max="36" step="1" value="18" />
+            </div>
+
+            <div class="control-group">
+              <div class="control-head">
+                <label for="var-port" data-i18n="var.port">Valeur du portefeuille</label>
+                <span class="mono-val" id="var-port-val">5.0 M MAD</span>
+              </div>
+              <input type="range" id="var-port" min="1" max="10" step="0.5" value="5" />
+            </div>
+
+            <div class="kpi-grid">
+              <div class="kpi-box danger">
+                <span class="kpi-label" data-i18n="var.kpiVar1d">VaR 1 jour</span>
+                <span class="kpi-value" id="var-out-1d">-93 k MAD</span>
+              </div>
+              <div class="kpi-box danger">
+                <span class="kpi-label" data-i18n="var.kpiCvar1d">CVaR / ES 1 jour</span>
+                <span class="kpi-value" id="var-out-cvar">-117 k MAD</span>
+              </div>
+              <div class="kpi-box">
+                <span class="kpi-label" data-i18n="var.kpiVar10d">VaR 10 jours (Bâle)</span>
+                <span class="kpi-value" id="var-out-10d">-295 k MAD</span>
+              </div>
+              <div class="kpi-box">
+                <span class="kpi-label" data-i18n="var.kpiRatio">Ratio CVaR / VaR</span>
+                <span class="kpi-value" id="var-out-ratio">1.25×</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="lab-visual">
+            <div class="visual-header">
+              <span class="mono-caption" data-i18n="var.chartTitle">Distribution des rendements journaliers &amp; queue de risque</span>
+              <span class="sim-pill" data-i18n="lab.simTag">Données simulées · illustratif</span>
+            </div>
+            <svg id="svg-var" class="chart-svg" viewBox="0 0 600 320" role="img" aria-label="Distribution VaR et CVaR"></svg>
+          </div>
+        </div>
+      </article>
+
+      <article class="lab-panel" id="panel-infra" role="tabpanel">
+        <div class="lab-grid">
+          <div class="lab-controls">
+            <h3 class="lab-card-title" data-i18n="infra.title">Financement d’Infrastructures · Sensibilité VAN / TRI &amp; DSCR</h3>
+            <p class="lab-card-desc" data-i18n="infra.desc">
+              Modèle illustratif de financement de projet sur 10 ans (CAPEX 100 MMAD) : testez le levier dette/fonds propres et le WACC sur la rentabilité et la couverture de dette.
+            </p>
+
+            <div class="control-group">
+              <div class="control-head">
+                <label for="infra-debt" data-i18n="infra.debt">Part de dette (Levier)</label>
+                <span class="mono-val" id="infra-debt-val">65%</span>
+              </div>
+              <input type="range" id="infra-debt" min="30" max="80" step="5" value="65" />
+            </div>
+
+            <div class="control-group">
+              <div class="control-head">
+                <label for="infra-wacc" data-i18n="infra.wacc">Taux d’actualisation (WACC)</label>
+                <span class="mono-val" id="infra-wacc-val">8.5%</span>
+              </div>
+              <input type="range" id="infra-wacc" min="6.0" max="13.0" step="0.5" value="8.5" />
+            </div>
+
+            <div class="control-group">
+              <div class="control-head">
+                <label for="infra-growth" data-i18n="infra.growth">Croissance annuelle EBITDA</label>
+                <span class="mono-val" id="infra-growth-val">+3.0%</span>
+              </div>
+              <input type="range" id="infra-growth" min="-2.0" max="6.0" step="0.5" value="3.0" />
+            </div>
+
+            <div class="kpi-grid">
+              <div class="kpi-box highlight">
+                <span class="kpi-label" data-i18n="infra.kpiNpv">VAN Projet (NPV)</span>
+                <span class="kpi-value" id="infra-out-npv">+18.4 MMAD</span>
+              </div>
+              <div class="kpi-box">
+                <span class="kpi-label" data-i18n="infra.kpiIrr">TRI Projet (IRR)</span>
+                <span class="kpi-value" id="infra-out-irr">11.8%</span>
+              </div>
+              <div class="kpi-box">
+                <span class="kpi-label" data-i18n="infra.kpiDscr">DSCR Minimum</span>
+                <span class="kpi-value" id="infra-out-dscr">1.58×</span>
+              </div>
+              <div class="kpi-box">
+                <span class="kpi-label" data-i18n="infra.kpiStatus">Couverture dette</span>
+                <span class="kpi-value" id="infra-out-status">Robuste</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="lab-visual">
+            <div class="visual-header">
+              <span class="mono-caption" data-i18n="infra.chartTitle">Cash-Flow disponible (CFADS) vs Service de la dette (10 ans)</span>
+              <span class="sim-pill" data-i18n="lab.simTag">Données simulées · illustratif</span>
+            </div>
+            <svg id="svg-infra" class="chart-svg" viewBox="0 0 600 320" role="img" aria-label="Cash flow et DSCR infrastructure"></svg>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section id="experience" class="section container">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow" data-i18n="exp.eyebrow">02 · PARCOURS</span>
+          <h2 class="section-title" data-i18n="exp.title">Expériences &amp; Formation</h2>
+        </div>
+        <p class="section-subtitle" data-i18n="exp.subtitle">
+          Trois stages complémentaires en analyse financière &amp; actuarielle, fiscalité et comptabilité, adossés à un cycle ingénieur en Génie Financier.
+        </p>
+      </div>
+
+      <div class="two-col-timeline">
+        <div class="timeline-col">
+          <h3 class="col-heading" data-i18n="exp.stagesTitle">Stages professionnels</h3>
+          <div class="timeline">
+            <article class="tl-item">
+              <div class="tl-meta">
+                <span class="tl-date" data-i18n="exp.tmsaDate">Juillet – Août 2026</span>
+                <span class="tl-loc">Tanger</span>
+              </div>
+              <h4 class="tl-role" data-i18n="exp.tmsaRole">Analyse Financière et Actuarielle</h4>
+              <p class="tl-org">Tanger Med Special Agency (TMSA)</p>
+              <ul class="tl-list">
+                <li data-i18n="exp.tmsa1">Analysé les états financiers et les ratios de performance ; assuré le suivi budgétaire et l’analyse des écarts.</li>
+                <li data-i18n="exp.tmsa2">Développé des modèles quantitatifs et actuariels sous Python (projections, évaluation des risques financiers).</li>
+                <li data-i18n="exp.tmsa3">Conçu des tableaux de bord et des reportings sous Excel (TCD, indicateurs clés de performance).</li>
+              </ul>
+            </article>
+
+            <article class="tl-item">
+              <div class="tl-meta">
+                <span class="tl-date" data-i18n="exp.driDate">Juillet 2025</span>
+                <span class="tl-loc">Tanger</span>
+              </div>
+              <h4 class="tl-role" data-i18n="exp.driRole">Fiscalité</h4>
+              <p class="tl-org" data-i18n="exp.driOrg">Direction Régionale des Impôts (DRI)</p>
+              <ul class="tl-list">
+                <li data-i18n="exp.dri1">Analysé et contrôlé les données fiscales à l’aide des applications SIMPL et SIT.</li>
+                <li data-i18n="exp.dri2">Vérifié les déclarations d’IS, de TVA et d’IR et détecté les incohérences.</li>
+                <li data-i18n="exp.dri3">Contribué au contrôle sur pièces : examen des justificatifs, préparation des dossiers et mise à jour des données contribuables.</li>
+              </ul>
+            </article>
+
+            <article class="tl-item">
+              <div class="tl-meta">
+                <span class="tl-date" data-i18n="exp.stmDate">Septembre 2024</span>
+                <span class="tl-loc">Tanger</span>
+              </div>
+              <h4 class="tl-role" data-i18n="exp.stmRole">Comptabilité Générale</h4>
+              <p class="tl-org">Société Tangéroise de Maintenance (STM)</p>
+              <ul class="tl-list">
+                <li data-i18n="exp.stm1">Saisi et traité les opérations de comptabilité générale sous Sage.</li>
+                <li data-i18n="exp.stm2">Préparé les déclarations fiscales mensuelles et édité les états fiscaux.</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+
+        <div class="timeline-col">
+          <h3 class="col-heading" data-i18n="exp.eduTitle">Formation académique</h3>
+          <div class="timeline">
+            <article class="tl-item">
+              <div class="tl-meta">
+                <span class="tl-date">2024 – 2027</span>
+                <span class="tl-loc">Tanger</span>
+              </div>
+              <h4 class="tl-role" data-i18n="exp.edu1Role">Cycle Ingénieur en Génie Financier · Option Actuariat &amp; Finance</h4>
+              <p class="tl-org">École Marocaine des Sciences de l’Ingénieur (EMSI)</p>
+              <p class="tl-desc" data-i18n="exp.edu1Desc">
+                5e année (5AF). Spécialisation en mathématiques actuarielles, assurance vie &amp; non-vie, modèles linéaires généralisés (GLM), pricing d’options, finance internationale et gestion des risques financiers.
+              </p>
+            </article>
+
+            <article class="tl-item">
+              <div class="tl-meta">
+                <span class="tl-date">2022 – 2024</span>
+                <span class="tl-loc">Tanger</span>
+              </div>
+              <h4 class="tl-role" data-i18n="exp.edu2Role">Cycle Préparatoire Intégré</h4>
+              <p class="tl-org">École Marocaine des Sciences de l’Ingénieur (EMSI)</p>
+              <p class="tl-desc" data-i18n="exp.edu2Desc">
+                Fondamentaux en mathématiques appliquées, probabilités, statistiques, algorithmique et bases de l’économie &amp; de la gestion.
+              </p>
+            </article>
+
+            <article class="tl-item">
+              <div class="tl-meta">
+                <span class="tl-date">2022</span>
+                <span class="tl-loc">Tanger</span>
+              </div>
+              <h4 class="tl-role" data-i18n="exp.edu3Role">Baccalauréat Sciences Physiques</h4>
+              <p class="tl-org">Lycée Moulay Abdelaziz</p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="projects" class="section container">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow" data-i18n="proj.eyebrow">03 · PROJETS ACADÉMIQUES</span>
+          <h2 class="section-title" data-i18n="proj.title">Études de cas &amp; Modélisation</h2>
+        </div>
+        <p class="section-subtitle" data-i18n="proj.subtitle">
+          Travaux menés à l’EMSI Tanger en ingénierie financière, économétrie de marché et diagnostic d’entreprises cotées marocaines.
+        </p>
+      </div>
+
+      <div class="cards-grid">
+        <article class="case-card">
+          <div class="case-top">
+            <span class="case-tag" data-i18n="proj.p1Tag">Ingénierie Financière</span>
+            <span class="case-date" data-i18n="proj.p1Date">Depuis sept. 2026</span>
+          </div>
+          <h3 class="case-title" data-i18n="proj.p1Title">Montage financier d’un projet d’investissement</h3>
+          <p class="case-desc" data-i18n="proj.p1Desc">
+            Évaluation des besoins de financement, comparaison et structuration des sources (fonds propres, dette bancaire, crédit-bail), élaboration du plan de financement, tableaux d’amortissement et analyse VAN / TRI et capacité de remboursement.
+          </p>
+          <div class="tag-row">
+            <span>VAN / TRI</span><span>Plan de financement</span><span>Crédit-bail</span><span>Excel</span>
+          </div>
+        </article>
+
+        <article class="case-card featured">
+          <div class="case-top">
+            <span class="case-tag" data-i18n="proj.p2Tag">Finance de Marché</span>
+            <span class="case-date" data-i18n="proj.p2Date">Nov. 2025 – Janv. 2026</span>
+          </div>
+          <h3 class="case-title" data-i18n="proj.p2Title">Étude d’événement : impact de l’IPO de Cash Plus</h3>
+          <p class="case-desc" data-i18n="proj.p2Desc">
+            Analyse de l’impact de l’introduction en bourse de Cash Plus sur 12 institutions financières cotées : estimation des rendements anormaux (AR, CAR, CAAR) via le CAPM et tests de significativité (Patell, Kolari-Pynnönen) ; réaction modérée à court terme, sans impact significatif à moyen terme.
+          </p>
+          <div class="tag-row">
+            <span>CAPM</span><span>AR / CAR / CAAR</span><span>Patell</span><span>Kolari-Pynnönen</span>
+          </div>
+        </article>
+
+        <article class="case-card">
+          <div class="case-top">
+            <span class="case-tag" data-i18n="proj.p3Tag">Diagnostic Financier</span>
+            <span class="case-date" data-i18n="proj.p3Date">Fév. – Juin 2025</span>
+          </div>
+          <h3 class="case-title" data-i18n="proj.p3Title">Diagnostic financier complet du groupe OCP</h3>
+          <p class="case-desc" data-i18n="proj.p3Desc">
+            Analyse approfondie de la structure financière, de la rentabilité, de la trésorerie et du besoin en fonds de roulement (BFR) ; élaboration d’un plan de financement et d’un budget prévisionnel.
+          </p>
+          <div class="tag-row">
+            <span>BFR &amp; Trésorerie</span><span>Ratios</span><span>Budget prévisionnel</span>
+          </div>
+        </article>
+
+        <article class="case-card">
+          <div class="case-top">
+            <span class="case-tag" data-i18n="proj.p4Tag">Stratégie &amp; Business Plan</span>
+            <span class="case-date" data-i18n="proj.p4Date">Fév. – Juin 2026</span>
+          </div>
+          <h3 class="case-title" data-i18n="proj.p4Title">Entrepreneuriat — Création d’entreprise</h3>
+          <p class="case-desc" data-i18n="proj.p4Desc">
+            Structuration complète d’un projet de création d’entreprise : étude de marché, business model, business plan et prévisions financières pluriannuelles.
+          </p>
+          <div class="tag-row">
+            <span>Business Plan</span><span>Étude de marché</span><span>Prévisions</span>
+          </div>
+        </article>
+
+        <article class="case-card">
+          <div class="case-top">
+            <span class="case-tag" data-i18n="proj.p5Tag">Analyse Financière</span>
+            <span class="case-date" data-i18n="proj.p5Date">Fév. – Juin 2024</span>
+          </div>
+          <h3 class="case-title" data-i18n="proj.p5Title">Analyse financière du groupe Akdital</h3>
+          <p class="case-desc" data-i18n="proj.p5Desc">
+            Étude des états financiers, calcul et interprétation des ratios clés, évaluation de la performance opérationnelle et du positionnement concurrentiel dans le secteur privé de la santé au Maroc.
+          </p>
+          <div class="tag-row">
+            <span>États financiers</span><span>Ratios</span><span>Positionnement</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="distinctions" class="section container">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow" data-i18n="dist.eyebrow">04 · DISTINCTIONS &amp; CERTIFICATIONS</span>
+          <h2 class="section-title" data-i18n="dist.title">Reconnaissance, Formations &amp; Engagements</h2>
+        </div>
+      </div>
+
+      <div class="distinction-banner-grid">
+        <article class="award-card">
+          <span class="award-badge" data-i18n="dist.a1Badge">DISTINCTION · NOV. 2026</span>
+          <h3 class="award-title" data-i18n="dist.a1Title">3e place — Olympiades du Forum Assur’Carrière 2026</h3>
+          <p class="award-desc" data-i18n="dist.a1Desc">
+            Classée parmi les lauréats des Olympiades organisées par la Fédération Marocaine de l’Assurance (FMA) à Casablanca, prix remis par Atlantic Re.
+          </p>
+        </article>
+
+        <article class="award-card">
+          <span class="award-badge" data-i18n="dist.a2Badge">EXPOSITION INTERNATIONALE · NOV. 2026</span>
+          <h3 class="award-title" data-i18n="dist.a2Title">18e Forum International MEDays — Tanger</h3>
+          <p class="award-desc" data-i18n="dist.a2Desc">
+            Participation à la 18e édition du Forum International MEDays à Tanger (25–28 novembre 2026), espace de dialogue économique, géopolitique et financier international.
+          </p>
+        </article>
+      </div>
+
+      <div class="two-col-extra">
+        <div class="panel-box">
+          <h3 class="col-heading" data-i18n="dist.certsTitle">Certifications vérifiées</h3>
+          <ul class="clean-list">
+            <li><strong>Python for Data Science, AI &amp; Development</strong> — IBM (Coursera)</li>
+            <li><strong>Corporate Finance II: Financing Investments and Managing Risk</strong> — University of Illinois Urbana-Champaign (Coursera)</li>
+            <li><strong>Complete Insurance Operations &amp; Risk Management</strong> — EDUCBA (Coursera)</li>
+            <li><strong>Foundations of Business Strategy</strong> — University of Virginia (Coursera)</li>
+            <li><strong data-i18n="dist.certOfppt">Certificat de formation qualifiante : Accueil professionnel, Interculturalité et Leadership citoyen</strong> — OFPPT</li>
+          </ul>
+        </div>
+
+        <div class="panel-box">
+          <h3 class="col-heading" data-i18n="dist.engTitle">Leadership &amp; Engagements</h3>
+          <ul class="clean-list">
+            <li data-i18n="dist.e1"><strong>Ambassadrice</strong> — Centre de Carrière EMSI Tanger (depuis oct. 2024)</li>
+            <li data-i18n="dist.e2"><strong>Responsable financière</strong> — Bureau des Étudiants (BDE) EMSI Tanger (depuis oct. 2023)</li>
+            <li data-i18n="dist.e3"><strong>Bénévole Impact social</strong> — Lions Club Tanger EMSI (depuis oct. 2024)</li>
+            <li data-i18n="dist.e4"><strong>Superviseure des opérations les jours de match</strong> — Ittihad Riadi de Tanger (IRT) (depuis fév. 2026)</li>
+            <li data-i18n="dist.e5"><strong>Bénévole Cérémonies officielles</strong> — Confédération Africaine de Football (CAF), CAN 2025 (déc. 2025 – janv. 2026)</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="skills" class="section container">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow" data-i18n="skills.eyebrow">05 · COMPÉTENCES</span>
+          <h2 class="section-title" data-i18n="skills.title">Matrice Technique &amp; Langues</h2>
+        </div>
+      </div>
+
+      <div class="skills-grid">
+        <div class="skill-card">
+          <h3 data-i18n="skills.s1Title">Finance d’entreprise</h3>
+          <div class="chip-list">
+            <span data-i18n="skills.c1">Diagnostic financier</span>
+            <span data-i18n="skills.c2">Modélisation financière</span>
+            <span>Valorisation (DCF, Multiples)</span>
+            <span>VAN &amp; TRI</span>
+            <span data-i18n="skills.c3">Montage &amp; Ingénierie financière</span>
+            <span data-i18n="skills.c4">Finance internationale</span>
+          </div>
+        </div>
+
+        <div class="skill-card">
+          <h3 data-i18n="skills.s2Title">Actuariat &amp; Gestion des risques</h3>
+          <div class="chip-list">
+            <span data-i18n="skills.c5">Mathématiques actuarielles</span>
+            <span data-i18n="skills.c6">Assurance Vie &amp; Non-Vie</span>
+            <span>Modèles Linéaires Généralisés (GLM)</span>
+            <span data-i18n="skills.c7">Analyse des données discrètes</span>
+            <span data-i18n="skills.c8">Gestion des risques financiers</span>
+            <span data-i18n="skills.c9">Réglementation banques &amp; assurances</span>
+          </div>
+        </div>
+
+        <div class="skill-card">
+          <h3 data-i18n="skills.s3Title">Contrôle, Comptabilité &amp; Fiscalité</h3>
+          <div class="chip-list">
+            <span data-i18n="skills.c10">Budgets &amp; Analyse des écarts</span>
+            <span data-i18n="skills.c11">Comptabilité analytique</span>
+            <span data-i18n="skills.c12">Tableaux de bord &amp; Audit processus</span>
+            <span>CGNC &amp; Consolidation</span>
+            <span data-i18n="skills.c13">Fiscalité marocaine (IS, TVA, IR)</span>
+          </div>
+        </div>
+
+        <div class="skill-card">
+          <h3 data-i18n="skills.s4Title">Data &amp; Outils</h3>
+          <div class="chip-list">
+            <span>Python (Pandas, NumPy)</span>
+            <span>R</span>
+            <span data-i18n="skills.c14">Excel avancé (TCD, modélisation)</span>
+            <span>SPSS</span>
+            <span>Sage</span>
+            <span>SIMPL</span>
+            <span>Word &amp; PowerPoint</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="languages-bar">
+        <div class="lang-item">
+          <span class="lang-code">AR</span>
+          <div>
+            <strong data-i18n="skills.ar">Arabe</strong>
+            <span data-i18n="skills.arLevel">Langue maternelle</span>
+          </div>
+        </div>
+        <div class="lang-item">
+          <span class="lang-code">FR</span>
+          <div>
+            <strong data-i18n="skills.fr">Français</strong>
+            <span data-i18n="skills.frLevel">Avancé · C1</span>
+          </div>
+        </div>
+        <div class="lang-item">
+          <span class="lang-code">EN</span>
+          <div>
+            <strong data-i18n="skills.en">Anglais</strong>
+            <span data-i18n="skills.enLevel">Avancé · C1</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact" class="section container">
+      <div class="contact-card">
+        <div class="contact-copy">
+          <span class="eyebrow" data-i18n="contact.eyebrow">06 · CONTACT</span>
+          <h2 class="section-title" data-i18n="contact.title">Échangeons autour d’un stage PFE</h2>
+          <p class="contact-desc" data-i18n="contact.desc">
+            Disponible à partir du 1er février 2027 pour un stage de fin d’études de 4 mois en actuariat, finance d’entreprise, analyse quantitative ou gestion des risques.
+          </p>
+        </div>
+
+        <div class="contact-grid">
+          <div class="contact-box">
+            <span class="contact-label">Email</span>
+            <div class="copy-row">
+              <a href="mailto:rahmanidouae2005@gmail.com" class="contact-link">rahmanidouae2005@gmail.com</a>
+              <button type="button" id="copy-email" class="btn-mini" data-i18n="contact.copy">Copier</button>
+            </div>
+          </div>
+
+          <div class="contact-box">
+            <span class="contact-label" data-i18n="contact.phoneLabel">Téléphone</span>
+            <a href="tel:+212671245271" class="contact-link">+212 671 245 271</a>
+          </div>
+
+          <div class="contact-box">
+            <span class="contact-label" data-i18n="contact.locLabel">Localisation</span>
+            <span class="contact-link" data-i18n="contact.locVal">Tanger, Maroc</span>
+          </div>
+
+          <div class="contact-box">
+            <span class="contact-label" data-i18n="contact.linksLabel">Profils</span>
+            <div class="social-links">
+              <a href="https://github.com/rahmanidouae2005-source" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+              <a href="https://www.linkedin.com/in/douae-rahmani-706a262aa/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>© 2026 Douae Rahmani</span>
+      <span class="footer-note" data-i18n="footer.note">Génie Financier · Actuariat &amp; Finance · EMSI Tanger</span>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
