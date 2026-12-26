@@ -1,761 +1,3236 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Douae Rahmani — Génie Financier · Actuariat &amp; Finance</title>
-  <meta name="description" content="Portfolio de Douae Rahmani, élève-ingénieure en 5e année de Génie Financier (Actuariat &amp; Finance) à l'EMSI Tanger. Modélisation actuarielle, pricing, gestion des risques et finance d'entreprise. Recherche stage PFE (Février 2027)." />
-  <meta property="og:title" content="Douae Rahmani — Génie Financier · Actuariat &amp; Finance" />
-  <meta property="og:description" content="Portfolio bilingue FR/EN avec laboratoire quantitatif interactif (GLM Non-Vie, Black-Scholes &amp; Monte Carlo, VaR/CVaR, Financement d'infrastructures), parcours et projets." />
+  <title>Douae Rahmani — Génie Financier, Actuariat &amp; Finance</title>
+  <meta name="description" content="Portfolio de Douae Rahmani, élève-ingénieure en Génie Financier (Actuariat &amp; Finance, EMSI Tanger). Disponible pour un stage PFE de 4 mois dès le 1er février 2027." />
+  <meta property="og:title" content="Douae Rahmani — Génie Financier, Actuariat &amp; Finance" />
+  <meta property="og:description" content="Je mesure le risque pour éclairer la décision. Actuariat &amp; gestion des risques, finance quantitative, financement d'entreprise. Disponible PFE 4 mois dès le 1er février 2027." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://rahmanidouae2005-source.github.io/douae-portfolio/" />
+  <meta name="theme-color" content="#F8F5EF" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23F8F5EF'/%3E%3Cpath d='M8 46 Q22 46 28 24 T48 44 L56 46' fill='none' stroke='%231A1917' stroke-width='3.5' stroke-linecap='round'/%3E%3Ccircle cx='21' cy='38' r='4.5' fill='%23C2412D'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0d12'/%3E%3Crect x='2' y='2' width='60' height='60' rx='12' fill='none' stroke='%23d4b475' stroke-width='2.5'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-family='Georgia,serif' font-size='28' fill='%23d4b475'%3EDR%3C/text%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="styles.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* =========================================================================
+       CONCEPT 1 — LA COURBE VIVANTE
+       Éditorial lumineux & luxe discret
+       ========================================================================= */
+    :root {
+      --bg: #F8F5EF;
+      --surface: #EFEAE0;
+      --surface-elev: #FFFFFF;
+      --ink: #1A1917;
+      --muted: #635F58;
+      --accent: #C2412D;
+      --accent-soft: rgba(194, 65, 45, 0.14);
+      --accent-faint: rgba(194, 65, 45, 0.06);
+      --rule: rgba(26, 25, 23, 0.14);
+      --rule-strong: rgba(26, 25, 23, 0.28);
+      --serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+      --sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --max-w: 1320px;
+      --gutter: clamp(1.25rem, 4vw, 3.5rem);
+      --radius: 2px;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    html[data-theme="dark"] {
+      --bg: #141311;
+      --surface: #1F1D1A;
+      --surface-elev: #26231F;
+      --ink: #F3EFE7;
+      --muted: #A8A298;
+      --accent: #E05A45;
+      --accent-soft: rgba(224, 90, 69, 0.18);
+      --accent-faint: rgba(224, 90, 69, 0.08);
+      --rule: rgba(243, 239, 231, 0.14);
+      --rule-strong: rgba(243, 239, 231, 0.28);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: clip;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 16px;
+      line-height: 1.65;
+      transition: background-color 0.35s var(--ease), color 0.35s var(--ease);
+      overflow-x: clip;
+    }
+
+    ::selection {
+      background: var(--accent);
+      color: #F8F5EF;
+    }
+
+    img, svg, canvas {
+      display: block;
+      max-width: 100%;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    .skip-link {
+      position: absolute;
+      top: -100px;
+      left: 1rem;
+      z-index: 1000;
+      padding: 0.65rem 1.1rem;
+      background: var(--ink);
+      color: var(--bg);
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: top 0.2s ease;
+    }
+    .skip-link:focus {
+      top: 1rem;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--max-w);
+      margin-inline: auto;
+      padding-inline: var(--gutter);
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .placeholder-tag {
+      display: inline-block;
+      font-family: var(--sans);
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      border: 1px dashed var(--rule-strong);
+      padding: 0.1rem 0.45rem;
+      border-radius: var(--radius);
+    }
+
+    /* =========================================================================
+       MASTHEAD NAVIGATION
+       ========================================================================= */
+    .masthead {
+      position: sticky;
+      top: 0;
+      z-index: 90;
+      background-color: var(--bg);
+      border-bottom: 1px solid var(--rule);
+      transition: background-color 0.35s var(--ease), border-color 0.35s var(--ease);
+    }
+
+    .masthead-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      min-height: 68px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 0.65rem;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-family: var(--serif);
+      font-size: 1.45rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-meta {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--muted);
+      display: none;
+    }
+
+    @media (min-width: 1080px) {
+      .brand-meta { display: inline; }
+    }
+
+    .nav-links {
+      display: none;
+      align-items: center;
+      gap: 1.75rem;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    @media (min-width: 900px) {
+      .nav-links { display: flex; }
+    }
+
+    .nav-links a {
+      font-size: 0.82rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      position: relative;
+      padding-block: 0.25rem;
+      transition: color 0.25s ease;
+    }
+
+    .nav-links a::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 1px;
+      background: var(--accent);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.3s var(--ease);
+    }
+
+    .nav-links a:hover,
+    .nav-links a:focus-visible {
+      color: var(--ink);
+    }
+
+    .nav-links a:hover::after {
+      transform: scaleX(1);
+    }
+
+    .masthead-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-shrink: 0;
+    }
+
+    .ctrl-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      height: 34px;
+      padding: 0 0.7rem;
+      border: 1px solid var(--rule);
+      border-radius: var(--radius);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink);
+      transition: border-color 0.25s ease, background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .ctrl-btn:hover {
+      border-color: var(--ink);
+      background-color: var(--surface);
+    }
+
+    .menu-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border: 1px solid var(--rule);
+      border-radius: var(--radius);
+    }
+
+    @media (min-width: 900px) {
+      .menu-btn { display: none; }
+    }
+
+    .mobile-nav {
+      display: none;
+      border-top: 1px solid var(--rule);
+      padding: 1rem var(--gutter) 1.25rem;
+      background: var(--bg);
+    }
+
+    .mobile-nav.is-open {
+      display: block;
+    }
+
+    .mobile-nav ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .mobile-nav a {
+      display: block;
+      font-size: 0.92rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink);
+      padding-block: 0.25rem;
+    }
+
+    /* =========================================================================
+       HERO — PREMIER ÉCRAN & LA COURBE VIVANTE
+       ========================================================================= */
+    .hero {
+      padding-top: clamp(2.25rem, 5vw, 4.25rem);
+      padding-bottom: clamp(2.5rem, 5vw, 4.5rem);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .hero-top-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem 1.5rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--rule);
+      margin-bottom: clamp(2rem, 4vw, 3.25rem);
+    }
+
+    .availability-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 0.82rem;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      color: var(--ink);
+    }
+
+    .availability-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--accent);
+      flex-shrink: 0;
+      box-shadow: 0 0 0 4px var(--accent-soft);
+    }
+
+    .edition-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--muted);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: clamp(2.25rem, 4.5vw, 4rem);
+      align-items: end;
+    }
+
+    @media (min-width: 1024px) {
+      .hero-grid {
+        grid-template-columns: 1.15fr 0.85fr;
+        align-items: center;
+      }
+    }
+
+    .hero-kicker {
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--accent);
+      margin: 0 0 1.1rem;
+    }
+
+    .hero-title {
+      font-family: var(--serif);
+      font-weight: 500;
+      font-size: clamp(2.85rem, 6.4vw, 5.5rem);
+      line-height: 0.98;
+      letter-spacing: -0.025em;
+      margin: 0 0 1.5rem;
+      max-width: 15ch;
+    }
+
+    .hero-title em {
+      font-style: italic;
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    .hero-subtitle {
+      font-size: clamp(1rem, 1.35vw, 1.15rem);
+      line-height: 1.65;
+      color: var(--muted);
+      max-width: 52ch;
+      margin: 0 0 2.1rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.9rem;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 0.92rem 1.6rem;
+      background-color: var(--ink);
+      color: var(--bg);
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      border: 1px solid var(--ink);
+      border-radius: var(--radius);
+      transition: background-color 0.28s var(--ease), border-color 0.28s var(--ease), color 0.28s var(--ease), transform 0.28s var(--ease);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #F8F5EF;
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      padding: 0.92rem 1.45rem;
+      background-color: transparent;
+      color: var(--ink);
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      border: 1px solid var(--rule-strong);
+      border-radius: var(--radius);
+      transition: border-color 0.25s ease, background-color 0.25s ease, transform 0.25s ease;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--ink);
+      background-color: var(--surface);
+      transform: translateY(-1px);
+    }
+
+    /* Interactive Probability Curve Panel */
+    .curve-panel {
+      background-color: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius);
+      padding: clamp(1rem, 2.2vw, 1.5rem);
+      position: relative;
+      transition: background-color 0.35s var(--ease), border-color 0.35s var(--ease);
+    }
+
+    .curve-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 0.85rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .curve-law-kicker {
+      font-size: 0.68rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--accent);
+      display: block;
+      margin-bottom: 0.2rem;
+    }
+
+    .curve-law-title {
+      font-family: var(--serif);
+      font-size: 1.35rem;
+      font-weight: 600;
+      line-height: 1.15;
+      margin: 0;
+    }
+
+    .curve-hint {
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-align: right;
+      max-width: 18ch;
+      line-height: 1.35;
+    }
+
+    .curve-canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: clamp(210px, 28vw, 270px);
+      cursor: crosshair;
+      touch-action: none;
+      user-select: none;
+    }
+
+    #riskCurveCanvas {
+      width: 100%;
+      height: 100%;
+    }
+
+    .curve-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.5rem;
+      margin-top: 0.85rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--rule);
+    }
+
+    .curve-metric-label {
+      display: block;
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+    }
+
+    .curve-metric-val {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .curve-metric-val.is-accent {
+      color: var(--accent);
+    }
+
+    .curve-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: 0.9rem;
+    }
+
+    .preset-btn {
+      font-size: 0.72rem;
+      font-weight: 500;
+      padding: 0.35rem 0.65rem;
+      border: 1px solid var(--rule);
+      border-radius: var(--radius);
+      color: var(--muted);
+      transition: all 0.22s ease;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--ink);
+      color: var(--ink);
+    }
+
+    .preset-btn.is-active {
+      background-color: var(--ink);
+      border-color: var(--ink);
+      color: var(--bg);
+    }
+
+    /* 10-second HR summary ledger at bottom of Hero */
+    .hr-strip {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+      margin-top: clamp(2.25rem, 4.5vw, 3.75rem);
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--rule);
+    }
+
+    @media (min-width: 680px) {
+      .hr-strip {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .hr-strip {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1.5rem;
+      }
+    }
+
+    .hr-item-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--muted);
+      margin: 0 0 0.3rem;
+    }
+
+    .hr-item-val {
+      font-size: 0.92rem;
+      font-weight: 500;
+      color: var(--ink);
+      margin: 0;
+      line-height: 1.45;
+    }
+
+    /* =========================================================================
+       FLOATING SECTION-AWARE CURVE MONITOR (DESKTOP)
+       ========================================================================= */
+    .curve-dock {
+      display: none;
+    }
+
+    @media (min-width: 1200px) {
+      .curve-dock {
+        position: fixed;
+        right: 1.5rem;
+        bottom: 1.5rem;
+        z-index: 80;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.55rem 0.85rem;
+        background-color: var(--bg);
+        border: 1px solid var(--rule-strong);
+        border-radius: var(--radius);
+        box-shadow: 0 8px 24px rgba(26, 25, 23, 0.08);
+        opacity: 0;
+        pointer-events: none;
+        transform: translateY(8px);
+        transition: opacity 0.3s var(--ease), transform 0.3s var(--ease), background-color 0.35s var(--ease);
+      }
+
+      .curve-dock.is-visible {
+        opacity: 1;
+        pointer-events: auto;
+        transform: translateY(0);
+      }
+    }
+
+    .curve-dock-svg {
+      width: 66px;
+      height: 28px;
+      flex-shrink: 0;
+    }
+
+    .curve-dock-meta {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.25;
+    }
+
+    .curve-dock-kicker {
+      font-size: 0.62rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .curve-dock-name {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    /* =========================================================================
+       SECTION CHROME
+       ========================================================================= */
+    .section {
+      padding-block: clamp(3.5rem, 7vw, 6.5rem);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .section-head {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem 2rem;
+      margin-bottom: clamp(2.25rem, 4.5vw, 3.75rem);
+      align-items: end;
+    }
+
+    @media (min-width: 860px) {
+      .section-head {
+        grid-template-columns: 200px 1fr;
+      }
+    }
+
+    .section-index {
+      font-size: 0.76rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .section-index::before {
+      content: "";
+      width: 22px;
+      height: 1px;
+      background-color: var(--accent);
+    }
+
+    .section-title {
+      font-family: var(--serif);
+      font-weight: 500;
+      font-size: clamp(2.1rem, 4.2vw, 3.5rem);
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+
+    .section-lead {
+      font-size: 1rem;
+      color: var(--muted);
+      max-width: 60ch;
+      margin: 0.85rem 0 0;
+    }
+
+    /* =========================================================================
+       01 — PROJETS VEDETTES (ASYMMETRIC EDITORIAL LAYOUT)
+       ========================================================================= */
+    .projects-stack {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(2.5rem, 5vw, 4rem);
+    }
+
+    .project-article {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem 3rem;
+      padding-top: clamp(1.75rem, 3vw, 2.5rem);
+      border-top: 1px solid var(--rule-strong);
+    }
+
+    @media (min-width: 960px) {
+      .project-article.layout-lead {
+        grid-template-columns: 0.88fr 1.12fr;
+      }
+      .project-article.layout-offset {
+        grid-template-columns: 1.12fr 0.88fr;
+      }
+      .project-article.layout-offset .project-meta-col {
+        order: 2;
+      }
+      .project-article.layout-offset .project-body-col {
+        order: 1;
+      }
+    }
+
+    .project-num-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .project-num {
+      font-family: var(--serif);
+      font-size: 2.25rem;
+      font-weight: 500;
+      line-height: 1;
+      color: var(--accent);
+    }
+
+    .project-date {
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .project-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink);
+      background-color: var(--surface);
+      border: 1px solid var(--rule);
+      padding: 0.25rem 0.6rem;
+      border-radius: var(--radius);
+      margin-bottom: 0.9rem;
+    }
+
+    .project-title {
+      font-family: var(--serif);
+      font-size: clamp(1.7rem, 2.7vw, 2.35rem);
+      font-weight: 600;
+      line-height: 1.12;
+      letter-spacing: -0.015em;
+      margin: 0 0 0.55rem;
+    }
+
+    .project-org {
+      font-size: 0.92rem;
+      font-weight: 500;
+      color: var(--muted);
+      margin: 0 0 1.25rem;
+    }
+
+    .project-curve-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.74rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      padding: 0.35rem 0;
+      border-bottom: 1px solid transparent;
+      transition: border-color 0.2s ease;
+    }
+
+    .project-curve-link:hover {
+      border-bottom-color: var(--accent);
+    }
+
+    /* Problem -> Solution -> Role -> Result structured grid */
+    .psrr-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.15rem 1.75rem;
+    }
+
+    @media (min-width: 640px) {
+      .psrr-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .psrr-block {
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--rule);
+    }
+
+    .psrr-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--muted);
+      margin: 0 0 0.4rem;
+    }
+
+    .psrr-block.is-result .psrr-label {
+      color: var(--accent);
+    }
+
+    .psrr-text {
+      font-size: 0.93rem;
+      line-height: 1.6;
+      color: var(--ink);
+      margin: 0;
+    }
+
+    /* Expandable Technical Drawer */
+    .drawer-wrap {
+      margin-top: 1.35rem;
+      border-top: 1px solid var(--rule);
+      padding-top: 0.95rem;
+    }
+
+    .drawer-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink);
+      padding: 0.45rem 0.85rem;
+      border: 1px solid var(--rule-strong);
+      border-radius: var(--radius);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .drawer-toggle:hover {
+      background-color: var(--surface);
+      border-color: var(--ink);
+    }
+
+    .drawer-icon {
+      width: 14px;
+      height: 14px;
+      transition: transform 0.3s var(--ease);
+    }
+
+    .drawer-toggle[aria-expanded="true"] .drawer-icon {
+      transform: rotate(45deg);
+    }
+
+    .drawer-panel {
+      display: none;
+      margin-top: 1rem;
+      padding: 1.2rem 1.35rem;
+      background-color: var(--surface);
+      border-left: 2px solid var(--accent);
+    }
+
+    .drawer-panel.is-open {
+      display: block;
+    }
+
+    .drawer-list {
+      margin: 0;
+      padding-left: 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      font-size: 0.9rem;
+      color: var(--ink);
+    }
+
+    .drawer-list strong {
+      font-weight: 600;
+    }
+
+    /* Secondary Editorial Index */
+    .secondary-index {
+      margin-top: clamp(3rem, 6vw, 4.75rem);
+      padding-top: 2rem;
+      border-top: 1px solid var(--rule-strong);
+    }
+
+    .secondary-index-title {
+      font-family: var(--serif);
+      font-size: 1.65rem;
+      font-weight: 500;
+      margin: 0 0 1.25rem;
+    }
+
+    .archive-list {
+      border-top: 1px solid var(--rule);
+    }
+
+    .archive-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.35rem 1.5rem;
+      padding: 1.1rem 0;
+      border-bottom: 1px solid var(--rule);
+      align-items: baseline;
+    }
+
+    @media (min-width: 820px) {
+      .archive-row {
+        grid-template-columns: 155px 250px 1fr;
+      }
+    }
+
+    .archive-date {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+
+    .archive-name {
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: var(--ink);
+    }
+
+    .archive-desc {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    /* =========================================================================
+       02 — DISTINCTION VEDETTE : FORUM ASSUR'CARRIÈRE
+       ========================================================================= */
+    .spotlight-section {
+      background-color: var(--surface);
+      padding-block: clamp(3.5rem, 7vw, 6rem);
+      border-bottom: 1px solid var(--rule);
+      transition: background-color 0.35s var(--ease);
+    }
+
+    .spotlight-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.75rem 3.5rem;
+      align-items: center;
+    }
+
+    @media (min-width: 860px) {
+      .spotlight-grid {
+        grid-template-columns: auto 1fr;
+      }
+    }
+
+    .spotlight-rank {
+      font-family: var(--serif);
+      font-size: clamp(5rem, 11vw, 8.5rem);
+      font-weight: 500;
+      line-height: 0.85;
+      color: var(--accent);
+      letter-spacing: -0.04em;
+      padding-right: 1.5rem;
+      border-right: none;
+    }
+
+    @media (min-width: 860px) {
+      .spotlight-rank {
+        border-right: 1px solid var(--rule-strong);
+        padding-right: 3rem;
+      }
+    }
+
+    .spotlight-rank sup {
+      font-size: 0.42em;
+      vertical-align: super;
+      font-style: italic;
+    }
+
+    .spotlight-kicker {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--accent);
+      margin: 0 0 0.65rem;
+    }
+
+    .spotlight-title {
+      font-family: var(--serif);
+      font-size: clamp(1.9rem, 3.6vw, 3rem);
+      font-weight: 500;
+      line-height: 1.1;
+      margin: 0 0 0.85rem;
+    }
+
+    .spotlight-meta {
+      font-size: 0.96rem;
+      color: var(--muted);
+      margin: 0;
+      max-width: 58ch;
+    }
+
+    /* =========================================================================
+       03 — COMPÉTENCES & OUTILS (SANS BARRES DE POURCENTAGE)
+       ========================================================================= */
+    .skills-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 3rem 4rem;
+    }
+
+    @media (min-width: 960px) {
+      .skills-layout {
+        grid-template-columns: 1.05fr 0.95fr;
+      }
+    }
+
+    .sub-heading {
+      font-family: var(--serif);
+      font-size: 1.65rem;
+      font-weight: 500;
+      margin: 0 0 1.25rem;
+    }
+
+    .tools-ledger {
+      border-top: 1px solid var(--rule-strong);
+    }
+
+    .tool-row {
+      display: grid;
+      grid-template-columns: 36px 1fr;
+      gap: 0.4rem 1rem;
+      padding: 1.15rem 0;
+      border-bottom: 1px solid var(--rule);
+      align-items: baseline;
+    }
+
+    @media (min-width: 600px) {
+      .tool-row {
+        grid-template-columns: 36px 165px 1fr;
+      }
+    }
+
+    .tool-idx {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--accent);
+      letter-spacing: 0.08em;
+    }
+
+    .tool-name {
+      font-family: var(--serif);
+      font-size: 1.4rem;
+      font-weight: 600;
+      line-height: 1.15;
+    }
+
+    .tool-sub {
+      display: block;
+      font-family: var(--sans);
+      font-size: 0.75rem;
+      font-weight: 400;
+      color: var(--muted);
+      margin-top: 0.15rem;
+    }
+
+    .tool-proof {
+      font-size: 0.9rem;
+      color: var(--ink);
+      line-height: 1.55;
+      grid-column: 2 / -1;
+    }
+
+    @media (min-width: 600px) {
+      .tool-proof {
+        grid-column: auto;
+      }
+    }
+
+    .tools-note {
+      margin-top: 1rem;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .domains-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1.4rem;
+    }
+
+    .domain-block {
+      padding-top: 1.1rem;
+      border-top: 1px solid var(--rule);
+    }
+
+    .domain-block:first-child {
+      border-top-color: var(--rule-strong);
+    }
+
+    .domain-name {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--accent);
+      margin: 0 0 0.5rem;
+    }
+
+    .domain-items {
+      font-size: 0.94rem;
+      color: var(--ink);
+      margin: 0;
+      line-height: 1.65;
+    }
+
+    /* =========================================================================
+       04 — PARCOURS ANIMÉ AU DÉFILEMENT
+       ========================================================================= */
+    .timeline-split {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 3rem 4rem;
+    }
+
+    @media (min-width: 960px) {
+      .timeline-split {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .timeline {
+      position: relative;
+      padding-left: 1.75rem;
+    }
+
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 5px;
+      top: 0.4rem;
+      bottom: 0.4rem;
+      width: 1px;
+      background-color: var(--rule-strong);
+    }
+
+    .timeline-progress {
+      position: absolute;
+      left: 5px;
+      top: 0.4rem;
+      width: 1px;
+      height: 0%;
+      background-color: var(--accent);
+      transition: height 0.15s linear;
+    }
+
+    .timeline-item {
+      position: relative;
+      padding-bottom: 1.85rem;
+    }
+
+    .timeline-item:last-child {
+      padding-bottom: 0;
+    }
+
+    .timeline-dot {
+      position: absolute;
+      left: -1.75rem;
+      top: 0.35rem;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background-color: var(--bg);
+      border: 1.5px solid var(--accent);
+    }
+
+    .timeline-date {
+      font-size: 0.76rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      margin-bottom: 0.25rem;
+    }
+
+    .timeline-role {
+      font-family: var(--serif);
+      font-size: 1.38rem;
+      font-weight: 600;
+      line-height: 1.2;
+      margin: 0 0 0.2rem;
+    }
+
+    .timeline-org {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    /* =========================================================================
+       05 — À PROPOS, PORTRAIT, CERTIFICATIONS & LANGUES
+       ========================================================================= */
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2.5rem 4rem;
+      align-items: start;
+    }
+
+    @media (min-width: 900px) {
+      .about-grid {
+        grid-template-columns: 320px 1fr;
+      }
+    }
+
+    .portrait-frame {
+      aspect-ratio: 3 / 4;
+      width: 100%;
+      max-width: 340px;
+      background-color: var(--surface);
+      border: 1px solid var(--rule-strong);
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+    }
+
+    .portrait-inner {
+      flex: 1;
+      border: 1px dashed var(--rule-strong);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 1.5rem;
+      gap: 0.75rem;
+    }
+
+    .portrait-monogram {
+      font-family: var(--serif);
+      font-size: 3.5rem;
+      font-weight: 400;
+      font-style: italic;
+      color: var(--muted);
+      line-height: 1;
+    }
+
+    .portrait-caption {
+      font-size: 0.76rem;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      margin: 0.85rem 0 0;
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .about-bio {
+      font-family: var(--serif);
+      font-size: clamp(1.5rem, 2.5vw, 2rem);
+      font-weight: 400;
+      line-height: 1.38;
+      margin: 0 0 1.4rem;
+    }
+
+    .about-body {
+      font-size: 0.98rem;
+      color: var(--muted);
+      max-width: 62ch;
+      margin: 0 0 2rem;
+    }
+
+    .traits-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      margin-bottom: 2.25rem;
+    }
+
+    .trait-pill {
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 0.4rem 0.85rem;
+      border: 1px solid var(--rule-strong);
+      border-radius: var(--radius);
+      color: var(--ink);
+    }
+
+    .about-meta-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2rem 2.5rem;
+      padding-top: 1.75rem;
+      border-top: 1px solid var(--rule);
+    }
+
+    @media (min-width: 680px) {
+      .about-meta-grid {
+        grid-template-columns: 0.85fr 1.15fr;
+      }
+    }
+
+    .meta-kicker {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--accent);
+      margin: 0 0 0.85rem;
+    }
+
+    .lang-list, .cert-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .lang-list li {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-bottom: 0.55rem;
+      border-bottom: 1px solid var(--rule);
+      font-size: 0.92rem;
+    }
+
+    .lang-level {
+      color: var(--muted);
+    }
+
+    .cert-list li {
+      padding-bottom: 0.65rem;
+      border-bottom: 1px solid var(--rule);
+      font-size: 0.9rem;
+      line-height: 1.45;
+    }
+
+    .cert-issuer {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 0.15rem;
+    }
+
+    /* =========================================================================
+       06 — CONTACT & FOOTER
+       ========================================================================= */
+    .contact-section {
+      padding-top: clamp(4rem, 8vw, 7rem);
+      padding-bottom: clamp(2.5rem, 5vw, 4rem);
+    }
+
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2.5rem 4rem;
+      align-items: end;
+    }
+
+    @media (min-width: 900px) {
+      .contact-grid {
+        grid-template-columns: 1.2fr 0.8fr;
+      }
+    }
+
+    .contact-headline {
+      font-family: var(--serif);
+      font-size: clamp(2.35rem, 5vw, 4.25rem);
+      font-weight: 500;
+      line-height: 1.04;
+      letter-spacing: -0.02em;
+      margin: 0 0 1.25rem;
+    }
+
+    .contact-sub {
+      font-size: 1rem;
+      color: var(--muted);
+      max-width: 48ch;
+      margin: 0;
+    }
+
+    .contact-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .email-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 1rem 1.15rem;
+      background-color: var(--surface);
+      border: 1px solid var(--rule-strong);
+      border-radius: var(--radius);
+    }
+
+    .email-link {
+      font-size: clamp(0.92rem, 1.4vw, 1.05rem);
+      font-weight: 600;
+      color: var(--ink);
+      word-break: break-all;
+    }
+
+    .email-link:hover {
+      color: var(--accent);
+    }
+
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.48rem 0.85rem;
+      background-color: var(--ink);
+      color: var(--bg);
+      font-size: 0.74rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border-radius: var(--radius);
+      transition: background-color 0.25s ease;
+      flex-shrink: 0;
+    }
+
+    .copy-btn:hover,
+    .copy-btn.is-copied {
+      background-color: var(--accent);
+      color: #F8F5EF;
+    }
+
+    .contact-links-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+    }
+
+    .footer-bar {
+      margin-top: clamp(3rem, 6vw, 5rem);
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--rule);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.75rem 1.5rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+
+    .math-sym {
+      text-transform: none;
+      font-style: italic;
+      font-family: var(--serif);
+      font-size: 0.92rem;
+      letter-spacing: 0;
+    }
+
+    @media (max-width: 480px) {
+      .brand-name { font-size: 1.22rem; }
+      #themeLabel { display: none; }
+      #themeToggle { width: 34px; padding: 0; }
+      .masthead-controls { gap: 0.35rem; }
+      .curve-header { flex-direction: column; gap: 0.35rem; }
+      .curve-hint { text-align: left; max-width: none; }
+    }
+
+    @media (min-width: 1024px) {
+      .hero {
+        padding-top: clamp(1.5rem, 2.6vw, 2.25rem);
+        padding-bottom: clamp(1.75rem, 3vw, 2.5rem);
+      }
+      .hero-top-meta {
+        padding-bottom: 1rem;
+        margin-bottom: clamp(1.35rem, 2.4vw, 2rem);
+      }
+      .hr-strip {
+        margin-top: clamp(1.5rem, 2.5vw, 2.15rem);
+        padding-top: 1.15rem;
+      }
+      .curve-presets {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.45rem;
+      }
+      .preset-btn {
+        text-align: center;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
 </head>
 <body>
-  <div class="grid-backdrop" aria-hidden="true"></div>
+  <a href="#main-content" class="skip-link" data-i18n="skip">Aller au contenu principal</a>
 
-  <header class="site-header">
-    <div class="container header-inner">
-      <a href="#top" class="brand" aria-label="Douae Rahmani">
-        <span class="brand-mark">DR</span>
+  <!-- =======================================================================
+       MASTHEAD
+       ======================================================================= -->
+  <header class="masthead">
+    <div class="container masthead-inner">
+      <a href="#top" class="brand" aria-label="Douae Rahmani — Accueil">
         <span class="brand-name">Douae Rahmani</span>
+        <span class="brand-meta" data-i18n="brandMeta">Actuariat &amp; Finance</span>
       </a>
 
-      <nav class="main-nav" aria-label="Navigation principale">
-        <a href="#lab" data-i18n="nav.lab">Lab Quantitatif</a>
-        <a href="#experience" data-i18n="nav.experience">Parcours</a>
-        <a href="#projects" data-i18n="nav.projects">Projets</a>
-        <a href="#distinctions" data-i18n="nav.distinctions">Distinctions</a>
-        <a href="#skills" data-i18n="nav.skills">Compétences</a>
-        <a href="#contact" data-i18n="nav.contact">Contact</a>
+      <nav aria-label="Navigation principale">
+        <ul class="nav-links">
+          <li><a href="#travaux" data-i18n="navWork">Travaux</a></li>
+          <li><a href="#distinction" data-i18n="navAward">Distinction</a></li>
+          <li><a href="#competences" data-i18n="navSkills">Compétences</a></li>
+          <li><a href="#parcours" data-i18n="navPath">Parcours</a></li>
+          <li><a href="#apropos" data-i18n="navAbout">À propos</a></li>
+          <li><a href="#contact" data-i18n="navContact">Contact</a></li>
+        </ul>
       </nav>
 
-      <div class="header-actions">
-        <div class="lang-toggle" role="group" aria-label="Language switcher">
-          <button type="button" class="lang-btn active" data-lang="fr" aria-pressed="true">FR</button>
-          <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
-        </div>
-        <a href="#contact" class="btn btn-sm btn-gold" data-i18n="nav.cta">PFE · Fév. 2027</a>
+      <div class="masthead-controls">
+        <button type="button" id="langToggle" class="ctrl-btn" aria-label="Changer de langue (Français / English)">EN</button>
+        <button type="button" id="themeToggle" class="ctrl-btn" aria-label="Basculer le thème clair / sombre">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <span id="themeLabel" data-i18n="themeDark">Sombre</span>
+        </button>
+        <button type="button" id="mobileMenuBtn" class="menu-btn" aria-expanded="false" aria-controls="mobileNav" aria-label="Menu">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16"></path>
+          </svg>
+        </button>
       </div>
     </div>
+
+    <nav id="mobileNav" class="mobile-nav" aria-label="Navigation mobile">
+      <ul>
+        <li><a href="#travaux" data-i18n="navWork">Travaux</a></li>
+        <li><a href="#distinction" data-i18n="navAward">Distinction</a></li>
+        <li><a href="#competences" data-i18n="navSkills">Compétences</a></li>
+        <li><a href="#parcours" data-i18n="navPath">Parcours</a></li>
+        <li><a href="#apropos" data-i18n="navAbout">À propos</a></li>
+        <li><a href="#contact" data-i18n="navContact">Contact</a></li>
+      </ul>
+    </nav>
   </header>
 
-  <main id="top">
-    <section class="hero container">
-      <div class="hero-top">
-        <div class="status-pill">
-          <span class="pulse-dot" aria-hidden="true"></span>
-          <span data-i18n="hero.status">Ouverte au stage PFE · Février 2027 (4 mois)</span>
+  <main id="main-content">
+    <!-- =====================================================================
+         HERO — PREMIER ÉCRAN
+         ===================================================================== -->
+    <section id="top" class="hero" data-law="normal">
+      <div class="container">
+        <div class="hero-top-meta">
+          <div class="availability-pill">
+            <span class="availability-dot" aria-hidden="true"></span>
+            <span data-i18n="availability">Disponible · Stage PFE de 4 mois dès le 1er février 2027</span>
+          </div>
+          <div class="edition-label" data-i18n="edition">EMSI Tanger · 5e année Génie Financier</div>
         </div>
-        <span class="mono-tag">TANGER · MAROC · ACTUARIAT &amp; FINANCE</span>
-      </div>
 
-      <h1 class="hero-title">
-        <span data-i18n="hero.headlinePrefix">Je conçois des modèles financiers et actuariels qui</span>
-        <span class="rotating-wrap">
-          <span id="rotating-phrase" class="rotating-phrase">quantifient le risque.</span>
-          <span class="caret" aria-hidden="true"></span>
-        </span>
-      </h1>
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <p class="hero-kicker" data-i18n="heroKicker">Actuariat · Gestion des risques · Finance quantitative</p>
+            <h1 class="hero-title" data-i18n="heroTitle">Je mesure le <em>risque</em> pour éclairer la décision.</h1>
+            <p class="hero-subtitle" data-i18n="heroSubtitle">
+              Douae Rahmani, élève-ingénieure en Génie Financier (option Actuariat &amp; Finance) à l’EMSI Tanger.
+              Modélisation actuarielle et quantitative, évaluation des risques financiers et structuration de projets.
+            </p>
+            <div class="hero-actions">
+              <a href="#travaux" class="btn-primary">
+                <span data-i18n="ctaWork">Voir les travaux</span>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <path d="M5 12h14M13 5l7 7-7 7"></path>
+                </svg>
+              </a>
+              <a href="CV_Douae_RAHMANI.pdf" download="CV_Douae_RAHMANI.pdf" class="btn-secondary">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <path d="M12 3v12M7 10l5 5 5-5M5 20h14"></path>
+                </svg>
+                <span data-i18n="ctaCv">Télécharger le CV</span>
+              </a>
+            </div>
+          </div>
 
-      <p class="hero-bio" data-i18n="hero.bio">
-        Élève-ingénieure en 5e année de Génie Financier (option Actuariat &amp; Finance) à l’EMSI Tanger.
-        Formée aux mathématiques actuarielles, à l’assurance vie &amp; non-vie, à la gestion des risques et au diagnostic financier,
-        j’allie rigueur quantitative (Python, R, Excel, SPSS) et vision métier pour éclairer la décision.
-      </p>
+          <!-- SIGNATURE INTERACTION : LA COURBE VIVANTE -->
+          <div class="curve-panel" aria-label="Courbe de distribution de probabilité interactive">
+            <div class="curve-header">
+              <div>
+                <span class="curve-law-kicker" id="curveLawKicker" data-i18n="lawNormalKicker">Loi active · 00 / Référence</span>
+                <h2 class="curve-law-title" id="curveLawTitle" data-i18n="lawNormalTitle">Distribution Normale</h2>
+              </div>
+              <span class="curve-hint" data-i18n="curveHint">Déplacez le curseur ou le doigt sur la courbe</span>
+            </div>
 
-      <div class="hero-cta">
-        <a href="#lab" class="btn btn-gold" data-i18n="hero.ctaLab">Explorer le Lab Quantitatif ↓</a>
-        <a href="mailto:rahmanidouae2005@gmail.com" class="btn btn-ghost" data-i18n="hero.ctaEmail">Me contacter</a>
-        <a href="https://github.com/rahmanidouae2005-source" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">GitHub ↗</a>
-        <a href="https://www.linkedin.com/in/douae-rahmani-706a262aa/" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">LinkedIn ↗</a>
-      </div>
+            <div class="curve-canvas-wrap" id="curveWrap">
+              <canvas id="riskCurveCanvas" aria-label="Graphique interactif de densité de probabilité et zone de risque extrême"></canvas>
+            </div>
 
-      <div class="exec-strip" aria-label="Synthèse exécutive">
-        <div class="exec-cell">
-          <span class="exec-label" data-i18n="strip.todayLabel">Aujourd’hui</span>
-          <p class="exec-value" data-i18n="strip.todayValue">5e année Génie Financier · Recherche PFE (Fév. 2027)</p>
+            <div class="curve-metrics tabular">
+              <div>
+                <span class="curve-metric-label" data-i18n="metricMean">Espérance (<span class="math-sym">μ</span>)</span>
+                <span class="curve-metric-val" id="metricMu">0.00</span>
+              </div>
+              <div>
+                <span class="curve-metric-label" data-i18n="metricSigma">Dispersion (<span class="math-sym">σ</span>)</span>
+                <span class="curve-metric-val" id="metricSigma">1.00</span>
+              </div>
+              <div>
+                <span class="curve-metric-label" data-i18n="metricVar">Queue de risque (VaR 95%)</span>
+                <span class="curve-metric-val is-accent" id="metricVar">−1.65</span>
+              </div>
+            </div>
+
+            <div class="curve-presets" role="group" aria-label="Sélectionner une loi de probabilité">
+              <button type="button" class="preset-btn is-active" data-preset="normal" data-i18n="presetNormal">Normale</button>
+              <button type="button" class="preset-btn" data-preset="actuarial" data-i18n="presetActuarial">Sinistres · TMSA</button>
+              <button type="button" class="preset-btn" data-preset="event" data-i18n="presetEvent">Pic IPO · Cash Plus</button>
+              <button type="button" class="preset-btn" data-preset="sensitivity" data-i18n="presetSensitivity">Sensibilité · VAN/TRI</button>
+            </div>
+          </div>
         </div>
-        <div class="exec-cell">
-          <span class="exec-label" data-i18n="strip.beforeLabel">Avant</span>
-          <p class="exec-value" data-i18n="strip.beforeValue">Tanger Med (TMSA) · DRI Tanger · STM</p>
-        </div>
-        <div class="exec-cell">
-          <span class="exec-label" data-i18n="strip.eduLabel">Formation</span>
-          <p class="exec-value" data-i18n="strip.eduValue">Cycle Ingénieur Actuariat &amp; Finance, EMSI ’27</p>
-        </div>
-        <div class="exec-cell">
-          <span class="exec-label" data-i18n="strip.specLabel">Spécialités</span>
-          <p class="exec-value" data-i18n="strip.specValue">Actuariat · Risques · Valorisation · Python / R</p>
+
+        <!-- 10-second HR executive strip -->
+        <div class="hr-strip">
+          <div>
+            <p class="hr-item-label" data-i18n="hrLabel1">Objectif PFE</p>
+            <p class="hr-item-val" data-i18n="hrVal1">Stage de 4 mois dès le 1er février 2027 · Actuariat, risques ou finance</p>
+          </div>
+          <div>
+            <p class="hr-item-label" data-i18n="hrLabel2">Expérience clé</p>
+            <p class="hr-item-val" data-i18n="hrVal2">TMSA — Modèles quantitatifs &amp; actuariels sous Python, reporting Excel</p>
+          </div>
+          <div>
+            <p class="hr-item-label" data-i18n="hrLabel3">Distinction</p>
+            <p class="hr-item-val" data-i18n="hrVal3">3e place aux Olympiades — Forum Assur’Carrière (FMA), nov. 2026</p>
+          </div>
+          <div>
+            <p class="hr-item-label" data-i18n="hrLabel4">Outils principaux</p>
+            <p class="hr-item-val">Python, R, Excel, SPSS, Sage, SIMPL</p>
+          </div>
         </div>
       </div>
     </section>
 
-    <section id="lab" class="section container">
-      <div class="section-head">
-        <div>
-          <span class="eyebrow" data-i18n="lab.eyebrow">01 · LABORATOIRE INTERACTIF</span>
-          <h2 class="section-title" data-i18n="lab.title">Finance &amp; Actuariat en direct</h2>
-        </div>
-        <p class="section-subtitle" data-i18n="lab.subtitle">
-          Quatre modèles exécutés en temps réel dans votre navigateur — tarification GLM, pricing d’options, risque de queue et financement d’infrastructure.
-        </p>
-      </div>
-
-      <div class="disclaimer-bar" role="note">
-        <span class="mono-badge" data-i18n="lab.badge">SIMULATION</span>
-        <span data-i18n="lab.disclaimer">Données simulées à titre illustratif — ces simulateurs démontrent des méthodologies actuarielles et financières et ne reflètent aucune donnée confidentielle d’entreprise.</span>
-      </div>
-
-      <div class="lab-tabs" role="tablist" aria-label="Simulateurs financiers">
-        <button type="button" class="lab-tab active" role="tab" aria-selected="true" data-tab="glm">
-          <span class="tab-num">01</span>
-          <span data-i18n="lab.tabs.glm">Tarification GLM Non-Vie</span>
-        </button>
-        <button type="button" class="lab-tab" role="tab" aria-selected="false" data-tab="bs">
-          <span class="tab-num">02</span>
-          <span data-i18n="lab.tabs.bs">Black-Scholes &amp; Monte Carlo</span>
-        </button>
-        <button type="button" class="lab-tab" role="tab" aria-selected="false" data-tab="var">
-          <span class="tab-num">03</span>
-          <span data-i18n="lab.tabs.var">Risque · VaR &amp; CVaR</span>
-        </button>
-        <button type="button" class="lab-tab" role="tab" aria-selected="false" data-tab="infra">
-          <span class="tab-num">04</span>
-          <span data-i18n="lab.tabs.infra">Infrastructure · VAN / TRI / DSCR</span>
-        </button>
-      </div>
-
-      <article class="lab-panel active" id="panel-glm" role="tabpanel">
-        <div class="lab-grid">
-          <div class="lab-controls">
-            <h3 class="lab-card-title" data-i18n="glm.title">Tarification Auto · Modèle GLM (Fréquence × Coût)</h3>
-            <p class="lab-card-desc" data-i18n="glm.desc">
-              Modèle multiplicatif Poisson (fréquence) × Gamma (sévérité). Ajustez le profil de risque pour observer l’impact immédiat sur la prime pure.
+    <!-- =====================================================================
+         01 — TRAVAUX VEDETTES
+         ===================================================================== -->
+    <section id="travaux" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-index">01 · <span data-i18n="sec01Tag">Travaux</span></div>
+          <div>
+            <h2 class="section-title" data-i18n="sec01Title">Quatre travaux classés par pertinence actuarielle et financière.</h2>
+            <p class="section-lead" data-i18n="sec01Lead">
+              Lecture rapide en quatre temps (problème, solution, rôle, résultat) et tiroir technique dépliable pour entrer dans les modèles et méthodes.
             </p>
-
-            <div class="control-group">
-              <div class="control-head">
-                <label for="glm-bm" data-i18n="glm.bm">Coefficient Bonus-Malus (CRM)</label>
-                <span class="mono-val" id="glm-bm-val">0.85</span>
-              </div>
-              <input type="range" id="glm-bm" min="0.50" max="1.50" step="0.05" value="0.85" />
-            </div>
-
-            <div class="control-group">
-              <div class="control-head">
-                <label for="glm-age" data-i18n="glm.age">Âge du conducteur</label>
-                <span class="mono-val" id="glm-age-val">32 ans</span>
-              </div>
-              <input type="range" id="glm-age" min="19" max="70" step="1" value="32" />
-            </div>
-
-            <div class="control-group">
-              <div class="control-head">
-                <label for="glm-power" data-i18n="glm.power">Puissance fiscale</label>
-                <span class="mono-val" id="glm-power-val">7 CV</span>
-              </div>
-              <input type="range" id="glm-power" min="4" max="14" step="1" value="7" />
-            </div>
-
-            <div class="kpi-grid">
-              <div class="kpi-box">
-                <span class="kpi-label" data-i18n="glm.kpiFreq">Fréquence (λ)</span>
-                <span class="kpi-value" id="glm-out-freq">6.8%</span>
-              </div>
-              <div class="kpi-box">
-                <span class="kpi-label" data-i18n="glm.kpiSev">Coût moyen (μ)</span>
-                <span class="kpi-value" id="glm-out-sev">14 200 MAD</span>
-              </div>
-              <div class="kpi-box highlight">
-                <span class="kpi-label" data-i18n="glm.kpiPure">Prime pure</span>
-                <span class="kpi-value" id="glm-out-pure">966 MAD</span>
-              </div>
-              <div class="kpi-box">
-                <span class="kpi-label" data-i18n="glm.kpiComm">Prime commerciale (+22%)</span>
-                <span class="kpi-value" id="glm-out-comm">1 178 MAD</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="lab-visual">
-            <div class="visual-header">
-              <span class="mono-caption" data-i18n="glm.chartTitle">Courbe de prime pure par tranche d’âge (MAD)</span>
-              <span class="sim-pill" data-i18n="lab.simTag">Données simulées · illustratif</span>
-            </div>
-            <svg id="svg-glm" class="chart-svg" viewBox="0 0 600 320" role="img" aria-label="Courbe GLM prime pure"></svg>
           </div>
         </div>
-      </article>
 
-      <article class="lab-panel" id="panel-bs" role="tabpanel">
-        <div class="lab-grid">
-          <div class="lab-controls">
-            <h3 class="lab-card-title" data-i18n="bs.title">Pricing d’Options · Black-Scholes &amp; Monte Carlo</h3>
-            <p class="lab-card-desc" data-i18n="bs.desc">
-              Valorisation analytique Call/Put européen (r = 3,5 %), calcul des Grecs et trajectoires simulées par mouvement brownien géométrique (GBM).
-            </p>
-
-            <div class="control-group">
-              <div class="control-head">
-                <label for="bs-spot" data-i18n="bs.spot">Cours Spot (S₀)</label>
-                <span class="mono-val" id="bs-spot-val">100</span>
+        <div class="projects-stack">
+          <!-- PROJECT 01 : TMSA -->
+          <article class="project-article layout-lead reveal-item" data-law="actuarial">
+            <div class="project-meta-col">
+              <div class="project-num-row">
+                <span class="project-num tabular">01</span>
+                <span class="project-date tabular" data-i18n="p1Date">Juillet – Août 2026</span>
               </div>
-              <input type="range" id="bs-spot" min="60" max="140" step="1" value="100" />
+              <span class="project-tag" data-i18n="p1Tag">Actuariat &amp; Risques · Stage</span>
+              <h3 class="project-title" data-i18n="p1Title">Analyse Financière et Actuarielle</h3>
+              <p class="project-org">Tanger Med Special Agency (TMSA), Tanger</p>
+              <a href="#top" class="project-curve-link" data-jump-law="actuarial">
+                <span data-i18n="p1LawLink">Voir la loi associée : Sinistres / Asymétrique</span>
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"></path></svg>
+              </a>
             </div>
 
-            <div class="control-group">
-              <div class="control-head">
-                <label for="bs-strike" data-i18n="bs.strike">Prix d’exercice Strike (K)</label>
-                <span class="mono-val" id="bs-strike-val">100</span>
+            <div class="project-body-col">
+              <div class="psrr-grid">
+                <div class="psrr-block">
+                  <p class="psrr-label" data-i18n="lblProblem">Problème</p>
+                  <p class="psrr-text" data-i18n="p1Problem">Suivre la performance financière, maîtriser les écarts budgétaires et évaluer les risques financiers sur les activités de l’agence.</p>
+                </div>
+                <div class="psrr-block">
+                  <p class="psrr-label" data-i18n="lblSolution">Solution</p>
+                  <p class="psrr-text" data-i18n="p1Solution">Combinaison d’analyses d’états financiers, de modèles quantitatifs et actuariels en Python et de tableaux de bord de pilotage sous Excel.</p>
+                </div>
+                <div class="psrr-block">
+                  <p class="psrr-label" data-i18n="lblRole">Mon rôle</p>
+                  <p class="psrr-text" data-i18n="p1Role">Analysé les états financiers et ratios de performance ; assuré le suivi budgétaire et l’analyse des écarts ; développé des modèles quantitatifs et actuariels sous Python (projections, évaluation des risques financiers) ; conçu des tableaux de bord et reportings sous Excel (TCD, KPI).</p>
+                </div>
+                <div class="psrr-block is-result">
+                  <p class="psrr-label" data-i18n="lblResult">Résultat</p>
+                  <p class="psrr-text"><span class="placeholder-tag" data-i18n="toComplete">[À COMPLÉTER]</span> <span data-i18n="p1ResultNote">— résultats chiffrés ou livrables finaux non précisés dans le CV.</span></p>
+                </div>
               </div>
-              <input type="range" id="bs-strike" min="60" max="140" step="1" value="100" />
-            </div>
 
-            <div class="control-group">
-              <div class="control-head">
-                <label for="bs-vol" data-i18n="bs.vol">Volatilité (σ)</label>
-                <span class="mono-val" id="bs-vol-val">24%</span>
-              </div>
-              <input type="range" id="bs-vol" min="10" max="60" step="1" value="24" />
-            </div>
-
-            <div class="control-group">
-              <div class="control-head">
-                <label for="bs-mat" data-i18n="bs.mat">Maturité (T)</label>
-                <span class="mono-val" id="bs-mat-val">1.00 an</span>
-              </div>
-              <input type="range" id="bs-mat" min="0.25" max="2.00" step="0.25" value="1.00" />
-            </div>
-
-            <div class="kpi-grid">
-              <div class="kpi-box highlight">
-                <span class="kpi-label">Call (BS)</span>
-                <span class="kpi-value" id="bs-out-call">11.24</span>
-              </div>
-              <div class="kpi-box">
-                <span class="kpi-label">Put (BS)</span>
-                <span class="kpi-value" id="bs-out-put">7.80</span>
-              </div>
-              <div class="kpi-box">
-                <span class="kpi-label">Delta (Δ) / Gamma (Γ)</span>
-                <span class="kpi-value" id="bs-out-dg">0.60 / 0.016</span>
-              </div>
-              <div class="kpi-box">
-                <span class="kpi-label">Vega (ν · +1% σ)</span>
-                <span class="kpi-value" id="bs-out-vega">0.38</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="lab-visual">
-            <div class="visual-header">
-              <span class="mono-caption" data-i18n="bs.chartTitle">Trajectoires GBM simulées (24 chemins + Strike K)</span>
-              <div class="visual-actions">
-                <button type="button" id="bs-resim" class="btn-mini" data-i18n="bs.resim">Resimuler</button>
-                <span class="sim-pill" data-i18n="lab.simTag">Données simulées · illustratif</span>
-              </div>
-            </div>
-            <svg id="svg-bs" class="chart-svg" viewBox="0 0 600 320" role="img" aria-label="Trajectoires Monte Carlo GBM"></svg>
-          </div>
-        </div>
-      </article>
-
-      <article class="lab-panel" id="panel-var" role="tabpanel">
-        <div class="lab-grid">
-          <div class="lab-controls">
-            <h3 class="lab-card-title" data-i18n="var.title">Gestion des Risques · VaR &amp; CVaR (Expected Shortfall)</h3>
-            <p class="lab-card-desc" data-i18n="var.desc">
-              Quantification du risque de perte extrême sur un portefeuille financier selon le niveau de confiance (95 % ou 99 %) et la volatilité annuelle.
-            </p>
-
-            <div class="control-group">
-              <div class="control-head">
-                <label data-i18n="var.conf">Niveau de confiance</label>
-                <div class="seg-toggle" role="group" aria-label="Confidence level">
-                  <button type="button" class="seg-btn active" data-conf="95">95%</button>
-                  <button type="button" class="seg-btn" data-conf="99">99%</button>
+              <div class="drawer-wrap">
+                <button type="button" class="drawer-toggle" aria-expanded="false" aria-controls="drawer-p1">
+                  <svg class="drawer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+                  <span data-i18n="drawerBtn">Détail technique</span>
+                </button>
+                <div id="drawer-p1" class="drawer-panel">
+                  <ul class="drawer-list">
+                    <li data-i18n="p1Tech1"><strong>Modélisation Python (Pandas, NumPy) :</strong> développement de modèles quantitatifs et actuariels dédiés aux projections et à l’évaluation des risques financiers.</li>
+                    <li data-i18n="p1Tech2"><strong>Analyse &amp; contrôle financier :</strong> lecture des états financiers, calcul de ratios de performance, suivi budgétaire et analyse des écarts.</li>
+                    <li data-i18n="p1Tech3"><strong>Reporting Excel avancé :</strong> conception de tableaux de bord et reportings structurés (tableaux croisés dynamiques, indicateurs clés de performance).</li>
+                  </ul>
                 </div>
               </div>
             </div>
+          </article>
 
-            <div class="control-group">
-              <div class="control-head">
-                <label for="var-vol" data-i18n="var.vol">Volatilité annuelle du portefeuille</label>
-                <span class="mono-val" id="var-vol-val">18%</span>
+          <!-- PROJECT 02 : CASH PLUS IPO -->
+          <article class="project-article layout-offset reveal-item" data-law="event">
+            <div class="project-meta-col">
+              <div class="project-num-row">
+                <span class="project-num tabular">02</span>
+                <span class="project-date tabular" data-i18n="p2Date">Novembre 2025 – Janvier 2026</span>
               </div>
-              <input type="range" id="var-vol" min="8" max="36" step="1" value="18" />
+              <span class="project-tag" data-i18n="p2Tag">Finance Quantitative · Étude d’événement</span>
+              <h3 class="project-title" data-i18n="p2Title">Impact de l’introduction en bourse de Cash Plus</h3>
+              <p class="project-org" data-i18n="p2Org">Projet académique · 12 institutions financières cotées</p>
+              <a href="#top" class="project-curve-link" data-jump-law="event">
+                <span data-i18n="p2LawLink">Voir la loi associée : Pic d’événement</span>
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"></path></svg>
+              </a>
             </div>
 
-            <div class="control-group">
-              <div class="control-head">
-                <label for="var-port" data-i18n="var.port">Valeur du portefeuille</label>
-                <span class="mono-val" id="var-port-val">5.0 M MAD</span>
+            <div class="project-body-col">
+              <div class="psrr-grid">
+                <div class="psrr-block">
+                  <p class="psrr-label" data-i18n="lblProblem">Problème</p>
+                  <p class="psrr-text" data-i18n="p2Problem">Mesurer l’impact de l’introduction en bourse de Cash Plus sur 12 institutions financières cotées.</p>
+                </div>
+                <div class="psrr-block">
+                  <p class="psrr-label" data-i18n="lblSolution">Solution</p>
+                  <p class="psrr-text" data-i18n="p2Solution">Protocole d’étude d’événement estimant les rendements anormaux via le CAPM, complété par des tests statistiques de significativité.</p>
+                </div>
+                <div class="psrr-block">
+                  <p class="psrr-label" data-i18n="lblRole">Mon rôle</p>
+                  <p class="psrr-text" data-i18n="p2Role">Estimé les rendements anormaux (AR, CAR, CAAR) via le CAPM sur 12 institutions financières cotées et testé leur significativité avec les tests de Patell et de Kolari-Pynnönen.</p>
+                </div>
+                <div class="psrr-block is-result">
+                  <p class="psrr-label" data-i18n="lblResult">Résultat</p>
+                  <p class="psrr-text" data-i18n="p2Result">Réaction modérée à court terme, sans impact significatif à moyen terme.</p>
+                </div>
               </div>
-              <input type="range" id="var-port" min="1" max="10" step="0.5" value="5" />
+
+              <div class="drawer-wrap">
+                <button type="button" class="drawer-toggle" aria-expanded="false" aria-controls="drawer-p2">
+                  <svg class="drawer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+                  <span data-i18n="drawerBtn">Détail technique</span>
+                </button>
+                <div id="drawer-p2" class="drawer-panel">
+                  <ul class="drawer-list">
+                    <li data-i18n="p2Tech1"><strong>Échantillon :</strong> 12 institutions financières cotées observées autour de l’IPO de Cash Plus.</li>
+                    <li data-i18n="p2Tech2"><strong>Modèle &amp; mesures :</strong> estimation des rendements normaux par le CAPM, puis calcul des rendements anormaux (AR), cumulés (CAR) et moyens cumulés (CAAR).</li>
+                    <li data-i18n="p2Tech3"><strong>Tests statistiques :</strong> significativité vérifiée par les tests de Patell et de Kolari-Pynnönen (conclusion : réaction modérée à court terme, absence d’impact significatif à moyen terme).</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- PROJECT 03 : MONTAGE FINANCIER -->
+          <article class="project-article layout-lead reveal-item" data-law="sensitivity">
+            <div class="project-meta-col">
+              <div class="project-num-row">
+                <span class="project-num tabular">03</span>
+                <span class="project-date tabular" data-i18n="p3Date">Depuis septembre 2026</span>
+              </div>
+              <span class="project-tag" data-i18n="p3Tag">Financement &amp; Ingénierie · Projet académique</span>
+              <h3 class="project-title" data-i18n="p3Title">Montage financier d’un projet d’investissement</h3>
+              <p class="project-org" data-i18n="p3Org">EMSI Tanger · Structuration &amp; rentabilité</p>
+              <a href="#top" class="project-curve-link" data-jump-law="sensitivity">
+                <span data-i18n="p3LawLink">Voir la loi associée : Courbe de sensibilité</span>
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"></path></svg>
+              </a>
             </div>
 
-            <div class="kpi-grid">
-              <div class="kpi-box danger">
-                <span class="kpi-label" data-i18n="var.kpiVar1d">VaR 1 jour</span>
-                <span class="kpi-value" id="var-out-1d">-93 k MAD</span>
+            <div class="project-body-col">
+              <div class="psrr-grid">
+                <div class="psrr-block">
+                  <p class="psrr-label" data-i18n="lblProblem">Problème</p>
+                  <p class="psrr-text" data-i18n="p3Problem">Déterminer les besoins de financement d’un projet d’investissement et bâtir une structure de capital soutenable.</p>
+                </div>
+                <div class="psrr-block">
+                  <p class="psrr-label" data-i18n="lblSolution">Solution</p>
+                  <p class="psrr-text" data-i18n="p3Solution">Arbitrage entre fonds propres, dette bancaire et crédit-bail, puis modélisation complète du plan de financement et de la rentabilité.</p>
+                </div>
+                <div class="psrr-block">
+                  <p class="psrr-label" data-i18n="lblRole">Mon rôle</p>
+                  <p class="psrr-text" data-i18n="p3Role">Évalué les besoins de financement, comparé et structuré les sources (fonds propres, dette bancaire, crédit-bail), élaboré le plan de financement et les tableaux d’amortissement, puis analysé la rentabilité (VAN, TRI) et la capacité de remboursement.</p>
+                </div>
+                <div class="psrr-block is-result">
+                  <p class="psrr-label" data-i18n="lblResult">Résultat</p>
+                  <p class="psrr-text"><span class="placeholder-tag" data-i18n="toComplete">[À COMPLÉTER]</span> <span data-i18n="p3ResultNote">— valeurs de VAN, TRI ou ratio de remboursement non précisés dans le CV.</span></p>
+                </div>
               </div>
-              <div class="kpi-box danger">
-                <span class="kpi-label" data-i18n="var.kpiCvar1d">CVaR / ES 1 jour</span>
-                <span class="kpi-value" id="var-out-cvar">-117 k MAD</span>
-              </div>
-              <div class="kpi-box">
-                <span class="kpi-label" data-i18n="var.kpiVar10d">VaR 10 jours (Bâle)</span>
-                <span class="kpi-value" id="var-out-10d">-295 k MAD</span>
-              </div>
-              <div class="kpi-box">
-                <span class="kpi-label" data-i18n="var.kpiRatio">Ratio CVaR / VaR</span>
-                <span class="kpi-value" id="var-out-ratio">1.25×</span>
-              </div>
-            </div>
-          </div>
 
-          <div class="lab-visual">
-            <div class="visual-header">
-              <span class="mono-caption" data-i18n="var.chartTitle">Distribution des rendements journaliers &amp; queue de risque</span>
-              <span class="sim-pill" data-i18n="lab.simTag">Données simulées · illustratif</span>
+              <div class="drawer-wrap">
+                <button type="button" class="drawer-toggle" aria-expanded="false" aria-controls="drawer-p3">
+                  <svg class="drawer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+                  <span data-i18n="drawerBtn">Détail technique</span>
+                </button>
+                <div id="drawer-p3" class="drawer-panel">
+                  <ul class="drawer-list">
+                    <li data-i18n="p3Tech1"><strong>Structuration des ressources :</strong> comparaison et articulation des fonds propres, de la dette bancaire et du crédit-bail.</li>
+                    <li data-i18n="p3Tech2"><strong>Modélisation :</strong> élaboration du plan de financement et des tableaux d’amortissement.</li>
+                    <li data-i18n="p3Tech3"><strong>Critères de décision :</strong> analyse de rentabilité par la VAN et le TRI, et vérification de la capacité de remboursement.</li>
+                  </ul>
+                </div>
+              </div>
             </div>
-            <svg id="svg-var" class="chart-svg" viewBox="0 0 600 320" role="img" aria-label="Distribution VaR et CVaR"></svg>
+          </article>
+
+          <!-- PROJECT 04 : OCP -->
+          <article class="project-article layout-offset reveal-item" data-law="normal">
+            <div class="project-meta-col">
+              <div class="project-num-row">
+                <span class="project-num tabular">04</span>
+                <span class="project-date tabular" data-i18n="p4Date">Février – Juin 2025</span>
+              </div>
+              <span class="project-tag" data-i18n="p4Tag">Finance d’Entreprise · Diagnostic</span>
+              <h3 class="project-title" data-i18n="p4Title">Diagnostic financier complet de l’OCP</h3>
+              <p class="project-org" data-i18n="p4Org">Projet académique · Analyse &amp; prévisions</p>
+            </div>
+
+            <div class="project-body-col">
+              <div class="psrr-grid">
+                <div class="psrr-block">
+                  <p class="psrr-label" data-i18n="lblProblem">Problème</p>
+                  <p class="psrr-text" data-i18n="p4Problem">Évaluer la santé financière globale du groupe OCP et anticiper ses équilibres financiers à venir.</p>
+                </div>
+                <div class="psrr-block">
+                  <p class="psrr-label" data-i18n="lblSolution">Solution</p>
+                  <p class="psrr-text" data-i18n="p4Solution">Diagnostic structuré autour des grands équilibres bilanciels et de rentabilité, prolongé par une modélisation prévisionnelle.</p>
+                </div>
+                <div class="psrr-block">
+                  <p class="psrr-label" data-i18n="lblRole">Mon rôle</p>
+                  <p class="psrr-text" data-i18n="p4Role">Analysé la structure financière, la rentabilité, la trésorerie et le BFR ; élaboré un plan de financement et un budget prévisionnel.</p>
+                </div>
+                <div class="psrr-block is-result">
+                  <p class="psrr-label" data-i18n="lblResult">Résultat</p>
+                  <p class="psrr-text"><span class="placeholder-tag" data-i18n="toComplete">[À COMPLÉTER]</span> <span data-i18n="p4ResultNote">— conclusions chiffrées non précisées dans le CV.</span></p>
+                </div>
+              </div>
+
+              <div class="drawer-wrap">
+                <button type="button" class="drawer-toggle" aria-expanded="false" aria-controls="drawer-p4">
+                  <svg class="drawer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+                  <span data-i18n="drawerBtn">Détail technique</span>
+                </button>
+                <div id="drawer-p4" class="drawer-panel">
+                  <ul class="drawer-list">
+                    <li data-i18n="p4Tech1"><strong>Diagnostic historique :</strong> étude de la structure financière, de la rentabilité, de la trésorerie et du besoin en fonds de roulement (BFR).</li>
+                    <li data-i18n="p4Tech2"><strong>Planification :</strong> élaboration d’un plan de financement et d’un budget prévisionnel.</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <!-- Secondary Editorial Index -->
+        <div class="secondary-index reveal-item">
+          <h3 class="secondary-index-title" data-i18n="secondaryTitle">Autres stages &amp; travaux académiques</h3>
+          <div class="archive-list">
+            <div class="archive-row">
+              <span class="archive-date tabular" data-i18n="a1Date">Juillet 2025</span>
+              <span class="archive-name" data-i18n="a1Name">Stage Fiscalité — DRI Tanger</span>
+              <p class="archive-desc" data-i18n="a1Desc">Analyse et contrôle des données fiscales via SIMPL et SIT ; vérification des déclarations IS, TVA et IR et détection d’incohérences ; contribution au contrôle sur pièces (examen des justificatifs, préparation des dossiers, mise à jour des données contribuables).</p>
+            </div>
+            <div class="archive-row">
+              <span class="archive-date tabular" data-i18n="a2Date">Février – Juin 2026</span>
+              <span class="archive-name" data-i18n="a2Name">Entrepreneuriat — Création d’entreprise</span>
+              <p class="archive-desc" data-i18n="a2Desc">Structuration de la création d’une entreprise : étude de marché, business model, business plan et prévisions financières.</p>
+            </div>
+            <div class="archive-row">
+              <span class="archive-date tabular" data-i18n="a3Date">Septembre 2024</span>
+              <span class="archive-name" data-i18n="a3Name">Stage Comptabilité Générale — STM Tanger</span>
+              <p class="archive-desc" data-i18n="a3Desc">Saisie et traitement des opérations de comptabilité générale sous Sage ; préparation des déclarations fiscales mensuelles et édition des états fiscaux.</p>
+            </div>
+            <div class="archive-row">
+              <span class="archive-date tabular" data-i18n="a4Date">Février – Juin 2024</span>
+              <span class="archive-name" data-i18n="a4Name">Analyse financière du groupe Akdital</span>
+              <p class="archive-desc" data-i18n="a4Desc">Étude des états financiers, calcul et interprétation des ratios, évaluation de la performance et de la position concurrentielle du groupe.</p>
+            </div>
           </div>
         </div>
-      </article>
+      </div>
+    </section>
 
-      <article class="lab-panel" id="panel-infra" role="tabpanel">
-        <div class="lab-grid">
-          <div class="lab-controls">
-            <h3 class="lab-card-title" data-i18n="infra.title">Financement d’Infrastructures · Sensibilité VAN / TRI &amp; DSCR</h3>
-            <p class="lab-card-desc" data-i18n="infra.desc">
-              Modèle illustratif de financement de projet sur 10 ans (CAPEX 100 MMAD) : testez le levier dette/fonds propres et le WACC sur la rentabilité et la couverture de dette.
+    <!-- =====================================================================
+         02 — DISTINCTION VEDETTE : FORUM ASSUR'CARRIÈRE
+         ===================================================================== -->
+    <section id="distinction" class="spotlight-section" data-law="actuarial">
+      <div class="container">
+        <div class="spotlight-grid reveal-item">
+          <div class="spotlight-rank tabular" aria-hidden="true">3<sup>e</sup></div>
+          <div>
+            <p class="spotlight-kicker" data-i18n="awardKicker">02 · Distinction — Compétition nationale</p>
+            <h2 class="spotlight-title" data-i18n="awardTitle">3ème place aux Olympiades — Forum Assur’Carrière (FMA)</h2>
+            <p class="spotlight-meta" data-i18n="awardMeta">
+              Casablanca · Novembre 2026 — Distinction obtenue lors des Olympiades du Forum Assur’Carrière organisées par la Fédération Marocaine de l’Assurance (FMA).
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         03 — COMPÉTENCES & OUTILS
+         ===================================================================== -->
+    <section id="competences" class="section" data-law="sensitivity">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-index">03 · <span data-i18n="sec03Tag">Compétences</span></div>
+          <div>
+            <h2 class="section-title" data-i18n="sec03Title">Outils reliés à la pratique, sans jauges arbitraires.</h2>
+            <p class="section-lead" data-i18n="sec03Lead">
+              Chaque outil est associé au stage ou au projet du CV où il a été mis en œuvre. Les domaines techniques reflètent l’ordre de mon positionnement.
+            </p>
+          </div>
+        </div>
+
+        <div class="skills-layout">
+          <div class="reveal-item">
+            <h3 class="sub-heading" data-i18n="toolsHeading">Outils (ordre de priorité)</h3>
+            <div class="tools-ledger">
+              <div class="tool-row">
+                <span class="tool-idx tabular">01</span>
+                <div class="tool-name">Python<span class="tool-sub">Pandas, NumPy</span></div>
+                <div class="tool-proof" data-i18n="toolPython">Stage TMSA — Développement de modèles quantitatifs et actuariels (projections, évaluation des risques financiers).</div>
+              </div>
+              <div class="tool-row">
+                <span class="tool-idx tabular">02</span>
+                <div class="tool-name">R<span class="tool-sub" data-i18n="toolRSub">Statistique &amp; actuariat</span></div>
+                <div class="tool-proof"><span class="placeholder-tag" data-i18n="toComplete">[À COMPLÉTER]</span> <span data-i18n="toolRProof">— outil présent dans le CV, projet associé à préciser.</span></div>
+              </div>
+              <div class="tool-row">
+                <span class="tool-idx tabular">03</span>
+                <div class="tool-name">Excel<span class="tool-sub" data-i18n="toolExcelSub">Avancé · TCD, KPI, modélisation</span></div>
+                <div class="tool-proof" data-i18n="toolExcel">Stage TMSA — Conception de tableaux de bord et de reportings (tableaux croisés dynamiques, indicateurs clés de performance).</div>
+              </div>
+              <div class="tool-row">
+                <span class="tool-idx tabular">04</span>
+                <div class="tool-name">SPSS<span class="tool-sub" data-i18n="toolSpssSub">Analyse statistique</span></div>
+                <div class="tool-proof"><span class="placeholder-tag" data-i18n="toComplete">[À COMPLÉTER]</span> <span data-i18n="toolSpssProof">— outil présent dans le CV, projet associé à préciser.</span></div>
+              </div>
+              <div class="tool-row">
+                <span class="tool-idx tabular">05</span>
+                <div class="tool-name">Sage<span class="tool-sub" data-i18n="toolSageSub">Comptabilité générale</span></div>
+                <div class="tool-proof" data-i18n="toolSage">Stage STM Tanger — Saisie et traitement des opérations de comptabilité générale, déclarations et états fiscaux.</div>
+              </div>
+              <div class="tool-row">
+                <span class="tool-idx tabular">06</span>
+                <div class="tool-name">SIMPL<span class="tool-sub" data-i18n="toolSimplSub">Avec SIT · Fiscalité</span></div>
+                <div class="tool-proof" data-i18n="toolSimpl">Stage DRI Tanger — Analyse et contrôle des données fiscales (déclarations IS, TVA et IR).</div>
+              </div>
+            </div>
+            <p class="tools-note" data-i18n="toolsNote">Également utilisés au quotidien : Word et PowerPoint.</p>
+          </div>
+
+          <div class="reveal-item">
+            <h3 class="sub-heading" data-i18n="domainsHeading">Domaines d’intervention</h3>
+            <div class="domains-list">
+              <div class="domain-block">
+                <p class="domain-name" data-i18n="dom1Name">Actuariat &amp; gestion des risques</p>
+                <p class="domain-items" data-i18n="dom1Items">Mathématiques actuarielles, techniques d’assurance vie et non-vie, modèles linéaires généralisés (GLM), analyse des données discrètes, gestion des risques financiers, réglementation des banques et assurances.</p>
+              </div>
+              <div class="domain-block">
+                <p class="domain-name" data-i18n="dom2Name">Finance d’entreprise</p>
+                <p class="domain-items" data-i18n="dom2Items">Diagnostic financier, modélisation financière, valorisation (DCF, multiples), évaluation de projets (VAN, TRI), montage financier, ingénierie financière, finance internationale.</p>
+              </div>
+              <div class="domain-block">
+                <p class="domain-name" data-i18n="dom3Name">Contrôle de gestion &amp; contrôle interne</p>
+                <p class="domain-items" data-i18n="dom3Items">Budgets, analyse des écarts, comptabilité analytique, tableaux de bord, audit des processus.</p>
+              </div>
+              <div class="domain-block">
+                <p class="domain-name" data-i18n="dom4Name">Comptabilité &amp; fiscalité</p>
+                <p class="domain-items" data-i18n="dom4Items">Comptabilité générale (CGNC), consolidation, fiscalité marocaine (IS, TVA, IR).</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         04 — PARCOURS ANIMÉ AU DÉFILEMENT
+         ===================================================================== -->
+    <section id="parcours" class="section" data-law="normal">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-index">04 · <span data-i18n="sec04Tag">Parcours</span></div>
+          <div>
+            <h2 class="section-title" data-i18n="sec04Title">Formation académique et engagements sur le terrain.</h2>
+          </div>
+        </div>
+
+        <div class="timeline-split">
+          <div>
+            <h3 class="sub-heading" data-i18n="eduHeading">Formation</h3>
+            <div class="timeline" data-timeline>
+              <div class="timeline-progress" aria-hidden="true"></div>
+              <div class="timeline-item reveal-item">
+                <span class="timeline-dot" aria-hidden="true"></span>
+                <p class="timeline-date tabular">2024 – 2027</p>
+                <h4 class="timeline-role" data-i18n="edu1Role">Cycle Ingénieur en Génie Financier — Option Actuariat et Finance</h4>
+                <p class="timeline-org">École Marocaine des Sciences de l’Ingénieur (EMSI), Tanger</p>
+              </div>
+              <div class="timeline-item reveal-item">
+                <span class="timeline-dot" aria-hidden="true"></span>
+                <p class="timeline-date tabular">2022 – 2024</p>
+                <h4 class="timeline-role" data-i18n="edu2Role">Cycle Préparatoire Intégré</h4>
+                <p class="timeline-org">EMSI, Tanger</p>
+              </div>
+              <div class="timeline-item reveal-item">
+                <span class="timeline-dot" aria-hidden="true"></span>
+                <p class="timeline-date tabular">2022</p>
+                <h4 class="timeline-role" data-i18n="edu3Role">Baccalauréat Sciences Physiques</h4>
+                <p class="timeline-org">Lycée Moulay Abdelaziz, Tanger</p>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <h3 class="sub-heading" data-i18n="engHeading">Engagements &amp; activités parascolaires</h3>
+            <div class="timeline" data-timeline>
+              <div class="timeline-progress" aria-hidden="true"></div>
+              <div class="timeline-item reveal-item">
+                <span class="timeline-dot" aria-hidden="true"></span>
+                <p class="timeline-date tabular" data-i18n="eng1Date">Depuis février 2026</p>
+                <h4 class="timeline-role" data-i18n="eng1Role">Superviseure des opérations les jours de match</h4>
+                <p class="timeline-org">Ittihad Riadi de Tanger (IRT)</p>
+              </div>
+              <div class="timeline-item reveal-item">
+                <span class="timeline-dot" aria-hidden="true"></span>
+                <p class="timeline-date tabular" data-i18n="eng2Date">Décembre 2025 – Janvier 2026</p>
+                <h4 class="timeline-role" data-i18n="eng2Role">Bénévole — Cérémonies officielles</h4>
+                <p class="timeline-org">Confédération Africaine de Football (CAF), CAN 2025</p>
+              </div>
+              <div class="timeline-item reveal-item">
+                <span class="timeline-dot" aria-hidden="true"></span>
+                <p class="timeline-date tabular" data-i18n="eng3Date">Depuis octobre 2024</p>
+                <h4 class="timeline-role" data-i18n="eng3Role">Ambassadrice</h4>
+                <p class="timeline-org">Centre de Carrière EMSI Tanger</p>
+              </div>
+              <div class="timeline-item reveal-item">
+                <span class="timeline-dot" aria-hidden="true"></span>
+                <p class="timeline-date tabular" data-i18n="eng4Date">Depuis octobre 2024</p>
+                <h4 class="timeline-role" data-i18n="eng4Role">Bénévole — Impact social</h4>
+                <p class="timeline-org">Lions Club Tanger EMSI</p>
+              </div>
+              <div class="timeline-item reveal-item">
+                <span class="timeline-dot" aria-hidden="true"></span>
+                <p class="timeline-date tabular" data-i18n="eng5Date">Depuis octobre 2023</p>
+                <h4 class="timeline-role" data-i18n="eng5Role">Responsable financière</h4>
+                <p class="timeline-org">Bureau des Étudiants (BDE) EMSI Tanger</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         05 — À PROPOS, CERTIFICATIONS & LANGUES
+         ===================================================================== -->
+    <section id="apropos" class="section" data-law="normal">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-index">05 · <span data-i18n="sec05Tag">À propos</span></div>
+          <div>
+            <h2 class="section-title" data-i18n="sec05Title">Transformer les données en décisions lisibles.</h2>
+          </div>
+        </div>
+
+        <div class="about-grid">
+          <figure class="portrait-frame reveal-item" style="margin:0;">
+            <div class="portrait-inner">
+              <span class="portrait-monogram" aria-hidden="true">DR</span>
+              <span class="placeholder-tag" data-i18n="toComplete">[À COMPLÉTER]</span>
+              <span style="font-size:0.8rem;color:var(--muted);" data-i18n="portraitHint">Emplacement prévu pour un portrait sobre</span>
+            </div>
+            <figcaption class="portrait-caption">
+              <span>Douae Rahmani</span>
+              <span>Tanger</span>
+            </figcaption>
+          </figure>
+
+          <div class="reveal-item">
+            <p class="about-bio" data-i18n="aboutBio">
+              Élève-ingénieure en 5e année de Génie Financier, option Actuariat et Finance, à l’EMSI Tanger.
+            </p>
+            <p class="about-body" data-i18n="aboutBody">
+              Je combine mathématiques actuarielles, assurance vie et non-vie, gestion des risques et analyse financière pour structurer des modèles rigoureux et formuler des recommandations concrètes. Je recherche un stage de fin d’études de 4 mois à compter du 1er février 2027 en actuariat, gestion des risques ou finance.
             </p>
 
-            <div class="control-group">
-              <div class="control-head">
-                <label for="infra-debt" data-i18n="infra.debt">Part de dette (Levier)</label>
-                <span class="mono-val" id="infra-debt-val">65%</span>
-              </div>
-              <input type="range" id="infra-debt" min="30" max="80" step="5" value="65" />
+            <div class="traits-row" aria-label="Qualités clés">
+              <span class="trait-pill" data-i18n="trait1">Rigoureuse</span>
+              <span class="trait-pill" data-i18n="trait2">Curieuse</span>
+              <span class="trait-pill" data-i18n="trait3">Claire</span>
             </div>
 
-            <div class="control-group">
-              <div class="control-head">
-                <label for="infra-wacc" data-i18n="infra.wacc">Taux d’actualisation (WACC)</label>
-                <span class="mono-val" id="infra-wacc-val">8.5%</span>
+            <div class="about-meta-grid">
+              <div>
+                <p class="meta-kicker" data-i18n="langHeading">Langues</p>
+                <ul class="lang-list">
+                  <li>
+                    <span data-i18n="langAr">Arabe</span>
+                    <span class="lang-level" data-i18n="langArLvl">Langue maternelle</span>
+                  </li>
+                  <li>
+                    <span data-i18n="langFr">Français</span>
+                    <span class="lang-level" data-i18n="langFrLvl">Avancé (C1)</span>
+                  </li>
+                  <li>
+                    <span data-i18n="langEn">Anglais</span>
+                    <span class="lang-level" data-i18n="langEnLvl">Avancé (C1)</span>
+                  </li>
+                </ul>
               </div>
-              <input type="range" id="infra-wacc" min="6.0" max="13.0" step="0.5" value="8.5" />
+
+              <div>
+                <p class="meta-kicker" data-i18n="certHeading">Certifications</p>
+                <ul class="cert-list">
+                  <li>
+                    Complete Insurance Operations &amp; Risk Management
+                    <span class="cert-issuer">EDUCBA (Coursera)</span>
+                  </li>
+                  <li>
+                    Corporate Finance II: Financing Investments and Managing Risk
+                    <span class="cert-issuer">University of Illinois Urbana-Champaign (Coursera)</span>
+                  </li>
+                  <li>
+                    Python for Data Science, AI &amp; Development
+                    <span class="cert-issuer">IBM (Coursera)</span>
+                  </li>
+                  <li>
+                    Foundations of Business Strategy
+                    <span class="cert-issuer">University of Virginia (Coursera)</span>
+                  </li>
+                  <li>
+                    <span data-i18n="certOfppt">Certificat de formation qualifiante : Accueil professionnel, Interculturalité et Leadership citoyen</span>
+                    <span class="cert-issuer">OFPPT</span>
+                  </li>
+                </ul>
+              </div>
             </div>
-
-            <div class="control-group">
-              <div class="control-head">
-                <label for="infra-growth" data-i18n="infra.growth">Croissance annuelle EBITDA</label>
-                <span class="mono-val" id="infra-growth-val">+3.0%</span>
-              </div>
-              <input type="range" id="infra-growth" min="-2.0" max="6.0" step="0.5" value="3.0" />
-            </div>
-
-            <div class="kpi-grid">
-              <div class="kpi-box highlight">
-                <span class="kpi-label" data-i18n="infra.kpiNpv">VAN Projet (NPV)</span>
-                <span class="kpi-value" id="infra-out-npv">+18.4 MMAD</span>
-              </div>
-              <div class="kpi-box">
-                <span class="kpi-label" data-i18n="infra.kpiIrr">TRI Projet (IRR)</span>
-                <span class="kpi-value" id="infra-out-irr">11.8%</span>
-              </div>
-              <div class="kpi-box">
-                <span class="kpi-label" data-i18n="infra.kpiDscr">DSCR Minimum</span>
-                <span class="kpi-value" id="infra-out-dscr">1.58×</span>
-              </div>
-              <div class="kpi-box">
-                <span class="kpi-label" data-i18n="infra.kpiStatus">Couverture dette</span>
-                <span class="kpi-value" id="infra-out-status">Robuste</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="lab-visual">
-            <div class="visual-header">
-              <span class="mono-caption" data-i18n="infra.chartTitle">Cash-Flow disponible (CFADS) vs Service de la dette (10 ans)</span>
-              <span class="sim-pill" data-i18n="lab.simTag">Données simulées · illustratif</span>
-            </div>
-            <svg id="svg-infra" class="chart-svg" viewBox="0 0 600 320" role="img" aria-label="Cash flow et DSCR infrastructure"></svg>
-          </div>
-        </div>
-      </article>
-    </section>
-
-    <section id="experience" class="section container">
-      <div class="section-head">
-        <div>
-          <span class="eyebrow" data-i18n="exp.eyebrow">02 · PARCOURS</span>
-          <h2 class="section-title" data-i18n="exp.title">Expériences &amp; Formation</h2>
-        </div>
-        <p class="section-subtitle" data-i18n="exp.subtitle">
-          Trois stages complémentaires en analyse financière &amp; actuarielle, fiscalité et comptabilité, adossés à un cycle ingénieur en Génie Financier.
-        </p>
-      </div>
-
-      <div class="two-col-timeline">
-        <div class="timeline-col">
-          <h3 class="col-heading" data-i18n="exp.stagesTitle">Stages professionnels</h3>
-          <div class="timeline">
-            <article class="tl-item">
-              <div class="tl-meta">
-                <span class="tl-date" data-i18n="exp.tmsaDate">Juillet – Août 2026</span>
-                <span class="tl-loc">Tanger</span>
-              </div>
-              <h4 class="tl-role" data-i18n="exp.tmsaRole">Analyse Financière et Actuarielle</h4>
-              <p class="tl-org">Tanger Med Special Agency (TMSA)</p>
-              <ul class="tl-list">
-                <li data-i18n="exp.tmsa1">Analysé les états financiers et les ratios de performance ; assuré le suivi budgétaire et l’analyse des écarts.</li>
-                <li data-i18n="exp.tmsa2">Développé des modèles quantitatifs et actuariels sous Python (projections, évaluation des risques financiers).</li>
-                <li data-i18n="exp.tmsa3">Conçu des tableaux de bord et des reportings sous Excel (TCD, indicateurs clés de performance).</li>
-              </ul>
-            </article>
-
-            <article class="tl-item">
-              <div class="tl-meta">
-                <span class="tl-date" data-i18n="exp.driDate">Juillet 2025</span>
-                <span class="tl-loc">Tanger</span>
-              </div>
-              <h4 class="tl-role" data-i18n="exp.driRole">Fiscalité</h4>
-              <p class="tl-org" data-i18n="exp.driOrg">Direction Régionale des Impôts (DRI)</p>
-              <ul class="tl-list">
-                <li data-i18n="exp.dri1">Analysé et contrôlé les données fiscales à l’aide des applications SIMPL et SIT.</li>
-                <li data-i18n="exp.dri2">Vérifié les déclarations d’IS, de TVA et d’IR et détecté les incohérences.</li>
-                <li data-i18n="exp.dri3">Contribué au contrôle sur pièces : examen des justificatifs, préparation des dossiers et mise à jour des données contribuables.</li>
-              </ul>
-            </article>
-
-            <article class="tl-item">
-              <div class="tl-meta">
-                <span class="tl-date" data-i18n="exp.stmDate">Septembre 2024</span>
-                <span class="tl-loc">Tanger</span>
-              </div>
-              <h4 class="tl-role" data-i18n="exp.stmRole">Comptabilité Générale</h4>
-              <p class="tl-org">Société Tangéroise de Maintenance (STM)</p>
-              <ul class="tl-list">
-                <li data-i18n="exp.stm1">Saisi et traité les opérations de comptabilité générale sous Sage.</li>
-                <li data-i18n="exp.stm2">Préparé les déclarations fiscales mensuelles et édité les états fiscaux.</li>
-              </ul>
-            </article>
-          </div>
-        </div>
-
-        <div class="timeline-col">
-          <h3 class="col-heading" data-i18n="exp.eduTitle">Formation académique</h3>
-          <div class="timeline">
-            <article class="tl-item">
-              <div class="tl-meta">
-                <span class="tl-date">2024 – 2027</span>
-                <span class="tl-loc">Tanger</span>
-              </div>
-              <h4 class="tl-role" data-i18n="exp.edu1Role">Cycle Ingénieur en Génie Financier · Option Actuariat &amp; Finance</h4>
-              <p class="tl-org">École Marocaine des Sciences de l’Ingénieur (EMSI)</p>
-              <p class="tl-desc" data-i18n="exp.edu1Desc">
-                5e année (5AF). Spécialisation en mathématiques actuarielles, assurance vie &amp; non-vie, modèles linéaires généralisés (GLM), pricing d’options, finance internationale et gestion des risques financiers.
-              </p>
-            </article>
-
-            <article class="tl-item">
-              <div class="tl-meta">
-                <span class="tl-date">2022 – 2024</span>
-                <span class="tl-loc">Tanger</span>
-              </div>
-              <h4 class="tl-role" data-i18n="exp.edu2Role">Cycle Préparatoire Intégré</h4>
-              <p class="tl-org">École Marocaine des Sciences de l’Ingénieur (EMSI)</p>
-              <p class="tl-desc" data-i18n="exp.edu2Desc">
-                Fondamentaux en mathématiques appliquées, probabilités, statistiques, algorithmique et bases de l’économie &amp; de la gestion.
-              </p>
-            </article>
-
-            <article class="tl-item">
-              <div class="tl-meta">
-                <span class="tl-date">2022</span>
-                <span class="tl-loc">Tanger</span>
-              </div>
-              <h4 class="tl-role" data-i18n="exp.edu3Role">Baccalauréat Sciences Physiques</h4>
-              <p class="tl-org">Lycée Moulay Abdelaziz</p>
-            </article>
           </div>
         </div>
       </div>
     </section>
 
-    <section id="projects" class="section container">
-      <div class="section-head">
-        <div>
-          <span class="eyebrow" data-i18n="proj.eyebrow">03 · PROJETS ACADÉMIQUES</span>
-          <h2 class="section-title" data-i18n="proj.title">Études de cas &amp; Modélisation</h2>
-        </div>
-        <p class="section-subtitle" data-i18n="proj.subtitle">
-          Travaux menés à l’EMSI Tanger en ingénierie financière, économétrie de marché et diagnostic d’entreprises cotées marocaines.
-        </p>
-      </div>
-
-      <div class="cards-grid">
-        <article class="case-card">
-          <div class="case-top">
-            <span class="case-tag" data-i18n="proj.p1Tag">Ingénierie Financière</span>
-            <span class="case-date" data-i18n="proj.p1Date">Depuis sept. 2026</span>
-          </div>
-          <h3 class="case-title" data-i18n="proj.p1Title">Montage financier d’un projet d’investissement</h3>
-          <p class="case-desc" data-i18n="proj.p1Desc">
-            Évaluation des besoins de financement, comparaison et structuration des sources (fonds propres, dette bancaire, crédit-bail), élaboration du plan de financement, tableaux d’amortissement et analyse VAN / TRI et capacité de remboursement.
-          </p>
-          <div class="tag-row">
-            <span>VAN / TRI</span><span>Plan de financement</span><span>Crédit-bail</span><span>Excel</span>
-          </div>
-        </article>
-
-        <article class="case-card featured">
-          <div class="case-top">
-            <span class="case-tag" data-i18n="proj.p2Tag">Finance de Marché</span>
-            <span class="case-date" data-i18n="proj.p2Date">Nov. 2025 – Janv. 2026</span>
-          </div>
-          <h3 class="case-title" data-i18n="proj.p2Title">Étude d’événement : impact de l’IPO de Cash Plus</h3>
-          <p class="case-desc" data-i18n="proj.p2Desc">
-            Analyse de l’impact de l’introduction en bourse de Cash Plus sur 12 institutions financières cotées : estimation des rendements anormaux (AR, CAR, CAAR) via le CAPM et tests de significativité (Patell, Kolari-Pynnönen) ; réaction modérée à court terme, sans impact significatif à moyen terme.
-          </p>
-          <div class="tag-row">
-            <span>CAPM</span><span>AR / CAR / CAAR</span><span>Patell</span><span>Kolari-Pynnönen</span>
-          </div>
-        </article>
-
-        <article class="case-card">
-          <div class="case-top">
-            <span class="case-tag" data-i18n="proj.p3Tag">Diagnostic Financier</span>
-            <span class="case-date" data-i18n="proj.p3Date">Fév. – Juin 2025</span>
-          </div>
-          <h3 class="case-title" data-i18n="proj.p3Title">Diagnostic financier complet du groupe OCP</h3>
-          <p class="case-desc" data-i18n="proj.p3Desc">
-            Analyse approfondie de la structure financière, de la rentabilité, de la trésorerie et du besoin en fonds de roulement (BFR) ; élaboration d’un plan de financement et d’un budget prévisionnel.
-          </p>
-          <div class="tag-row">
-            <span>BFR &amp; Trésorerie</span><span>Ratios</span><span>Budget prévisionnel</span>
-          </div>
-        </article>
-
-        <article class="case-card">
-          <div class="case-top">
-            <span class="case-tag" data-i18n="proj.p4Tag">Stratégie &amp; Business Plan</span>
-            <span class="case-date" data-i18n="proj.p4Date">Fév. – Juin 2026</span>
-          </div>
-          <h3 class="case-title" data-i18n="proj.p4Title">Entrepreneuriat — Création d’entreprise</h3>
-          <p class="case-desc" data-i18n="proj.p4Desc">
-            Structuration complète d’un projet de création d’entreprise : étude de marché, business model, business plan et prévisions financières pluriannuelles.
-          </p>
-          <div class="tag-row">
-            <span>Business Plan</span><span>Étude de marché</span><span>Prévisions</span>
-          </div>
-        </article>
-
-        <article class="case-card">
-          <div class="case-top">
-            <span class="case-tag" data-i18n="proj.p5Tag">Analyse Financière</span>
-            <span class="case-date" data-i18n="proj.p5Date">Fév. – Juin 2024</span>
-          </div>
-          <h3 class="case-title" data-i18n="proj.p5Title">Analyse financière du groupe Akdital</h3>
-          <p class="case-desc" data-i18n="proj.p5Desc">
-            Étude des états financiers, calcul et interprétation des ratios clés, évaluation de la performance opérationnelle et du positionnement concurrentiel dans le secteur privé de la santé au Maroc.
-          </p>
-          <div class="tag-row">
-            <span>États financiers</span><span>Ratios</span><span>Positionnement</span>
-          </div>
-        </article>
-      </div>
-    </section>
-
-    <section id="distinctions" class="section container">
-      <div class="section-head">
-        <div>
-          <span class="eyebrow" data-i18n="dist.eyebrow">04 · DISTINCTIONS &amp; CERTIFICATIONS</span>
-          <h2 class="section-title" data-i18n="dist.title">Reconnaissance, Formations &amp; Engagements</h2>
-        </div>
-      </div>
-
-      <div class="distinction-banner-grid">
-        <article class="award-card">
-          <span class="award-badge" data-i18n="dist.a1Badge">DISTINCTION · NOV. 2026</span>
-          <h3 class="award-title" data-i18n="dist.a1Title">3e place — Olympiades du Forum Assur’Carrière 2026</h3>
-          <p class="award-desc" data-i18n="dist.a1Desc">
-            Classée parmi les lauréats des Olympiades organisées par la Fédération Marocaine de l’Assurance (FMA) à Casablanca, prix remis par Atlantic Re.
-          </p>
-        </article>
-
-        <article class="award-card">
-          <span class="award-badge" data-i18n="dist.a2Badge">EXPOSITION INTERNATIONALE · NOV. 2026</span>
-          <h3 class="award-title" data-i18n="dist.a2Title">18e Forum International MEDays — Tanger</h3>
-          <p class="award-desc" data-i18n="dist.a2Desc">
-            Participation à la 18e édition du Forum International MEDays à Tanger (25–28 novembre 2026), espace de dialogue économique, géopolitique et financier international.
-          </p>
-        </article>
-      </div>
-
-      <div class="two-col-extra">
-        <div class="panel-box">
-          <h3 class="col-heading" data-i18n="dist.certsTitle">Certifications vérifiées</h3>
-          <ul class="clean-list">
-            <li><strong>Python for Data Science, AI &amp; Development</strong> — IBM (Coursera)</li>
-            <li><strong>Corporate Finance II: Financing Investments and Managing Risk</strong> — University of Illinois Urbana-Champaign (Coursera)</li>
-            <li><strong>Complete Insurance Operations &amp; Risk Management</strong> — EDUCBA (Coursera)</li>
-            <li><strong>Foundations of Business Strategy</strong> — University of Virginia (Coursera)</li>
-            <li><strong data-i18n="dist.certOfppt">Certificat de formation qualifiante : Accueil professionnel, Interculturalité et Leadership citoyen</strong> — OFPPT</li>
-          </ul>
-        </div>
-
-        <div class="panel-box">
-          <h3 class="col-heading" data-i18n="dist.engTitle">Leadership &amp; Engagements</h3>
-          <ul class="clean-list">
-            <li data-i18n="dist.e1"><strong>Ambassadrice</strong> — Centre de Carrière EMSI Tanger (depuis oct. 2024)</li>
-            <li data-i18n="dist.e2"><strong>Responsable financière</strong> — Bureau des Étudiants (BDE) EMSI Tanger (depuis oct. 2023)</li>
-            <li data-i18n="dist.e3"><strong>Bénévole Impact social</strong> — Lions Club Tanger EMSI (depuis oct. 2024)</li>
-            <li data-i18n="dist.e4"><strong>Superviseure des opérations les jours de match</strong> — Ittihad Riadi de Tanger (IRT) (depuis fév. 2026)</li>
-            <li data-i18n="dist.e5"><strong>Bénévole Cérémonies officielles</strong> — Confédération Africaine de Football (CAF), CAN 2025 (déc. 2025 – janv. 2026)</li>
-          </ul>
-        </div>
-      </div>
-    </section>
-
-    <section id="skills" class="section container">
-      <div class="section-head">
-        <div>
-          <span class="eyebrow" data-i18n="skills.eyebrow">05 · COMPÉTENCES</span>
-          <h2 class="section-title" data-i18n="skills.title">Matrice Technique &amp; Langues</h2>
-        </div>
-      </div>
-
-      <div class="skills-grid">
-        <div class="skill-card">
-          <h3 data-i18n="skills.s1Title">Finance d’entreprise</h3>
-          <div class="chip-list">
-            <span data-i18n="skills.c1">Diagnostic financier</span>
-            <span data-i18n="skills.c2">Modélisation financière</span>
-            <span>Valorisation (DCF, Multiples)</span>
-            <span>VAN &amp; TRI</span>
-            <span data-i18n="skills.c3">Montage &amp; Ingénierie financière</span>
-            <span data-i18n="skills.c4">Finance internationale</span>
-          </div>
-        </div>
-
-        <div class="skill-card">
-          <h3 data-i18n="skills.s2Title">Actuariat &amp; Gestion des risques</h3>
-          <div class="chip-list">
-            <span data-i18n="skills.c5">Mathématiques actuarielles</span>
-            <span data-i18n="skills.c6">Assurance Vie &amp; Non-Vie</span>
-            <span>Modèles Linéaires Généralisés (GLM)</span>
-            <span data-i18n="skills.c7">Analyse des données discrètes</span>
-            <span data-i18n="skills.c8">Gestion des risques financiers</span>
-            <span data-i18n="skills.c9">Réglementation banques &amp; assurances</span>
-          </div>
-        </div>
-
-        <div class="skill-card">
-          <h3 data-i18n="skills.s3Title">Contrôle, Comptabilité &amp; Fiscalité</h3>
-          <div class="chip-list">
-            <span data-i18n="skills.c10">Budgets &amp; Analyse des écarts</span>
-            <span data-i18n="skills.c11">Comptabilité analytique</span>
-            <span data-i18n="skills.c12">Tableaux de bord &amp; Audit processus</span>
-            <span>CGNC &amp; Consolidation</span>
-            <span data-i18n="skills.c13">Fiscalité marocaine (IS, TVA, IR)</span>
-          </div>
-        </div>
-
-        <div class="skill-card">
-          <h3 data-i18n="skills.s4Title">Data &amp; Outils</h3>
-          <div class="chip-list">
-            <span>Python (Pandas, NumPy)</span>
-            <span>R</span>
-            <span data-i18n="skills.c14">Excel avancé (TCD, modélisation)</span>
-            <span>SPSS</span>
-            <span>Sage</span>
-            <span>SIMPL</span>
-            <span>Word &amp; PowerPoint</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="languages-bar">
-        <div class="lang-item">
-          <span class="lang-code">AR</span>
+    <!-- =====================================================================
+         06 — CONTACT
+         ===================================================================== -->
+    <section id="contact" class="contact-section" data-law="normal">
+      <div class="container">
+        <div class="contact-grid reveal-item">
           <div>
-            <strong data-i18n="skills.ar">Arabe</strong>
-            <span data-i18n="skills.arLevel">Langue maternelle</span>
+            <p class="section-index" style="margin-bottom:1.1rem;">06 · <span data-i18n="sec06Tag">Contact</span></p>
+            <h2 class="contact-headline" data-i18n="contactHeadline">Échangeons autour de votre équipe et de mon PFE.</h2>
+            <p class="contact-sub" data-i18n="contactSub">
+              Disponible pour un stage de fin d’études de 4 mois à partir du 1er février 2027 en actuariat, gestion des risques ou finance.
+            </p>
           </div>
-        </div>
-        <div class="lang-item">
-          <span class="lang-code">FR</span>
-          <div>
-            <strong data-i18n="skills.fr">Français</strong>
-            <span data-i18n="skills.frLevel">Avancé · C1</span>
-          </div>
-        </div>
-        <div class="lang-item">
-          <span class="lang-code">EN</span>
-          <div>
-            <strong data-i18n="skills.en">Anglais</strong>
-            <span data-i18n="skills.enLevel">Avancé · C1</span>
-          </div>
-        </div>
-      </div>
-    </section>
 
-    <section id="contact" class="section container">
-      <div class="contact-card">
-        <div class="contact-copy">
-          <span class="eyebrow" data-i18n="contact.eyebrow">06 · CONTACT</span>
-          <h2 class="section-title" data-i18n="contact.title">Échangeons autour d’un stage PFE</h2>
-          <p class="contact-desc" data-i18n="contact.desc">
-            Disponible à partir du 1er février 2027 pour un stage de fin d’études de 4 mois en actuariat, finance d’entreprise, analyse quantitative ou gestion des risques.
-          </p>
-        </div>
-
-        <div class="contact-grid">
-          <div class="contact-box">
-            <span class="contact-label">Email</span>
-            <div class="copy-row">
-              <a href="mailto:rahmanidouae2005@gmail.com" class="contact-link">rahmanidouae2005@gmail.com</a>
-              <button type="button" id="copy-email" class="btn-mini" data-i18n="contact.copy">Copier</button>
+          <div class="contact-actions">
+            <div class="email-box">
+              <a href="mailto:rahmanidouae2005@gmail.com" class="email-link">rahmanidouae2005@gmail.com</a>
+              <button type="button" id="copyEmailBtn" class="copy-btn" data-email="rahmanidouae2005@gmail.com">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="1"></rect>
+                  <path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"></path>
+                </svg>
+                <span id="copyEmailLabel" data-i18n="copyBtn">Copier</span>
+              </button>
             </div>
-          </div>
+            <span id="copyStatus" class="sr-only" aria-live="polite"></span>
 
-          <div class="contact-box">
-            <span class="contact-label" data-i18n="contact.phoneLabel">Téléphone</span>
-            <a href="tel:+212671245271" class="contact-link">+212 671 245 271</a>
-          </div>
-
-          <div class="contact-box">
-            <span class="contact-label" data-i18n="contact.locLabel">Localisation</span>
-            <span class="contact-link" data-i18n="contact.locVal">Tanger, Maroc</span>
-          </div>
-
-          <div class="contact-box">
-            <span class="contact-label" data-i18n="contact.linksLabel">Profils</span>
-            <div class="social-links">
-              <a href="https://github.com/rahmanidouae2005-source" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
-              <a href="https://www.linkedin.com/in/douae-rahmani-706a262aa/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+            <div class="contact-links-row">
+              <a href="https://www.linkedin.com/in/douae-rahmani-706a262aa/" target="_blank" rel="noopener noreferrer" class="btn-secondary">
+                <span>LinkedIn</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <path d="M7 17L17 7M8 7h9v9"></path>
+                </svg>
+              </a>
+              <a href="CV_Douae_RAHMANI.pdf" download="CV_Douae_RAHMANI.pdf" class="btn-primary">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <path d="M12 3v12M7 10l5 5 5-5M5 20h14"></path>
+                </svg>
+                <span data-i18n="ctaCv">Télécharger le CV</span>
+              </a>
             </div>
           </div>
         </div>
+
+        <footer class="footer-bar">
+          <span>© 2026–2027 Douae Rahmani — <span data-i18n="footerRole">Génie Financier · Actuariat &amp; Finance</span></span>
+          <a href="#top" data-i18n="backTop">Retour en haut ↑</a>
+        </footer>
       </div>
     </section>
   </main>
 
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <span>© 2026 Douae Rahmani</span>
-      <span class="footer-note" data-i18n="footer.note">Génie Financier · Actuariat &amp; Finance · EMSI Tanger</span>
-    </div>
-  </footer>
+  <!-- Floating miniature curve monitor on desktop -->
+  <a href="#top" id="curveDock" class="curve-dock" aria-label="Revenir à la courbe interactive">
+    <svg class="curve-dock-svg" viewBox="0 0 66 28" fill="none" aria-hidden="true">
+      <path id="dockFill" d="" fill="var(--accent-soft)"></path>
+      <path id="dockPath" d="" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round"></path>
+    </svg>
+    <span class="curve-dock-meta">
+      <span class="curve-dock-kicker" data-i18n="dockKicker">Loi en cours</span>
+      <span class="curve-dock-name" id="dockLawName">Normale</span>
+    </span>
+  </a>
 
-  <script src="app.js"></script>
+  <!-- Progressive enhancement GSAP + ScrollTrigger (site works 100% if CDN fails) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =======================================================================
+         1. TRANSLATIONS (FR / EN)
+         ======================================================================= */
+      const i18n = {
+        fr: {
+          skip: "Aller au contenu principal",
+          brandMeta: "Actuariat & Finance",
+          navWork: "Travaux",
+          navAward: "Distinction",
+          navSkills: "Compétences",
+          navPath: "Parcours",
+          navAbout: "À propos",
+          navContact: "Contact",
+          themeDark: "Sombre",
+          themeLight: "Clair",
+          availability: "Disponible · Stage PFE de 4 mois dès le 1er février 2027",
+          edition: "EMSI Tanger · 5e année Génie Financier",
+          heroKicker: "Actuariat · Gestion des risques · Finance quantitative",
+          heroTitle: "Je mesure le <em>risque</em> pour éclairer la décision.",
+          heroSubtitle: "Douae Rahmani, élève-ingénieure en Génie Financier (option Actuariat & Finance) à l’EMSI Tanger. Modélisation actuarielle et quantitative, évaluation des risques financiers et structuration de projets.",
+          ctaWork: "Voir les travaux",
+          ctaCv: "Télécharger le CV",
+          lawNormalKicker: "Loi active · 00 / Référence",
+          lawNormalTitle: "Distribution Normale",
+          lawActuarialKicker: "Loi active · 01 / Actuariat & TMSA",
+          lawActuarialTitle: "Distribution Asymétrique (Sinistres)",
+          lawEventKicker: "Loi active · 02 / IPO Cash Plus",
+          lawEventTitle: "Pic d’Événement (Rendements AR)",
+          lawSensitivityKicker: "Loi active · 03 / Montage Financier",
+          lawSensitivityTitle: "Courbe de Sensibilité (VAN / TRI)",
+          curveHint: "Déplacez le curseur ou le doigt sur la courbe",
+          metricMean: 'Espérance (<span class="math-sym">μ</span>)',
+          metricSigma: 'Dispersion (<span class="math-sym">σ</span>)',
+          metricVar: "Queue de risque (VaR 95%)",
+          presetNormal: "Normale",
+          presetActuarial: "Sinistres · TMSA",
+          presetEvent: "Pic IPO · Cash Plus",
+          presetSensitivity: "Sensibilité · VAN/TRI",
+          hrLabel1: "Objectif PFE",
+          hrVal1: "Stage de 4 mois dès le 1er février 2027 · Actuariat, risques ou finance",
+          hrLabel2: "Expérience clé",
+          hrVal2: "TMSA — Modèles quantitatifs & actuariels sous Python, reporting Excel",
+          hrLabel3: "Distinction",
+          hrVal3: "3e place aux Olympiades — Forum Assur’Carrière (FMA), nov. 2026",
+          hrLabel4: "Outils principaux",
+          sec01Tag: "Travaux",
+          sec01Title: "Quatre travaux classés par pertinence actuarielle et financière.",
+          sec01Lead: "Lecture rapide en quatre temps (problème, solution, rôle, résultat) et tiroir technique dépliable pour entrer dans les modèles et méthodes.",
+          lblProblem: "Problème",
+          lblSolution: "Solution",
+          lblRole: "Mon rôle",
+          lblResult: "Résultat",
+          toComplete: "[À COMPLÉTER]",
+          drawerBtn: "Détail technique",
+          drawerBtnClose: "Fermer le détail",
+          p1Date: "Juillet – Août 2026",
+          p1Tag: "Actuariat & Risques · Stage",
+          p1Title: "Analyse Financière et Actuarielle",
+          p1LawLink: "Voir la loi associée : Sinistres / Asymétrique",
+          p1Problem: "Suivre la performance financière, maîtriser les écarts budgétaires et évaluer les risques financiers sur les activités de l’agence.",
+          p1Solution: "Combinaison d’analyses d’états financiers, de modèles quantitatifs et actuariels en Python et de tableaux de bord de pilotage sous Excel.",
+          p1Role: "Analysé les états financiers et ratios de performance ; assuré le suivi budgétaire et l’analyse des écarts ; développé des modèles quantitatifs et actuariels sous Python (projections, évaluation des risques financiers) ; conçu des tableaux de bord et reportings sous Excel (TCD, KPI).",
+          p1ResultNote: "— résultats chiffrés ou livrables finaux non précisés dans le CV.",
+          p1Tech1: "<strong>Modélisation Python (Pandas, NumPy) :</strong> développement de modèles quantitatifs et actuariels dédiés aux projections et à l’évaluation des risques financiers.",
+          p1Tech2: "<strong>Analyse & contrôle financier :</strong> lecture des états financiers, calcul de ratios de performance, suivi budgétaire et analyse des écarts.",
+          p1Tech3: "<strong>Reporting Excel avancé :</strong> conception de tableaux de bord et reportings structurés (tableaux croisés dynamiques, indicateurs clés de performance).",
+          p2Date: "Novembre 2025 – Janvier 2026",
+          p2Tag: "Finance Quantitative · Étude d’événement",
+          p2Title: "Impact de l’introduction en bourse de Cash Plus",
+          p2Org: "Projet académique · 12 institutions financières cotées",
+          p2LawLink: "Voir la loi associée : Pic d’événement",
+          p2Problem: "Mesurer l’impact de l’introduction en bourse de Cash Plus sur 12 institutions financières cotées.",
+          p2Solution: "Protocole d’étude d’événement estimant les rendements anormaux via le CAPM, complété par des tests statistiques de significativité.",
+          p2Role: "Estimé les rendements anormaux (AR, CAR, CAAR) via le CAPM sur 12 institutions financières cotées et testé leur significativité avec les tests de Patell et de Kolari-Pynnönen.",
+          p2Result: "Réaction modérée à court terme, sans impact significatif à moyen terme.",
+          p2Tech1: "<strong>Échantillon :</strong> 12 institutions financières cotées observées autour de l’IPO de Cash Plus.",
+          p2Tech2: "<strong>Modèle & mesures :</strong> estimation des rendements normaux par le CAPM, puis calcul des rendements anormaux (AR), cumulés (CAR) et moyens cumulés (CAAR).",
+          p2Tech3: "<strong>Tests statistiques :</strong> significativité vérifiée par les tests de Patell et de Kolari-Pynnönen (conclusion : réaction modérée à court terme, absence d’impact significatif à moyen terme).",
+          p3Date: "Depuis septembre 2026",
+          p3Tag: "Financement & Ingénierie · Projet académique",
+          p3Title: "Montage financier d’un projet d’investissement",
+          p3Org: "EMSI Tanger · Structuration & rentabilité",
+          p3LawLink: "Voir la loi associée : Courbe de sensibilité",
+          p3Problem: "Déterminer les besoins de financement d’un projet d’investissement et bâtir une structure de capital soutenable.",
+          p3Solution: "Arbitrage entre fonds propres, dette bancaire et crédit-bail, puis modélisation complète du plan de financement et de la rentabilité.",
+          p3Role: "Évalué les besoins de financement, comparé et structuré les sources (fonds propres, dette bancaire, crédit-bail), élaboré le plan de financement et les tableaux d’amortissement, puis analysé la rentabilité (VAN, TRI) et la capacité de remboursement.",
+          p3ResultNote: "— valeurs de VAN, TRI ou ratio de remboursement non précisés dans le CV.",
+          p3Tech1: "<strong>Structuration des ressources :</strong> comparaison et articulation des fonds propres, de la dette bancaire et du crédit-bail.",
+          p3Tech2: "<strong>Modélisation :</strong> élaboration du plan de financement et des tableaux d’amortissement.",
+          p3Tech3: "<strong>Critères de décision :</strong> analyse de rentabilité par la VAN et le TRI, et vérification de la capacité de remboursement.",
+          p4Date: "Février – Juin 2025",
+          p4Tag: "Finance d’Entreprise · Diagnostic",
+          p4Title: "Diagnostic financier complet de l’OCP",
+          p4Org: "Projet académique · Analyse & prévisions",
+          p4Problem: "Évaluer la santé financière globale du groupe OCP et anticiper ses équilibres financiers à venir.",
+          p4Solution: "Diagnostic structuré autour des grands équilibres bilanciels et de rentabilité, prolongé par une modélisation prévisionnelle.",
+          p4Role: "Analysé la structure financière, la rentabilité, la trésorerie et le BFR ; élaboré un plan de financement et un budget prévisionnel.",
+          p4ResultNote: "— conclusions chiffrées non précisées dans le CV.",
+          p4Tech1: "<strong>Diagnostic historique :</strong> étude de la structure financière, de la rentabilité, de la trésorerie et du besoin en fonds de roulement (BFR).",
+          p4Tech2: "<strong>Planification :</strong> élaboration d’un plan de financement et d’un budget prévisionnel.",
+          secondaryTitle: "Autres stages & travaux académiques",
+          a1Date: "Juillet 2025",
+          a1Name: "Stage Fiscalité — DRI Tanger",
+          a1Desc: "Analyse et contrôle des données fiscales via SIMPL et SIT ; vérification des déclarations IS, TVA et IR et détection d’incohérences ; contribution au contrôle sur pièces (examen des justificatifs, préparation des dossiers, mise à jour des données contribuables).",
+          a2Date: "Février – Juin 2026",
+          a2Name: "Entrepreneuriat — Création d’entreprise",
+          a2Desc: "Structuration de la création d’une entreprise : étude de marché, business model, business plan et prévisions financières.",
+          a3Date: "Septembre 2024",
+          a3Name: "Stage Comptabilité Générale — STM Tanger",
+          a3Desc: "Saisie et traitement des opérations de comptabilité générale sous Sage ; préparation des déclarations fiscales mensuelles et édition des états fiscaux.",
+          a4Date: "Février – Juin 2024",
+          a4Name: "Analyse financière du groupe Akdital",
+          a4Desc: "Étude des états financiers, calcul et interprétation des ratios, évaluation de la performance et de la position concurrentielle du groupe.",
+          awardKicker: "02 · Distinction — Compétition nationale",
+          awardTitle: "3ème place aux Olympiades — Forum Assur’Carrière (FMA)",
+          awardMeta: "Casablanca · Novembre 2026 — Distinction obtenue lors des Olympiades du Forum Assur’Carrière organisées par la Fédération Marocaine de l’Assurance (FMA).",
+          sec03Tag: "Compétences",
+          sec03Title: "Outils reliés à la pratique, sans jauges arbitraires.",
+          sec03Lead: "Chaque outil est associé au stage ou au projet du CV où il a été mis en œuvre. Les domaines techniques reflètent l’ordre de mon positionnement.",
+          toolsHeading: "Outils (ordre de priorité)",
+          toolPython: "Stage TMSA — Développement de modèles quantitatifs et actuariels (projections, évaluation des risques financiers).",
+          toolRSub: "Statistique & actuariat",
+          toolRProof: "— outil présent dans le CV, projet associé à préciser.",
+          toolExcelSub: "Avancé · TCD, KPI, modélisation",
+          toolExcel: "Stage TMSA — Conception de tableaux de bord et de reportings (tableaux croisés dynamiques, indicateurs clés de performance).",
+          toolSpssSub: "Analyse statistique",
+          toolSpssProof: "— outil présent dans le CV, projet associé à préciser.",
+          toolSageSub: "Comptabilité générale",
+          toolSage: "Stage STM Tanger — Saisie et traitement des opérations de comptabilité générale, déclarations et états fiscaux.",
+          toolSimplSub: "Avec SIT · Fiscalité",
+          toolSimpl: "Stage DRI Tanger — Analyse et contrôle des données fiscales (déclarations IS, TVA et IR).",
+          toolsNote: "Également utilisés au quotidien : Word et PowerPoint.",
+          domainsHeading: "Domaines d’intervention",
+          dom1Name: "Actuariat & gestion des risques",
+          dom1Items: "Mathématiques actuarielles, techniques d’assurance vie et non-vie, modèles linéaires généralisés (GLM), analyse des données discrètes, gestion des risques financiers, réglementation des banques et assurances.",
+          dom2Name: "Finance d’entreprise",
+          dom2Items: "Diagnostic financier, modélisation financière, valorisation (DCF, multiples), évaluation de projets (VAN, TRI), montage financier, ingénierie financière, finance internationale.",
+          dom3Name: "Contrôle de gestion & contrôle interne",
+          dom3Items: "Budgets, analyse des écarts, comptabilité analytique, tableaux de bord, audit des processus.",
+          dom4Name: "Comptabilité & fiscalité",
+          dom4Items: "Comptabilité générale (CGNC), consolidation, fiscalité marocaine (IS, TVA, IR).",
+          sec04Tag: "Parcours",
+          sec04Title: "Formation académique et engagements sur le terrain.",
+          eduHeading: "Formation",
+          edu1Role: "Cycle Ingénieur en Génie Financier — Option Actuariat et Finance",
+          edu2Role: "Cycle Préparatoire Intégré",
+          edu3Role: "Baccalauréat Sciences Physiques",
+          engHeading: "Engagements & activités parascolaires",
+          eng1Date: "Depuis février 2026",
+          eng1Role: "Superviseure des opérations les jours de match",
+          eng2Date: "Décembre 2025 – Janvier 2026",
+          eng2Role: "Bénévole — Cérémonies officielles",
+          eng3Date: "Depuis octobre 2024",
+          eng3Role: "Ambassadrice",
+          eng4Date: "Depuis octobre 2024",
+          eng4Role: "Bénévole — Impact social",
+          eng5Date: "Depuis octobre 2023",
+          eng5Role: "Responsable financière",
+          sec05Tag: "À propos",
+          sec05Title: "Transformer les données en décisions lisibles.",
+          portraitHint: "Emplacement prévu pour un portrait sobre",
+          aboutBio: "Élève-ingénieure en 5e année de Génie Financier, option Actuariat et Finance, à l’EMSI Tanger.",
+          aboutBody: "Je combine mathématiques actuarielles, assurance vie et non-vie, gestion des risques et analyse financière pour structurer des modèles rigoureux et formuler des recommandations concrètes. Je recherche un stage de fin d’études de 4 mois à compter du 1er février 2027 en actuariat, gestion des risques ou finance.",
+          trait1: "Rigoureuse",
+          trait2: "Curieuse",
+          trait3: "Claire",
+          langHeading: "Langues",
+          langAr: "Arabe",
+          langArLvl: "Langue maternelle",
+          langFr: "Français",
+          langFrLvl: "Avancé (C1)",
+          langEn: "Anglais",
+          langEnLvl: "Avancé (C1)",
+          certHeading: "Certifications",
+          certOfppt: "Certificat de formation qualifiante : Accueil professionnel, Interculturalité et Leadership citoyen",
+          sec06Tag: "Contact",
+          contactHeadline: "Échangeons autour de votre équipe et de mon PFE.",
+          contactSub: "Disponible pour un stage de fin d’études de 4 mois à partir du 1er février 2027 en actuariat, gestion des risques ou finance.",
+          copyBtn: "Copier",
+          copiedBtn: "Copié",
+          footerRole: "Génie Financier · Actuariat & Finance",
+          backTop: "Retour en haut ↑",
+          dockKicker: "Loi en cours",
+          dockNormal: "Normale",
+          dockActuarial: "Sinistres · TMSA",
+          dockEvent: "Pic IPO · Cash Plus",
+          dockSensitivity: "Sensibilité · VAN/TRI"
+        },
+        en: {
+          skip: "Skip to main content",
+          brandMeta: "Actuarial & Finance",
+          navWork: "Work",
+          navAward: "Distinction",
+          navSkills: "Skills",
+          navPath: "Background",
+          navAbout: "About",
+          navContact: "Contact",
+          themeDark: "Dark",
+          themeLight: "Light",
+          availability: "Available · 4-month PFE internship from Feb 1, 2027",
+          edition: "EMSI Tangier · 5th-year Financial Engineering",
+          heroKicker: "Actuarial Science · Risk Management · Quantitative Finance",
+          heroTitle: "I measure <em>risk</em> to illuminate decisions.",
+          heroSubtitle: "Douae Rahmani, final-year Financial Engineering student (Actuarial Science & Finance) at EMSI Tangier. Actuarial and quantitative modeling, financial risk assessment, and corporate financing.",
+          ctaWork: "View selected work",
+          ctaCv: "Download CV",
+          lawNormalKicker: "Active Law · 00 / Baseline",
+          lawNormalTitle: "Normal Distribution",
+          lawActuarialKicker: "Active Law · 01 / Actuarial & TMSA",
+          lawActuarialTitle: "Right-Skewed Claims Distribution",
+          lawEventKicker: "Active Law · 02 / Cash Plus IPO",
+          lawEventTitle: "Event Peak Distribution (AR)",
+          lawSensitivityKicker: "Active Law · 03 / Financing Structure",
+          lawSensitivityTitle: "Sensitivity Curve (NPV / IRR)",
+          curveHint: "Move cursor or drag finger across the curve",
+          metricMean: 'Expectation (<span class="math-sym">μ</span>)',
+          metricSigma: 'Dispersion (<span class="math-sym">σ</span>)',
+          metricVar: "Tail Risk (95% VaR)",
+          presetNormal: "Normal",
+          presetActuarial: "Claims · TMSA",
+          presetEvent: "IPO Peak · Cash Plus",
+          presetSensitivity: "Sensitivity · NPV/IRR",
+          hrLabel1: "PFE Objective",
+          hrVal1: "4-month internship starting Feb 1, 2027 · Actuarial, risk or finance",
+          hrLabel2: "Key Experience",
+          hrVal2: "TMSA — Quantitative & actuarial Python models, Excel KPI dashboards",
+          hrLabel3: "Distinction",
+          hrVal3: "3rd Place at the Olympiads — Forum Assur’Carrière (FMA), Nov 2026",
+          hrLabel4: "Core Tools",
+          sec01Tag: "Selected Work",
+          sec01Title: "Four works ranked by actuarial and financial relevance.",
+          sec01Lead: "Structured for a 10-second executive scan (problem, solution, role, result) with expandable technical drawers for models and methods.",
+          lblProblem: "Problem",
+          lblSolution: "Solution",
+          lblRole: "My role",
+          lblResult: "Result",
+          toComplete: "[TO COMPLETE]",
+          drawerBtn: "Technical details",
+          drawerBtnClose: "Hide details",
+          p1Date: "July – August 2026",
+          p1Tag: "Actuarial & Risk · Internship",
+          p1Title: "Financial & Actuarial Analysis",
+          p1LawLink: "Inspect linked law: Skewed Claims",
+          p1Problem: "Monitor financial performance, control budget variances, and assess financial risks across agency operations.",
+          p1Solution: "Combined financial statement analysis, quantitative and actuarial modeling in Python, and Excel reporting dashboards.",
+          p1Role: "Analyzed financial statements and performance ratios; tracked budgets and variance analysis; built quantitative and actuarial Python models (projections, financial risk assessment); designed Excel dashboards and reporting (pivot tables, KPIs).",
+          p1ResultNote: "— quantitative outcomes or final deliverables not specified in CV.",
+          p1Tech1: "<strong>Python modeling (Pandas, NumPy):</strong> built quantitative and actuarial models for financial projections and risk assessment.",
+          p1Tech2: "<strong>Financial analysis & control:</strong> financial statement review, performance ratios, budget monitoring, and variance analysis.",
+          p1Tech3: "<strong>Advanced Excel reporting:</strong> structured dashboards and management reporting using pivot tables and KPIs.",
+          p2Date: "November 2025 – January 2026",
+          p2Tag: "Quantitative Finance · Event Study",
+          p2Title: "Cash Plus IPO Event Study",
+          p2Org: "Academic project · 12 listed financial institutions",
+          p2LawLink: "Inspect linked law: Event Peak",
+          p2Problem: "Measure the market impact of the Cash Plus IPO on 12 listed financial institutions.",
+          p2Solution: "Event-study framework estimating abnormal returns through the CAPM, paired with statistical significance testing.",
+          p2Role: "Estimated abnormal returns (AR, CAR, CAAR) via the CAPM across 12 listed financial institutions and tested statistical significance using Patell and Kolari-Pynnönen tests.",
+          p2Result: "Moderate short-term reaction, with no statistically significant medium-term impact.",
+          p2Tech1: "<strong>Sample:</strong> 12 listed financial institutions tracked around the Cash Plus IPO.",
+          p2Tech2: "<strong>Model & metrics:</strong> normal returns estimated via CAPM; computation of Abnormal Returns (AR), Cumulative Abnormal Returns (CAR), and Cumulative Average Abnormal Returns (CAAR).",
+          p2Tech3: "<strong>Statistical tests:</strong> significance verified with Patell and Kolari-Pynnönen tests (finding: moderate short-term reaction, no significant medium-term impact).",
+          p3Date: "Since September 2026",
+          p3Tag: "Corporate Financing · Academic Project",
+          p3Title: "Investment Project Financial Structuring",
+          p3Org: "EMSI Tangier · Capital structure & profitability",
+          p3LawLink: "Inspect linked law: Sensitivity Curve",
+          p3Problem: "Determine funding requirements for an investment project and design a sustainable financing mix.",
+          p3Solution: "Comparison and structuring of equity, bank debt, and leasing, followed by full financing plan and profitability modeling.",
+          p3Role: "Assessed financing needs, compared and structured funding sources (equity, bank debt, leasing), built the financing plan and amortization schedules, and analyzed profitability (NPV, IRR) and repayment capacity.",
+          p3ResultNote: "— numerical NPV, IRR, or debt-service figures not specified in CV.",
+          p3Tech1: "<strong>Capital structuring:</strong> comparative structuring across equity, bank debt, and leasing.",
+          p3Tech2: "<strong>Financial modeling:</strong> full financing plan and debt amortization schedules.",
+          p3Tech3: "<strong>Decision metrics:</strong> profitability evaluation via NPV and IRR, plus repayment capacity analysis.",
+          p4Date: "February – June 2025",
+          p4Tag: "Corporate Finance · Diagnostic",
+          p4Title: "Comprehensive Financial Diagnostic of OCP",
+          p4Org: "Academic project · Financial analysis & forecasting",
+          p4Problem: "Assess the overall financial standing of OCP Group and forecast its financial equilibrium.",
+          p4Solution: "Structured diagnostic covering balance-sheet strength, profitability, cash flow, and working capital, extended into forward planning.",
+          p4Role: "Analyzed financial structure, profitability, cash position, and working capital requirements (WCR); built a financing plan and forecast budget.",
+          p4ResultNote: "— numerical findings not specified in CV.",
+          p4Tech1: "<strong>Historical diagnostic:</strong> financial structure, profitability, liquidity/cash position, and working capital requirements (WCR).",
+          p4Tech2: "<strong>Forecasting:</strong> construction of a financing plan and forecast budget.",
+          secondaryTitle: "Additional Internships & Academic Work",
+          a1Date: "July 2025",
+          a1Name: "Tax Internship — Regional Tax Directorate (DRI), Tangier",
+          a1Desc: "Analyzed and audited tax data using SIMPL and SIT; verified corporate tax (IS), VAT (TVA), and income tax (IR) filings and flagged inconsistencies; supported desk audits (supporting documents, case files, taxpayer records).",
+          a2Date: "February – June 2026",
+          a2Name: "Entrepreneurship — Venture Creation",
+          a2Desc: "Structured a new venture: market study, business model, business plan, and financial forecasts.",
+          a3Date: "September 2024",
+          a3Name: "General Accounting Internship — STM Tangier",
+          a3Desc: "Recorded and processed general accounting entries in Sage; prepared monthly tax filings and financial/tax statements.",
+          a4Date: "February – June 2024",
+          a4Name: "Financial Analysis of Akdital Group",
+          a4Desc: "Reviewed financial statements, computed and interpreted financial ratios, and evaluated performance and competitive positioning.",
+          awardKicker: "02 · Distinction — National Competition",
+          awardTitle: "3rd Place at the Olympiads — Forum Assur’Carrière (FMA)",
+          awardMeta: "Casablanca · November 2026 — Distinction awarded at the Forum Assur’Carrière Olympiads organized by the Moroccan Insurance Federation (FMA).",
+          sec03Tag: "Skills",
+          sec03Title: "Tools tied to real work, without arbitrary percentage bars.",
+          sec03Lead: "Each tool is linked to the CV internship or project where it was applied. Technical domains follow my exact positioning.",
+          toolsHeading: "Tools (priority order)",
+          toolPython: "TMSA Internship — Quantitative and actuarial models (projections, financial risk assessment).",
+          toolRSub: "Statistics & actuarial",
+          toolRProof: "— listed in CV, linked project to be specified.",
+          toolExcelSub: "Advanced · Pivot tables, KPIs, modeling",
+          toolExcel: "TMSA Internship — Dashboards and management reporting (pivot tables, key performance indicators).",
+          toolSpssSub: "Statistical analysis",
+          toolSpssProof: "— listed in CV, linked project to be specified.",
+          toolSageSub: "General accounting",
+          toolSage: "STM Tangier Internship — General accounting entries, monthly tax filings and tax statements.",
+          toolSimplSub: "With SIT · Taxation",
+          toolSimpl: "DRI Tangier Internship — Tax data analysis and verification (IS, VAT, IR filings).",
+          toolsNote: "Also used daily: Word and PowerPoint.",
+          domainsHeading: "Core Domains",
+          dom1Name: "Actuarial Science & Risk Management",
+          dom1Items: "Actuarial mathematics, life and non-life insurance techniques, generalized linear models (GLM), discrete data analysis, financial risk management, banking and insurance regulation.",
+          dom2Name: "Corporate Finance",
+          dom2Items: "Financial diagnostics, financial modeling, valuation (DCF, multiples), project evaluation (NPV, IRR), financial structuring, financial engineering, international finance.",
+          dom3Name: "Management Control & Internal Audit",
+          dom3Items: "Budgets, variance analysis, cost accounting, dashboards, process audit.",
+          dom4Name: "Accounting & Taxation",
+          dom4Items: "General accounting (CGNC), consolidation, Moroccan taxation (IS, VAT, IR).",
+          sec04Tag: "Background",
+          sec04Title: "Academic track and field commitments.",
+          eduHeading: "Education",
+          edu1Role: "Engineering Cycle in Financial Engineering — Actuarial Science & Finance",
+          edu2Role: "Integrated Preparatory Cycle",
+          edu3Role: "Baccalaureate in Physical Sciences",
+          engHeading: "Commitments & Extracurriculars",
+          eng1Date: "Since February 2026",
+          eng1Role: "Matchday Operations Supervisor",
+          eng2Date: "December 2025 – January 2026",
+          eng2Role: "Volunteer — Official Ceremonies",
+          eng3Date: "Since October 2024",
+          eng3Role: "Ambassador",
+          eng4Date: "Since October 2024",
+          eng4Role: "Volunteer — Social Impact",
+          eng5Date: "Since October 2023",
+          eng5Role: "Financial Officer",
+          sec05Tag: "About",
+          sec05Title: "Turning data into clear, actionable decisions.",
+          portraitHint: "Reserved space for an understated portrait",
+          aboutBio: "Final-year Financial Engineering student specializing in Actuarial Science & Finance at EMSI Tangier.",
+          aboutBody: "I combine actuarial mathematics, life and non-life insurance, risk management, and financial analysis to build rigorous models and deliver concrete recommendations. I am seeking a 4-month final-year internship starting February 1, 2027 in actuarial science, risk management, or finance.",
+          trait1: "Rigorous",
+          trait2: "Curious",
+          trait3: "Clear",
+          langHeading: "Languages",
+          langAr: "Arabic",
+          langArLvl: "Native",
+          langFr: "French",
+          langFrLvl: "Advanced (C1)",
+          langEn: "English",
+          langEnLvl: "Advanced (C1)",
+          certHeading: "Certifications",
+          certOfppt: "Qualifying Training Certificate: Professional Reception, Interculturality & Civic Leadership",
+          sec06Tag: "Contact",
+          contactHeadline: "Let’s discuss your team and my 2027 PFE.",
+          contactSub: "Available for a 4-month final-year internship starting February 1, 2027 in actuarial science, risk management, or finance.",
+          copyBtn: "Copy",
+          copiedBtn: "Copied",
+          footerRole: "Financial Engineering · Actuarial & Finance",
+          backTop: "Back to top ↑",
+          dockKicker: "Active law",
+          dockNormal: "Normal",
+          dockActuarial: "Claims · TMSA",
+          dockEvent: "IPO Peak · Cash Plus",
+          dockSensitivity: "Sensitivity · NPV/IRR"
+        }
+      };
+
+      const state = {
+        lang: localStorage.getItem("dr_lang") || "fr",
+        theme: localStorage.getItem("dr_theme") || "light",
+        law: "normal",
+        reducedMotion: window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      };
+
+      const htmlEl = document.documentElement;
+      const langToggle = document.getElementById("langToggle");
+      const themeToggle = document.getElementById("themeToggle");
+      const themeLabel = document.getElementById("themeLabel");
+      const mobileMenuBtn = document.getElementById("mobileMenuBtn");
+      const mobileNav = document.getElementById("mobileNav");
+
+      function applyTheme(theme) {
+        state.theme = theme;
+        htmlEl.setAttribute("data-theme", theme);
+        localStorage.setItem("dr_theme", theme);
+        const metaTheme = document.querySelector('meta[name="theme-color"]');
+        if (metaTheme) metaTheme.setAttribute("content", theme === "dark" ? "#141311" : "#F8F5EF");
+        updateThemeLabel();
+        if (window.__redrawCurve) window.__redrawCurve();
+      }
+
+      function updateThemeLabel() {
+        const dict = i18n[state.lang];
+        themeLabel.textContent = state.theme === "dark" ? dict.themeLight : dict.themeDark;
+      }
+
+      function applyLang(lang) {
+        state.lang = lang;
+        htmlEl.setAttribute("lang", lang);
+        localStorage.setItem("dr_lang", lang);
+        langToggle.textContent = lang === "fr" ? "EN" : "FR";
+        const dict = i18n[lang];
+
+        document.querySelectorAll("[data-i18n]").forEach((el) => {
+          const key = el.getAttribute("data-i18n");
+          if (dict[key] !== undefined) {
+            if (dict[key].includes("<")) {
+              el.innerHTML = dict[key];
+            } else {
+              el.textContent = dict[key];
+            }
+          }
+        });
+
+        document.querySelectorAll(".drawer-toggle").forEach((btn) => {
+          const expanded = btn.getAttribute("aria-expanded") === "true";
+          const span = btn.querySelector("span");
+          if (span) span.textContent = expanded ? dict.drawerBtnClose : dict.drawerBtn;
+        });
+
+        updateThemeLabel();
+        updateLawLabels(state.law);
+      }
+
+      langToggle.addEventListener("click", () => {
+        applyLang(state.lang === "fr" ? "en" : "fr");
+      });
+
+      themeToggle.addEventListener("click", () => {
+        applyTheme(state.theme === "light" ? "dark" : "light");
+      });
+
+      mobileMenuBtn.addEventListener("click", () => {
+        const open = mobileNav.classList.toggle("is-open");
+        mobileMenuBtn.setAttribute("aria-expanded", String(open));
+      });
+
+      mobileNav.querySelectorAll("a").forEach((link) => {
+        link.addEventListener("click", () => {
+          mobileNav.classList.remove("is-open");
+          mobileMenuBtn.setAttribute("aria-expanded", "false");
+        });
+      });
+
+      /* =======================================================================
+         2. EXPANDABLE TECHNICAL DRAWERS
+         ======================================================================= */
+      document.querySelectorAll(".drawer-toggle").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const panel = document.getElementById(btn.getAttribute("aria-controls"));
+          const isOpen = btn.getAttribute("aria-expanded") === "true";
+          btn.setAttribute("aria-expanded", String(!isOpen));
+          panel.classList.toggle("is-open", !isOpen);
+          const span = btn.querySelector("span");
+          if (span) {
+            span.textContent = !isOpen ? i18n[state.lang].drawerBtnClose : i18n[state.lang].drawerBtn;
+          }
+        });
+      });
+
+      /* =======================================================================
+         3. ONE-CLICK EMAIL COPY
+         ======================================================================= */
+      const copyBtn = document.getElementById("copyEmailBtn");
+      const copyLabel = document.getElementById("copyEmailLabel");
+      const copyStatus = document.getElementById("copyStatus");
+
+      copyBtn.addEventListener("click", async () => {
+        const email = copyBtn.getAttribute("data-email");
+        try {
+          await navigator.clipboard.writeText(email);
+        } catch (_) {
+          const ta = document.createElement("textarea");
+          ta.value = email;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+        }
+        copyBtn.classList.add("is-copied");
+        copyLabel.textContent = i18n[state.lang].copiedBtn;
+        copyStatus.textContent = state.lang === "fr" ? "Adresse e-mail copiée." : "Email address copied.";
+        setTimeout(() => {
+          copyBtn.classList.remove("is-copied");
+          copyLabel.textContent = i18n[state.lang].copyBtn;
+        }, 2000);
+      });
+
+      /* =======================================================================
+         4. SIGNATURE INTERACTION — LA COURBE VIVANTE
+         ======================================================================= */
+      const canvas = document.getElementById("riskCurveCanvas");
+      const ctx = canvas.getContext("2d");
+      const wrap = document.getElementById("curveWrap");
+      const metricMu = document.getElementById("metricMu");
+      const metricSigma = document.getElementById("metricSigma");
+      const metricVar = document.getElementById("metricVar");
+      const lawKickerEl = document.getElementById("curveLawKicker");
+      const lawTitleEl = document.getElementById("curveLawTitle");
+      const dock = document.getElementById("curveDock");
+      const dockPath = document.getElementById("dockPath");
+      const dockFill = document.getElementById("dockFill");
+      const dockLawName = document.getElementById("dockLawName");
+
+      const LAW_PRESETS = {
+        normal:      { mu: 0.00, sigma: 1.00, skew: 0.00, kurt: 0.00, tailSide: "left" },
+        actuarial:   { mu: -0.65, sigma: 0.92, skew: 2.35, kurt: 0.25, tailSide: "right" },
+        event:       { mu: 0.05, sigma: 0.52, skew: 0.20, kurt: 1.80, tailSide: "left" },
+        sensitivity: { mu: 0.45, sigma: 1.25, skew: -1.60, kurt: 0.10, tailSide: "left" }
+      };
+
+      const current = { ...LAW_PRESETS.normal };
+      const target = { ...LAW_PRESETS.normal };
+      let pointerActive = false;
+
+      function updateLawLabels(lawKey) {
+        const dict = i18n[state.lang];
+        const map = {
+          normal:      { k: dict.lawNormalKicker,      t: dict.lawNormalTitle,      d: dict.dockNormal },
+          actuarial:   { k: dict.lawActuarialKicker,   t: dict.lawActuarialTitle,   d: dict.dockActuarial },
+          event:       { k: dict.lawEventKicker,       t: dict.lawEventTitle,       d: dict.dockEvent },
+          sensitivity: { k: dict.lawSensitivityKicker, t: dict.lawSensitivityTitle, d: dict.dockSensitivity }
+        };
+        const entry = map[lawKey] || map.normal;
+        lawKickerEl.textContent = entry.k;
+        lawTitleEl.textContent = entry.t;
+        dockLawName.textContent = entry.d;
+      }
+
+      function setLaw(lawKey, syncButtons = true) {
+        if (!LAW_PRESETS[lawKey]) return;
+        state.law = lawKey;
+        const p = LAW_PRESETS[lawKey];
+        if (!pointerActive) {
+          target.mu = p.mu;
+          target.sigma = p.sigma;
+          target.skew = p.skew;
+          target.kurt = p.kurt;
+          target.tailSide = p.tailSide;
+        }
+        updateLawLabels(lawKey);
+        if (syncButtons) {
+          document.querySelectorAll(".preset-btn").forEach((b) => {
+            b.classList.toggle("is-active", b.getAttribute("data-preset") === lawKey);
+          });
+        }
+        updateDockCurve(p);
+        if (state.reducedMotion) {
+          Object.assign(current, p);
+          drawCurve();
+        }
+      }
+
+      // Skewed-leptokurtic probability density approximation (smooth, analytical)
+      function evalPdf(x, params) {
+        const z = (x - params.mu) / Math.max(0.32, params.sigma);
+        const core = Math.exp(-0.5 * z * z);
+        const peak = params.kurt > 0 ? Math.exp(-Math.abs(z) * 1.65) * params.kurt * 0.65 : 0;
+        // Standard normal CDF approx for skew-normal factor
+        const az = params.skew * z;
+        const cdf = 0.5 * (1 + Math.tanh(0.79788456 * (az + 0.044715 * az * az * az)));
+        return Math.max(0, (core + peak) * (0.25 + 1.5 * cdf));
+      }
+
+      function updateDockCurve(params) {
+        const w = 66, h = 28, padY = 4;
+        const samples = 36;
+        const vals = [];
+        let maxV = 0.001;
+        for (let i = 0; i <= samples; i++) {
+          const x = -3.8 + (7.6 * i) / samples;
+          const v = evalPdf(x, params);
+          vals.push(v);
+          if (v > maxV) maxV = v;
+        }
+        let d = "";
+        vals.forEach((v, i) => {
+          const px = (i / samples) * w;
+          const py = h - padY - (v / maxV) * (h - padY * 2);
+          d += (i === 0 ? "M" : "L") + px.toFixed(1) + " " + py.toFixed(1) + " ";
+        });
+        dockPath.setAttribute("d", d.trim());
+        dockFill.setAttribute("d", d.trim() + " L " + w + " " + (h - padY) + " L 0 " + (h - padY) + " Z");
+      }
+
+      function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const rect = wrap.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        canvas.width = Math.round(rect.width * dpr);
+        canvas.height = Math.round(rect.height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        drawCurve();
+      }
+
+      function drawCurve() {
+        const rect = wrap.getBoundingClientRect();
+        const w = rect.width;
+        const h = rect.height;
+        if (!w || !h) return;
+
+        const styles = getComputedStyle(htmlEl);
+        const ink = styles.getPropertyValue("--ink").trim();
+        const muted = styles.getPropertyValue("--muted").trim();
+        const accent = styles.getPropertyValue("--accent").trim();
+        const accentSoft = styles.getPropertyValue("--accent-soft").trim();
+        const rule = styles.getPropertyValue("--rule").trim();
+
+        ctx.clearRect(0, 0, w, h);
+
+        const padL = 10, padR = 10, padT = 18, padB = 26;
+        const plotW = w - padL - padR;
+        const plotH = h - padT - padB;
+        const xMin = -4.2, xMax = 4.2;
+        const steps = 160;
+
+        const xs = [];
+        const ys = [];
+        let maxY = 0.001;
+        let area = 0;
+        const dx = (xMax - xMin) / steps;
+
+        for (let i = 0; i <= steps; i++) {
+          const x = xMin + i * dx;
+          const y = evalPdf(x, current);
+          xs.push(x);
+          ys.push(y);
+          if (y > maxY) maxY = y;
+          if (i > 0) area += 0.5 * (ys[i - 1] + y) * dx;
+        }
+
+        // Compute 5% tail threshold (left or right depending on law)
+        const tailRight = current.tailSide === "right";
+        let cum = 0;
+        let varX = tailRight ? 1.65 : -1.65;
+        const threshold = tailRight ? 0.95 * area : 0.05 * area;
+        for (let i = 1; i <= steps; i++) {
+          cum += 0.5 * (ys[i - 1] + ys[i]) * dx;
+          if (cum >= threshold) {
+            varX = xs[i];
+            break;
+          }
+        }
+
+        const toPx = (x) => padL + ((x - xMin) / (xMax - xMin)) * plotW;
+        const toPy = (y) => padT + plotH - (y / maxY) * (plotH * 0.9);
+
+        // Baseline & subtle vertical grid
+        ctx.strokeStyle = rule;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(padL, padT + plotH);
+        ctx.lineTo(w - padR, padT + plotH);
+        ctx.stroke();
+
+        [-3, -2, -1, 0, 1, 2, 3].forEach((tick) => {
+          const tx = toPx(tick);
+          ctx.beginPath();
+          ctx.moveTo(tx, padT + plotH);
+          ctx.lineTo(tx, padT + plotH + 5);
+          ctx.stroke();
+        });
+
+        // Subtle fill under whole curve
+        ctx.beginPath();
+        ctx.moveTo(toPx(xs[0]), padT + plotH);
+        for (let i = 0; i <= steps; i++) {
+          ctx.lineTo(toPx(xs[i]), toPy(ys[i]));
+        }
+        ctx.lineTo(toPx(xs[steps]), padT + plotH);
+        ctx.closePath();
+        ctx.fillStyle = state.theme === "dark" ? "rgba(243,239,231,0.045)" : "rgba(26,25,23,0.045)";
+        ctx.fill();
+
+        // Tail-risk shaded zone (5% VaR)
+        ctx.beginPath();
+        let started = false;
+        let firstTailX = 0;
+        let lastTailX = 0;
+        for (let i = 0; i <= steps; i++) {
+          const inTail = tailRight ? xs[i] >= varX : xs[i] <= varX;
+          if (inTail) {
+            const px = toPx(xs[i]);
+            const py = toPy(ys[i]);
+            if (!started) {
+              firstTailX = px;
+              ctx.moveTo(px, padT + plotH);
+              ctx.lineTo(px, py);
+              started = true;
+            } else {
+              ctx.lineTo(px, py);
+            }
+            lastTailX = px;
+          }
+        }
+        if (started) {
+          ctx.lineTo(lastTailX, padT + plotH);
+          ctx.closePath();
+          ctx.fillStyle = accentSoft;
+          ctx.fill();
+        }
+
+        // Dashed expectation line (mu)
+        const muPx = toPx(current.mu);
+        ctx.save();
+        ctx.setLineDash([3, 4]);
+        ctx.strokeStyle = muted;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(muPx, padT + 4);
+        ctx.lineTo(muPx, padT + plotH);
+        ctx.stroke();
+        ctx.restore();
+
+        // VaR threshold marker line
+        const varPx = toPx(varX);
+        ctx.strokeStyle = accent;
+        ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        ctx.moveTo(varPx, padT + plotH);
+        ctx.lineTo(varPx, toPy(evalPdf(varX, current)));
+        ctx.stroke();
+
+        // Main curve stroke
+        ctx.beginPath();
+        for (let i = 0; i <= steps; i++) {
+          const px = toPx(xs[i]);
+          const py = toPy(ys[i]);
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 2;
+        ctx.lineJoin = "round";
+        ctx.stroke();
+
+        // Accent dot on VaR boundary
+        ctx.beginPath();
+        ctx.arc(varPx, toPy(evalPdf(varX, current)), 3.5, 0, Math.PI * 2);
+        ctx.fillStyle = accent;
+        ctx.fill();
+
+        // Axis labels
+        ctx.fillStyle = muted;
+        ctx.font = '500 10px "Plus Jakarta Sans", sans-serif';
+        ctx.textAlign = "center";
+        ctx.fillText("μ", muPx, padT + plotH + 17);
+        ctx.fillStyle = accent;
+        ctx.fillText("VaR 5%", Math.min(w - 28, Math.max(28, varPx)), padT + plotH + 17);
+
+        // Update numeric readouts
+        metricMu.textContent = (current.mu >= 0 ? "+" : "−") + Math.abs(current.mu).toFixed(2);
+        metricSigma.textContent = current.sigma.toFixed(2);
+        metricVar.textContent = (varX >= 0 ? "+" : "−") + Math.abs(varX).toFixed(2) + "σ";
+      }
+
+      window.__redrawCurve = drawCurve;
+
+      function animateLoop() {
+        const lerp = 0.12;
+        current.mu += (target.mu - current.mu) * lerp;
+        current.sigma += (target.sigma - current.sigma) * lerp;
+        current.skew += (target.skew - current.skew) * lerp;
+        current.kurt += (target.kurt - current.kurt) * lerp;
+        current.tailSide = target.tailSide;
+        drawCurve();
+        requestAnimationFrame(animateLoop);
+      }
+
+      function handlePointer(clientX, clientY) {
+        const rect = wrap.getBoundingClientRect();
+        const nx = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+        const ny = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
+        const base = LAW_PRESETS[state.law];
+        target.mu = (nx - 0.5) * 3.0;
+        target.sigma = 0.45 + ny * 1.15;
+        target.skew = base.skew + (nx - 0.5) * 2.2;
+        target.kurt = base.kurt + (1 - ny) * 0.7;
+        target.tailSide = base.tailSide;
+        if (state.reducedMotion) {
+          Object.assign(current, target);
+          drawCurve();
+        }
+      }
+
+      wrap.addEventListener("pointermove", (e) => {
+        pointerActive = true;
+        handlePointer(e.clientX, e.clientY);
+      });
+
+      wrap.addEventListener("pointerdown", (e) => {
+        pointerActive = true;
+        handlePointer(e.clientX, e.clientY);
+      });
+
+      wrap.addEventListener("pointerleave", () => {
+        pointerActive = false;
+        const p = LAW_PRESETS[state.law];
+        target.mu = p.mu;
+        target.sigma = p.sigma;
+        target.skew = p.skew;
+        target.kurt = p.kurt;
+        target.tailSide = p.tailSide;
+      });
+
+      document.querySelectorAll(".preset-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          pointerActive = false;
+          setLaw(btn.getAttribute("data-preset"), true);
+        });
+      });
+
+      document.querySelectorAll("[data-jump-law]").forEach((link) => {
+        link.addEventListener("click", () => {
+          pointerActive = false;
+          setLaw(link.getAttribute("data-jump-law"), true);
+        });
+      });
+
+      // Section-aware curve morphing on scroll
+      const lawSections = document.querySelectorAll("[data-law]");
+      if ("IntersectionObserver" in window) {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting && !pointerActive) {
+                const lawKey = entry.target.getAttribute("data-law");
+                if (lawKey && lawKey !== state.law) {
+                  setLaw(lawKey, true);
+                }
+              }
+            });
+          },
+          { rootMargin: "-35% 0px -45% 0px", threshold: 0.05 }
+        );
+        lawSections.forEach((sec) => observer.observe(sec));
+      }
+
+      // Show floating mini-curve dock after scrolling past hero + animate timeline spine
+      const heroEl = document.getElementById("top");
+      const timelines = document.querySelectorAll("[data-timeline]");
+
+      function onScroll() {
+        const heroBottom = heroEl.getBoundingClientRect().bottom;
+        dock.classList.toggle("is-visible", heroBottom < 120);
+
+        timelines.forEach((tl) => {
+          const rect = tl.getBoundingClientRect();
+          const vh = window.innerHeight || 800;
+          const progress = Math.max(0, Math.min(1, (vh * 0.72 - rect.top) / Math.max(1, rect.height)));
+          const bar = tl.querySelector(".timeline-progress");
+          if (bar) bar.style.height = (progress * 100).toFixed(1) + "%";
+        });
+      }
+
+      window.addEventListener("scroll", onScroll, { passive: true });
+      window.addEventListener("resize", resizeCanvas, { passive: true });
+
+      /* =======================================================================
+         5. PROGRESSIVE GSAP + SCROLLTRIGGER ANIMATIONS
+            Content stays 100% visible if CDN fails or reduced-motion is set.
+         ======================================================================= */
+      window.addEventListener("load", () => {
+        if (state.reducedMotion || typeof window.gsap === "undefined") return;
+        const gsap = window.gsap;
+        if (typeof window.ScrollTrigger !== "undefined") {
+          gsap.registerPlugin(window.ScrollTrigger);
+        }
+
+        gsap.from(".hero-copy > *", {
+          y: 18,
+          opacity: 0,
+          duration: 0.75,
+          stagger: 0.09,
+          ease: "power3.out",
+          clearProps: "transform,opacity"
+        });
+
+        gsap.from(".curve-panel", {
+          y: 22,
+          opacity: 0,
+          duration: 0.85,
+          delay: 0.15,
+          ease: "power3.out",
+          clearProps: "transform,opacity"
+        });
+
+        if (typeof window.ScrollTrigger !== "undefined") {
+          document.querySelectorAll(".reveal-item").forEach((el) => {
+            gsap.from(el, {
+              y: 24,
+              opacity: 0,
+              duration: 0.7,
+              ease: "power2.out",
+              clearProps: "transform,opacity",
+              scrollTrigger: {
+                trigger: el,
+                start: "top 88%",
+                once: true
+              }
+            });
+          });
+        }
+      });
+
+      /* =======================================================================
+         6. INIT
+         ======================================================================= */
+      applyTheme(state.theme);
+      applyLang(state.lang);
+      setLaw("normal", true);
+      resizeCanvas();
+      onScroll();
+      if (!state.reducedMotion) {
+        requestAnimationFrame(animateLoop);
+      }
+    })();
+  </script>
 </body>
 </html>
