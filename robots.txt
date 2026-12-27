@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://rahmanidouae2005-source.github.io/douae-portfolio/sitemap.xml
