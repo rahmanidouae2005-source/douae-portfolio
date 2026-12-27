@@ -701,7 +701,7 @@ export const ADayWithDouae: React.FC<ADayWithDouaeProps> = ({
                   Beyond the Desk — Les Projets Réels de {data.profile.name}
                 </h3>
                 <p className="text-xs text-slate-300 mt-1">
-                  Les réalisations ci-dessous proviennent directement de la base centrale du portfolio (et se mettent à jour automatiquement depuis DR Admin Studio).
+                  Les réalisations ci-dessous proviennent directement des données du portfolio et sont mises à jour automatiquement.
                 </p>
               </div>
 

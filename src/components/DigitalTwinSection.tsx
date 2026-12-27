@@ -8,7 +8,6 @@ import {
   Gamepad2,
   KeyRound,
   Play,
-  ShieldCheck,
   Sparkles,
 } from 'lucide-react';
 import { Lang } from '../data/types';
@@ -19,7 +18,6 @@ interface DigitalTwinSectionProps {
   lang: Lang;
   onOpenOffice: () => void;
   onOpenGame: () => void;
-  onOpenAdmin: () => void;
   onOpenDynamicCv: () => void;
 }
 
@@ -38,7 +36,6 @@ export const DigitalTwinSection: React.FC<DigitalTwinSectionProps> = ({
   lang,
   onOpenOffice,
   onOpenGame,
-  onOpenAdmin,
   onOpenDynamicCv,
 }) => {
   const { publishedProjects, publishedCertifications, publishedSkills, data, syncMode } =
@@ -188,20 +185,11 @@ export const DigitalTwinSection: React.FC<DigitalTwinSectionProps> = ({
                   <span>{lang === 'fr' ? 'CV Dynamique ATS' : 'Dynamic ATS CV'}</span>
                 </button>
 
-                <button
-                  type="button"
-                  onClick={onOpenAdmin}
-                  data-testid="open-admin-studio-btn"
-                  className="btn-luxury-outline inline-flex items-center gap-2 px-4 py-3.5 rounded-full text-sm font-medium"
-                >
-                  <ShieldCheck className="w-4 h-4" style={{ color: 'var(--lux-primary)' }} />
-                  <span>DR Admin Studio</span>
-                </button>
               </div>
 
               <p className="text-[11px] leading-relaxed" style={{ color: 'var(--lux-ink-muted)' }}>
                 {lang === 'fr'
-                  ? 'Rendu 3D temps réel Three.js alimenté dynamiquement par ton store central + Panorama 2D accessible sans WebGL & mode mouvement réduit.'
+                  ? 'Rendu 3D temps réel Three.js alimenté dynamiquement par les données du portfolio + Panorama 2D accessible sans WebGL & mode mouvement réduit.'
                   : 'Real-time Three.js rendering fed live from the central portfolio store + accessible 2D Panorama fallback & reduced-motion support.'}
               </p>
             </div>

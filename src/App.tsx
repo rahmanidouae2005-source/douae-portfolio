@@ -388,7 +388,7 @@ export default function App() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  // Keyboard shortcuts: Ctrl+K (Command Palette) & Ctrl+Shift+T (Analyst Terminal)
+  // Keyboard shortcuts: Ctrl+K (Command Palette), Ctrl+Shift+T (Analyst Terminal) & Ctrl/Cmd+Shift+A (private Admin Studio)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
@@ -398,6 +398,10 @@ export default function App() {
         e.preventDefault();
         setTerminalOpen((o) => !o);
         unlockMilestone('assistant');
+      } else if ((e.metaKey || e.ctrlKey) && e.shiftKey && !e.altKey && (e.code === 'KeyA' || e.key.toLowerCase() === 'a')) {
+        // Private owner access to DR Admin Studio (never exposed in the public UI)
+        e.preventDefault();
+        setAdminOpen((o) => !o);
       }
     };
     window.addEventListener('keydown', onKey);
@@ -578,7 +582,6 @@ export default function App() {
         vaultTotal={VAULT_FRAGMENTS.length}
         onOpenXp={() => setXpHudOpen(true)}
         onOpenVault={() => setVaultOpen(true)}
-        onOpenAdmin={() => setAdminOpen(true)}
       />
 
       {viewMode === 'recruiter' ? (
@@ -618,7 +621,6 @@ export default function App() {
               setDayGameMission(undefined);
               setDayGameOpen(true);
             }}
-            onOpenAdmin={() => setAdminOpen(true)}
             onOpenDynamicCv={() => setDynamicCvOpen(true)}
           />
           <DouaeQuestSection

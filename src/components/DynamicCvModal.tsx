@@ -60,8 +60,8 @@ export const DynamicCvModal: React.FC<DynamicCvModalProps> = ({ open, initialLan
               </h2>
               <p className="text-[11px] text-slate-400">
                 {cvLang === 'fr'
-                  ? 'Généré en temps réel depuis la base centrale · Synchronisé avec DR Admin Studio'
-                  : 'Generated live from the central portfolio store · Synced with DR Admin Studio'}
+                  ? 'CV généré en temps réel à partir des données du portfolio'
+                  : 'CV generated in real time from live portfolio data'}
               </p>
             </div>
           </div>

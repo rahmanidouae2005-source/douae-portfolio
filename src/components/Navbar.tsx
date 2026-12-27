@@ -8,7 +8,6 @@ import {
   Menu,
   Radio,
   Sparkles,
-  ShieldCheck,
   UserCheck,
   X,
 } from 'lucide-react';
@@ -37,7 +36,6 @@ interface NavbarProps {
   onOpenLive: () => void;
   onOpenXp: () => void;
   onOpenVault: () => void;
-  onOpenAdmin: () => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -61,7 +59,6 @@ export const Navbar: React.FC<NavbarProps> = ({
   onOpenLive,
   onOpenXp,
   onOpenVault,
-  onOpenAdmin,
 }) => {
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -199,17 +196,6 @@ export const Navbar: React.FC<NavbarProps> = ({
             )}
           </button>
 
-          {/* Command Palette */}
-          <button
-            type="button"
-            data-testid="navbar-admin-btn"
-            onClick={onOpenAdmin}
-            title="DR Admin Studio"
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full border border-rosegold/35 bg-ballet/45 dark:bg-burgundy/30 text-burgundy dark:text-ivory text-xs font-medium hover:border-rosegold transition"
-          >
-            <ShieldCheck className="w-3.5 h-3.5" />
-            <span className="hidden md:inline">Admin</span>
-          </button>
 
           <button
             type="button"
