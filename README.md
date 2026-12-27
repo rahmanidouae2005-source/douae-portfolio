@@ -1,3 +1,34 @@
+# Douae Rahmani — Portfolio V4 (DOUAE QUEST · Beyond the Portfolio)
+
+**Live URL:** https://rahmanidouae2005-source.github.io/douae-portfolio/  
+**Repository:** https://github.com/rahmanidouae2005-source/douae-portfolio
+
+## V4 — DOUAE QUEST: The Rise of a Financial Engineer
+*"Every skill is a power. Every challenge is a new level."*
+
+- **Custom 60fps 2D Platformer Engine (`src/game/`)**: Fixed-timestep physics, gravity, coyote time, jump buffering, variable jump height, AABB collisions, moving/wave/one-way/bounce/golden/hidden platforms, working portals, checkpoints, NPC dialogues, and multi-layer parallax.
+- **Stylized Playable Douae Avatar (`src/game/avatarRenderer.ts`)**: Animated `idle`, `run`, `jump`, `fall`, `collect`, `power`, `dialogue`, `hurt`, and `victory` states with FinTech power auras.
+- **6 Distinct Playable Worlds (`src/game/worlds.ts`)**:
+  1. **WORLD 1 — THE BEGINNING** (EMSI Tanger Campus & Library) · Crystal: **Finance Power [1]** · Boss: *The Knowledge Maze*
+  2. **WORLD 2 — FINANCE CITY** (Futuristic FinTech Skyline) · Crystal: **Data Vision [2]** · Boss: *The Market Crash*
+  3. **WORLD 3 — DATA UNIVERSE** (Digital Lab & Portals) · Crystal: **Risk Shield [3]** · Boss: *The Data Chaos*
+  4. **WORLD 4 — RISK GUARDIAN** (Security Vaults & Control Center) · Crystal: **Audit Scanner [4]** · Boss: *The Risk Storm*
+  5. **WORLD 5 — QUANTUM MARKET** (Shifting Curve Platforms) · Crystal: **Quantitative Dash [5]** · Boss: *The Quantum Gauntlet*
+  6. **WORLD 6 — BEYOND LIMITS** (Financial Intelligence Tower Summit) · Crystal: **Strategic Mind [6]** · Boss: *The Final Uncertainty* → Grand Victory Screen (*"YOU HAVE DISCOVERED THE WORLD OF DOUAE RAHMANI."*)
+- **100% Authentic CV Integration**: Skill Unlocked cards & 6 hidden CV Relics link directly to real projects and internships (EMSI 5AF, TMSA Tanger Med, 3e place Forum Assur'Carrière 2026, DRI Tanger, STM, IPO Cash Plus, Montage Financier & OCP).
+- **Accessible & Non-Blocking**: Lazy-loaded (`React.lazy`), sound & music OFF by default, keyboard + responsive mobile touch controls, local save & local high-score leaderboard (zero fake players), and **Mode Jury (Unlock All Worlds)** in Settings.
+- **100% of V1–V3 Preserved**: Recruiter Mode, Visitor Journey, Skills Constellation, Project Explorer & Sandboxes, Financial Lab, Financial Challenge, DR — Financial Arcade (4 games), 3D Secret Vault, Live Presentation Mode, Command Palette (`Ctrl+K`), Analyst Terminal (`Ctrl+Shift+T`), FR/EN & Dark/Light.
+
+## Local Development & Deployment
+```bash
+npm install
+npm run dev      # http://localhost:5173/douae-portfolio/
+npm run build    # tsc --noEmit && vite build (output: dist/)
+npm run preview  # local production preview
+```
+
+---
+
 # DOUAE RAHMANI — BEYOND THE PORTFOLIO (V2)
 
 > *« Don't just explore my profile. Experience my expertise. »*  

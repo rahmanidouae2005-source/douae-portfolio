@@ -64,6 +64,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const navLinks = [
+    { href: '#douae-quest', label: 'Quest' },
     { href: '#arcade', label: 'Arcade' },
     { href: '#challenge', label: lang === 'fr' ? 'Défis' : 'Challenge' },
     { href: '#projects', label: lang === 'fr' ? 'Projets' : 'Projects' },

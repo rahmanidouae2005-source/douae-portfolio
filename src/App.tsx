@@ -25,6 +25,8 @@ import { CommandPalette } from './components/CommandPalette';
 import { LocalAssistant } from './components/LocalAssistant';
 import { PortfolioPassport } from './components/PortfolioPassport';
 import { XpHud } from './components/XpHud';
+import { DouaeQuestSection } from './components/DouaeQuestSection';
+import { QuestSaveData, loadQuestSave, saveQuestSave } from './game/types';
 import {
   ArcadeSettings,
   BadgeId,
@@ -39,6 +41,7 @@ import {
 } from './utils/gamification';
 import { playSuccess, playVaultUnlock, triggerHaptic } from './utils/soundFx';
 
+const DouaeQuestModal = lazy(() => import('./components/DouaeQuestModal'));
 const FinancialArcade = lazy(() => import('./components/FinancialArcade'));
 const SecretVault = lazy(() => import('./components/SecretVault'));
 const FinancialChallenge = lazy(() => import('./components/FinancialChallenge'));
@@ -80,6 +83,22 @@ export default function App() {
   const [terminalOpen, setTerminalOpen] = useState(false);
   const [xpHudOpen, setXpHudOpen] = useState(false);
   const [vaultOpen, setVaultOpen] = useState(false);
+  const [questOpen, setQuestOpen] = useState(false);
+  const [questScreen, setQuestScreen] = useState<'title' | 'map'>('title');
+  const [questSave, setQuestSave] = useState<QuestSaveData>(() => loadQuestSave());
+
+  const updateQuestSave = useCallback((updater: (prev: QuestSaveData) => QuestSaveData) => {
+    setQuestSave((prev) => {
+      const next = updater(prev);
+      saveQuestSave(next);
+      return next;
+    });
+  }, []);
+
+  const openQuest = useCallback((screen: 'title' | 'map' = 'title') => {
+    setQuestScreen(screen);
+    setQuestOpen(true);
+  }, []);
   const [gamification, setGamification] = useState<GamificationState>(() => loadGamificationState());
   const [xpToast, setXpToast] = useState<string | null>(null);
 
@@ -537,6 +556,11 @@ export default function App() {
             onChangeProfile={() => setJourneyOpen(true)}
             onNavigate={navigateTo}
           />
+          <DouaeQuestSection
+            lang={lang}
+            save={questSave}
+            onEnterWorld={(scr) => openQuest(scr || 'title')}
+          />
           {sectionOrder.map(renderSection)}
         </main>
       )}
@@ -580,6 +604,7 @@ export default function App() {
         }}
         onOpenVault={() => setVaultOpen(true)}
         onOpenXp={() => setXpHudOpen(true)}
+        onOpenQuest={() => openQuest('title')}
       />
 
       <XpHud
@@ -628,6 +653,21 @@ export default function App() {
             lang={lang}
             initialSessionCode={initialLiveCode}
             onClose={() => setLiveOpen(false)}
+          />
+        </Suspense>
+      )}
+
+      {questOpen && (
+        <Suspense fallback={null}>
+          <DouaeQuestModal
+            open={questOpen}
+            initialScreen={questScreen}
+            lang={lang}
+            save={questSave}
+            onUpdateSave={updateQuestSave}
+            onClose={() => setQuestOpen(false)}
+            onSelectProject={(id) => openProject(id)}
+            onNavigate={navigateTo}
           />
         </Suspense>
       )}

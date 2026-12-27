@@ -39,6 +39,7 @@ interface CommandPaletteProps {
   onOpenTerminal: () => void;
   onOpenVault: () => void;
   onOpenXp: () => void;
+  onOpenQuest: () => void;
 }
 
 export const CommandPalette: React.FC<CommandPaletteProps> = ({
@@ -58,6 +59,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   onOpenTerminal,
   onOpenVault,
   onOpenXp,
+  onOpenQuest,
 }) => {
   const [query, setQuery] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
@@ -76,6 +78,16 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
 
   const allItems = useMemo(() => {
     const nav = [
+      {
+        id: 'nav-quest',
+        group: 'DOUAE QUEST V4',
+        label: lang === 'fr' ? 'DOUAE QUEST — Enter My World (Jeu 2D 6 Mondes)' : 'DOUAE QUEST — Enter My World (2D 6-World Game)',
+        icon: <Gamepad2 className="w-4 h-4 text-amber-400" />,
+        run: () => {
+          onOpenQuest();
+          onClose();
+        },
+      },
       {
         id: 'nav-arcade',
         group: 'Arcade V3',
