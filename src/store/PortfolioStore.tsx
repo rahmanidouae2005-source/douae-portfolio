@@ -111,6 +111,18 @@ export interface MissionProjectLink {
   projectIds: string[];
 }
 
+export type TowerAmbiance = 'morning' | 'golden' | 'midnight';
+
+export type TowerSpaceId =
+  | 'lobby'
+  | 'penthouse'
+  | 'command'
+  | 'datalab'
+  | 'gallery'
+  | 'boardroom'
+  | 'vault'
+  | 'rooftop';
+
 export interface SiteSettings {
   defaultLang: Lang;
   defaultTheme: Theme;
@@ -123,6 +135,9 @@ export interface SiteSettings {
   showGame: boolean;
   contactEnabled: boolean;
   officeGreeting: BiText;
+  towerAmbiance: TowerAmbiance;
+  towerDefaultSpace: TowerSpaceId;
+  towerTicker: BiText;
   updatedAt: string;
 }
 
@@ -277,23 +292,29 @@ export function createSeedData(): PortfolioDataState {
       customAccentHex: '',
       enableAnimations: true,
       heroTitle: {
-        fr: 'DOUAE RAHMANI — Elegance Meets Intelligence',
-        en: 'DOUAE RAHMANI — Elegance Meets Intelligence',
+        fr: 'DR — THE PINK INTELLIGENCE EMPIRE',
+        en: 'DR — THE PINK INTELLIGENCE EMPIRE',
       },
       heroSlogan: {
-        fr: 'Soft elegance. Sharp intelligence.',
-        en: 'Soft elegance. Sharp intelligence.',
+        fr: 'Feminine energy. Financial intelligence. Limitless ambition.',
+        en: 'Feminine energy. Financial intelligence. Limitless ambition.',
       },
       heroSignaturePhrase: {
-        fr: 'A feminine touch. An analytical mind. A limitless ambition.',
-        en: 'A feminine touch. An analytical mind. A limitless ambition.',
+        fr: 'Feminine energy. Financial intelligence. Limitless ambition.',
+        en: 'Feminine energy. Financial intelligence. Limitless ambition.',
       },
       showVirtualOffice: true,
       showGame: true,
       contactEnabled: true,
       officeGreeting: {
-        fr: 'Bienvenue dans mon bureau professionnel virtuel. Explorez chaque station pour découvrir mes projets, modèles et certifications en temps réel.',
-        en: 'Welcome to my virtual professional office. Explore each station to inspect my projects, models, and certifications in real time.',
+        fr: 'Bienvenue dans DR HEADQUARTERS — THE PINK FINANCIAL TOWER. Explorez 8 espaces architecturaux synchronisés en temps réel avec mon parcours authentique.',
+        en: 'Welcome to DR HEADQUARTERS — THE PINK FINANCIAL TOWER. Explore 8 architectural spaces synchronized in real time with my authentic profile.',
+      },
+      towerAmbiance: 'morning',
+      towerDefaultSpace: 'lobby',
+      towerTicker: {
+        fr: 'DR HEADQUARTERS · ACTUARIAT & FINANCE QUANTITATIVE · STAGE PFE FÉV. 2027 · 3E PLACE FORUM ASSUR’CARRIÈRE 2026',
+        en: 'DR HEADQUARTERS · ACTUARIAL SCIENCE & QUANT FINANCE · PFE INTERNSHIP FEB 2027 · 3RD PLACE ASSUR’CARRIÈRE 2026',
       },
       updatedAt: now,
     },

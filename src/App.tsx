@@ -26,6 +26,7 @@ import { LocalAssistant } from './components/LocalAssistant';
 import { PortfolioPassport } from './components/PortfolioPassport';
 import { XpHud } from './components/XpHud';
 import { DigitalTwinSection } from './components/DigitalTwinSection';
+import { DouaeQuestSection } from './components/DouaeQuestSection';
 import { usePortfolioStore } from './store/PortfolioStore';
 import { trackEvent } from './services/analytics';
 import { QuestSaveData, loadQuestSave, saveQuestSave } from './game/types';
@@ -339,7 +340,7 @@ export default function App() {
     if (metaTheme) {
       metaTheme.setAttribute(
         'content',
-        theme === 'midnight' ? '#140D12' : theme === 'burgundy' ? '#FCF7F2' : '#FFF8F5'
+        theme === 'midnight' ? '#180D17' : theme === 'burgundy' ? '#FFFAF7' : '#FFF0F5'
       );
     }
   }, [theme]);
@@ -614,6 +615,11 @@ export default function App() {
             onOpenAdmin={() => setAdminOpen(true)}
             onOpenDynamicCv={() => setDynamicCvOpen(true)}
           />
+          <DouaeQuestSection
+            lang={lang}
+            save={questSave}
+            onEnterWorld={(screen) => openQuest(screen || 'title')}
+          />
           {sectionOrder.map(renderSection)}
         </main>
       )}
@@ -726,6 +732,7 @@ export default function App() {
               openProject(id);
             }}
             onOpenDynamicCv={() => setDynamicCvOpen(true)}
+            onOpenLive={() => setLiveOpen(true)}
             onOpenGame={(missionIdx) => {
               setDayGameMission(missionIdx);
               setDayGameOpen(true);

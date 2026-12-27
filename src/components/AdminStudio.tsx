@@ -36,6 +36,8 @@ import {
   ManagedCertification,
   ManagedProject,
   ManagedSkill,
+  TowerAmbiance,
+  TowerSpaceId,
   usePortfolioStore,
 } from '../store/PortfolioStore';
 import { DomainId, Lang, Theme } from '../data/types';
@@ -108,14 +110,26 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({ open, lang, onClose, o
     defaultTheme: store.data.siteSettings.defaultTheme || ('ballet' as Theme),
     customAccentHex: store.data.siteSettings.customAccentHex || '',
     enableAnimations: store.data.siteSettings.enableAnimations !== false,
-    heroSloganFr: store.data.siteSettings.heroSlogan?.fr || 'Soft elegance. Sharp intelligence.',
-    heroSloganEn: store.data.siteSettings.heroSlogan?.en || 'Soft elegance. Sharp intelligence.',
+    heroSloganFr:
+      store.data.siteSettings.heroSlogan?.fr ||
+      'Feminine energy. Financial intelligence. Limitless ambition.',
+    heroSloganEn:
+      store.data.siteSettings.heroSlogan?.en ||
+      'Feminine energy. Financial intelligence. Limitless ambition.',
     heroSignatureFr:
       store.data.siteSettings.heroSignaturePhrase?.fr ||
-      'A feminine touch. An analytical mind. A limitless ambition.',
+      'Feminine energy. Financial intelligence. Limitless ambition.',
     heroSignatureEn:
       store.data.siteSettings.heroSignaturePhrase?.en ||
-      'A feminine touch. An analytical mind. A limitless ambition.',
+      'Feminine energy. Financial intelligence. Limitless ambition.',
+    towerAmbiance: (store.data.siteSettings.towerAmbiance || 'morning') as TowerAmbiance,
+    towerDefaultSpace: (store.data.siteSettings.towerDefaultSpace || 'lobby') as TowerSpaceId,
+    towerTickerFr:
+      store.data.siteSettings.towerTicker?.fr ||
+      'DR HEADQUARTERS · ACTUARIAT & FINANCE QUANTITATIVE · STAGE PFE FÉV. 2027',
+    towerTickerEn:
+      store.data.siteSettings.towerTicker?.en ||
+      'DR HEADQUARTERS · ACTUARIAL SCIENCE & QUANT FINANCE · PFE INTERNSHIP FEB 2027',
   }));
 
   const [importText, setImportText] = useState('');
@@ -1352,7 +1366,7 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({ open, lang, onClose, o
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
                       <h3 className="font-display text-2xl font-semibold text-white">
-                        Apparence &amp; Identité — Elegance Meets Intelligence
+                        Apparence, Identité &amp; Tour 3D — The Pink Intelligence Empire
                       </h3>
                       <p className="text-xs text-slate-400">
                         Personnalisez le thème, l’accent rose gold, les animations et les textes signature en temps réel.
@@ -1365,9 +1379,9 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({ open, lang, onClose, o
                     <p className="text-xs font-mono uppercase text-dusty">Ambiance visuelle par défaut</p>
                     <div className="grid sm:grid-cols-3 gap-3">
                       {([
-                        { id: 'ballet', name: 'Ballet Rose', desc: 'Ivoire nacré, rose poudré & champagne', bg: '#FFF8F5', accent: '#B76E79' },
-                        { id: 'burgundy', name: 'Burgundy Elegance', desc: 'Crème éditorial, bordeaux & rose gold', bg: '#FCF7F2', accent: '#79394D' },
-                        { id: 'midnight', name: 'Midnight Muse', desc: 'Prune profond, bordeaux & rose lumineux', bg: '#140D12', accent: '#D9939E' },
+                        { id: 'ballet', name: 'Ballet Rose', desc: 'Pearl Pink, Ballet Rose & Champagne Gold', bg: '#FFF0F5', accent: '#A7436B' },
+                        { id: 'burgundy', name: 'Burgundy Elegance', desc: 'Ivory éditorial, Burgundy & Signature Pink', bg: '#FFFAF7', accent: '#702343' },
+                        { id: 'midnight', name: 'Midnight Muse', desc: 'Midnight Plum, Burgundy & Signature Pink', bg: '#180D17', accent: '#E88DB2' },
                       ] as const).map((t) => {
                         const selected = appearanceDraft.defaultTheme === t.id;
                         return (
@@ -1492,16 +1506,120 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({ open, lang, onClose, o
                     </div>
                   </div>
 
+                  {/* Digital Twin / Pink Financial Tower 3D Controls */}
+                  <div className="rounded-xl border border-sigpink/30 bg-midnight-900/70 p-4 space-y-4">
+                    <div>
+                      <p className="text-[11px] font-mono uppercase tracking-widest text-champagne">
+                        Digital Twin · DR HEADQUARTERS (The Pink Financial Tower 3D)
+                      </p>
+                      <p className="text-xs text-slate-300 mt-0.5">
+                        Configure l’ambiance lumineuse par défaut, la salle d’arrivée et le bandeau des écrans 3D.
+                      </p>
+                    </div>
+
+                    <div className="grid sm:grid-cols-2 gap-3">
+                      <div>
+                        <label className="text-[11px] text-slate-300 block mb-1.5">
+                          Ambiance temporelle par défaut de la Tour 3D
+                        </label>
+                        <div className="grid grid-cols-3 gap-1.5">
+                          {(
+                            [
+                              { id: 'morning', label: 'Morning Elegance' },
+                              { id: 'golden', label: 'Golden Hour' },
+                              { id: 'midnight', label: 'Midnight Exec' },
+                            ] as const
+                          ).map((amb) => (
+                            <button
+                              key={amb.id}
+                              type="button"
+                              data-testid={`admin-tower-ambiance-${amb.id}`}
+                              onClick={() =>
+                                setAppearanceDraft((d) => ({ ...d, towerAmbiance: amb.id }))
+                              }
+                              className={`px-2 py-2 rounded-lg border text-[11px] font-medium transition ${
+                                appearanceDraft.towerAmbiance === amb.id
+                                  ? 'border-champagne bg-burgundy/60 text-ivory'
+                                  : 'border-slate-700 bg-slate-950 text-slate-300 hover:border-sigpink/50'
+                              }`}
+                            >
+                              {amb.label}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="text-[11px] text-slate-300 block mb-1.5">
+                          Espace d’arrivée par défaut (8 salles)
+                        </label>
+                        <select
+                          data-testid="admin-tower-space-select"
+                          value={appearanceDraft.towerDefaultSpace}
+                          onChange={(e) =>
+                            setAppearanceDraft((d) => ({
+                              ...d,
+                              towerDefaultSpace: e.target.value as TowerSpaceId,
+                            }))
+                          }
+                          className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-ivory"
+                        >
+                          <option value="lobby">RDC — Grand Entrance Lobby</option>
+                          <option value="command">F12 — Financial Command Center</option>
+                          <option value="datalab">F18 — Innovation &amp; Data Lab</option>
+                          <option value="gallery">F24 — Achievement Gallery</option>
+                          <option value="boardroom">F30 — The Strategy Boardroom</option>
+                          <option value="vault">F36 — The Secret Vault</option>
+                          <option value="penthouse">F42 — The Executive Penthouse</option>
+                          <option value="rooftop">F48 — The Vision Rooftop</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div className="grid sm:grid-cols-2 gap-3">
+                      <div>
+                        <label className="text-[11px] text-slate-300 block mb-1">
+                          Bandeau écrans 3D (FR)
+                        </label>
+                        <input
+                          type="text"
+                          data-testid="admin-tower-ticker-fr"
+                          value={appearanceDraft.towerTickerFr}
+                          onChange={(e) =>
+                            setAppearanceDraft((d) => ({ ...d, towerTickerFr: e.target.value }))
+                          }
+                          className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-ivory"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-[11px] text-slate-300 block mb-1">
+                          3D Screens Ticker (EN)
+                        </label>
+                        <input
+                          type="text"
+                          value={appearanceDraft.towerTickerEn}
+                          onChange={(e) =>
+                            setAppearanceDraft((d) => ({ ...d, towerTickerEn: e.target.value }))
+                          }
+                          className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-ivory"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
                   {/* Live Preview Card */}
                   <div className="rounded-xl border border-champagne/40 bg-midnight-950 p-4 space-y-1.5">
                     <p className="text-[10px] font-mono uppercase tracking-widest text-champagne">
                       Aperçu avant publication
                     </p>
                     <p className="font-display text-2xl text-ivory">
-                      Douae Rahmani — <span className="italic text-dusty">Elegance Meets Intelligence</span>
+                      DR — <span className="italic text-sigpink">The Pink Intelligence Empire</span>
                     </p>
-                    <p className="text-xs text-dusty">{appearanceDraft.heroSloganFr}</p>
+                    <p className="text-xs text-ballet">{appearanceDraft.heroSloganFr}</p>
                     <p className="editorial-italic text-base text-ivory/90">“{appearanceDraft.heroSignatureFr}”</p>
+                    <p className="text-[11px] font-mono text-champagne pt-1">
+                      Tour 3D : {appearanceDraft.towerAmbiance} · {appearanceDraft.towerDefaultSpace} · {appearanceDraft.towerTickerFr}
+                    </p>
                   </div>
 
                   <div className="flex flex-wrap gap-2.5">
@@ -1517,6 +1635,12 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({ open, lang, onClose, o
                           heroSignaturePhrase: {
                             fr: appearanceDraft.heroSignatureFr,
                             en: appearanceDraft.heroSignatureEn,
+                          },
+                          towerAmbiance: appearanceDraft.towerAmbiance,
+                          towerDefaultSpace: appearanceDraft.towerDefaultSpace,
+                          towerTicker: {
+                            fr: appearanceDraft.towerTickerFr,
+                            en: appearanceDraft.towerTickerEn,
                           },
                         });
                         if (res.ok) {

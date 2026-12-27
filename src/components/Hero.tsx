@@ -121,7 +121,7 @@ export const Hero: React.FC<HeroProps> = ({
                   className="block editorial-italic font-normal text-3xl sm:text-4xl lg:text-[2.65rem] mt-1.5"
                   style={{ color: 'var(--lux-primary)' }}
                 >
-                  Elegance Meets Intelligence
+                  The Pink Intelligence Empire
                 </span>
               </h1>
             </div>
@@ -183,7 +183,7 @@ export const Hero: React.FC<HeroProps> = ({
                 }}
               >
                 <Compass className="w-4 h-4" />
-                {lang === 'fr' ? 'Discover My World' : 'Discover My World'}
+                {lang === 'fr' ? 'Entrer dans la Tour 3D' : 'Enter Pink Tower 3D'}
                 <ArrowUpRight className="w-4 h-4" />
               </button>
 
