@@ -1,15 +1,15 @@
 import React from 'react';
 import {
-  Building2,
+  Compass,
   Crown,
   Database,
   FileText,
+  Film,
   Gamepad2,
   KeyRound,
-  Layers,
+  Play,
   ShieldCheck,
   Sparkles,
-  Sun,
 } from 'lucide-react';
 import { Lang } from '../data/types';
 import { usePortfolioStore } from '../store/PortfolioStore';
@@ -71,7 +71,7 @@ export const DigitalTwinSection: React.FC<DigitalTwinSectionProps> = ({
               >
                 <Crown className="w-3.5 h-3.5 text-champagne" />
                 <span className="dark:text-ballet">
-                  DR HEADQUARTERS · THE PINK FINANCIAL TOWER (3D)
+                  DR — MY WORLD, YOUR EXPERIENCE · CINEMATIC DIGITAL TWIN
                 </span>
               </div>
 
@@ -80,12 +80,12 @@ export const DigitalTwinSection: React.FC<DigitalTwinSectionProps> = ({
                   className="font-display text-3xl sm:text-4xl lg:text-[2.9rem] font-semibold tracking-tight leading-[1.08]"
                   style={{ color: 'var(--lux-ink)' }}
                 >
-                  DR HEADQUARTERS
+                  DR — MY WORLD, YOUR EXPERIENCE
                   <span
                     className="block editorial-italic font-normal text-2xl sm:text-3xl mt-1"
                     style={{ color: 'var(--lux-primary)' }}
                   >
-                    The Pink Financial Tower — 8 Architectural Spaces
+                    One click. One journey. Welcome to Douae’s world.
                   </span>
                 </h2>
                 <p
@@ -93,9 +93,66 @@ export const DigitalTwinSection: React.FC<DigitalTwinSectionProps> = ({
                   style={{ color: 'var(--lux-ink-muted)' }}
                 >
                   {lang === 'fr'
-                    ? 'Oublie le petit bureau classique : visite une tour financière futuriste en marbre rose & ivoire, verre panoramique et champagne doré. Déplace-toi librement (WASD, ascenseur panoramique, visite cinématique ou accès rapide recruteur), bascule entre 3 ambiances lumineuses et débloque le Coffre Secret via The DR Experience.'
-                    : 'Far beyond a small room: explore a futuristic pink-and-ivory marble, champagne-gold & panoramic-glass financial tower. Walk freely (WASD, glass elevator, cinematic tour, or instant recruiter jump), switch between 3 time-of-day ambiances, and unlock The Secret Vault via The DR Experience.'}
+                    ? 'Aussi simple que regarder un film et aussi immersif qu’un jeu vidéo moderne — zéro touche complexe obligatoire. Lance la visite cinématographique 3D (Watch My World), clique sur les éléments lumineux rose gold (Play My World) ou saute directement dans n’importe quelle salle (Quick Explore).'
+                    : 'As effortless as watching a movie and as immersive as a modern video game — zero complex controls required. Watch the guided 3D film (Watch My World), point-and-click glowing rose-gold hotspots (Play My World), or jump straight to any floor (Quick Explore).'}
                 </p>
+              </div>
+
+              {/* 3 Mode Highlights */}
+              <div className="grid sm:grid-cols-3 gap-2.5">
+                <div
+                  className="rounded-2xl p-3 border"
+                  style={{
+                    backgroundColor: 'var(--lux-surface-soft)',
+                    borderColor: 'var(--lux-border)',
+                  }}
+                >
+                  <div className="flex items-center gap-1.5 text-xs font-semibold" style={{ color: 'var(--lux-ink)' }}>
+                    <Film className="w-3.5 h-3.5 text-champagne" />
+                    <span>1 · Watch My World</span>
+                  </div>
+                  <p className="text-[11px] mt-1" style={{ color: 'var(--lux-ink-muted)' }}>
+                    {lang === 'fr'
+                      ? 'Film 3D temps réel (10 scènes), lecteur vidéo, sous-titres & chapitres.'
+                      : 'Real-time 10-scene 3D film with player bar, subtitles & chapters.'}
+                  </p>
+                </div>
+
+                <div
+                  className="rounded-2xl p-3 border"
+                  style={{
+                    backgroundColor: 'var(--lux-surface-soft)',
+                    borderColor: 'var(--lux-border)',
+                  }}
+                >
+                  <div className="flex items-center gap-1.5 text-xs font-semibold" style={{ color: 'var(--lux-ink)' }}>
+                    <Gamepad2 className="w-3.5 h-3.5" style={{ color: 'var(--lux-primary)' }} />
+                    <span>2 · Play My World</span>
+                  </div>
+                  <p className="text-[11px] mt-1" style={{ color: 'var(--lux-ink-muted)' }}>
+                    {lang === 'fr'
+                      ? '100 % point-and-click : 3 clés rose gold, monogramme DR & Coffre Secret.'
+                      : '100% point-and-click: 3 rose-gold keys, DR monogram & Secret Vault.'}
+                  </p>
+                </div>
+
+                <div
+                  className="rounded-2xl p-3 border"
+                  style={{
+                    backgroundColor: 'var(--lux-surface-soft)',
+                    borderColor: 'var(--lux-border)',
+                  }}
+                >
+                  <div className="flex items-center gap-1.5 text-xs font-semibold" style={{ color: 'var(--lux-ink)' }}>
+                    <Compass className="w-3.5 h-3.5 text-champagne" />
+                    <span>3 · Quick Explore</span>
+                  </div>
+                  <p className="text-[11px] mt-1" style={{ color: 'var(--lux-ink-muted)' }}>
+                    {lang === 'fr'
+                      ? 'Accès instantané recruteur : 8 salles fluides, CV & Projets en 1 clic.'
+                      : 'Instant recruiter jump: 8 rooms, Dynamic CV & Projects in 1 click.'}
+                  </p>
+                </div>
               </div>
 
               <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -105,9 +162,9 @@ export const DigitalTwinSection: React.FC<DigitalTwinSectionProps> = ({
                   data-testid="open-virtual-office-btn"
                   className="btn-luxury-primary inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full text-sm font-semibold"
                 >
-                  <Building2 className="w-4 h-4" />
+                  <Play className="w-4 h-4 fill-current" />
                   <span>
-                    {lang === 'fr' ? 'Entrer dans la Tour 3D' : 'Enter The Pink Tower 3D'}
+                    {lang === 'fr' ? 'START EXPERIENCE (Tour 3D)' : 'START EXPERIENCE (3D Tower)'}
                   </span>
                 </button>
 
@@ -144,139 +201,88 @@ export const DigitalTwinSection: React.FC<DigitalTwinSectionProps> = ({
 
               <p className="text-[11px] leading-relaxed" style={{ color: 'var(--lux-ink-muted)' }}>
                 {lang === 'fr'
-                  ? 'Transparence : cette tour virtuelle symbolise mes ambitions en ingénierie financière & actuariat (elle ne représente pas une entreprise réelle). Rendu PBR procédural Three.js + repli interactif 2D accessible sans WebGL.'
-                  : 'Transparency: this virtual tower symbolizes my ambitions in financial engineering & actuarial science (not a real owned company). Custom procedural PBR Three.js architecture + accessible 2D interactive blueprint fallback.'}
+                  ? 'Rendu 3D temps réel Three.js alimenté dynamiquement par ton store central + Panorama 2D accessible sans WebGL & mode mouvement réduit.'
+                  : 'Real-time Three.js rendering fed live from the central portfolio store + accessible 2D Panorama fallback & reduced-motion support.'}
               </p>
             </div>
 
-            {/* Right: 8-Space Architectural Directory + Live Sync */}
-            <div className="lg:col-span-5">
+            {/* Right: Live Sync Status & 8-Space Architectural Preview */}
+            <div className="lg:col-span-5 space-y-3">
               <div
-                className="rounded-2xl p-5 space-y-4 border"
+                className="rounded-3xl p-5 border space-y-4"
                 style={{
                   backgroundColor: 'var(--lux-surface-soft)',
                   borderColor: 'var(--lux-border-strong)',
                 }}
               >
-                <div className="flex items-center justify-between text-xs font-mono">
-                  <span
-                    className="flex items-center gap-1.5 font-semibold"
-                    style={{ color: 'var(--lux-primary-deep)' }}
-                  >
-                    <Database className="w-3.5 h-3.5 dark:text-sigpink" />
-                    <span className="dark:text-ballet">SINGLE SOURCE OF TRUTH</span>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-champagne">
+                    <Database className="w-3.5 h-3.5" />
+                    {configured ? `Realtime · ${syncMode}` : 'Central Store Live Sync'}
                   </span>
                   <span
-                    className={
-                      configured && syncMode === 'supabase'
-                        ? 'text-emerald-600 dark:text-emerald-400'
-                        : 'text-burgundy dark:text-champagne'
-                    }
+                    className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-mono border"
+                    style={{
+                      borderColor: 'var(--lux-border-strong)',
+                      color: 'var(--lux-primary-deep)',
+                    }}
                   >
-                    {configured && syncMode === 'supabase'
-                      ? '● Supabase Realtime'
-                      : '● Sync Live Locale'}
+                    <Sparkles className="w-3 h-3 text-champagne" />
+                    {data.siteSettings.towerAmbiance || 'morning'}
                   </span>
                 </div>
 
-                {/* Live Store Counters */}
                 <div className="grid grid-cols-3 gap-2 text-center">
-                  <div
-                    className="rounded-xl p-2.5 border"
-                    style={{
-                      backgroundColor: 'var(--lux-surface)',
-                      borderColor: 'var(--lux-border)',
-                    }}
-                  >
-                    <div
-                      className="text-xl font-display font-bold"
-                      style={{ color: 'var(--lux-primary)' }}
-                      data-testid="live-projects-count"
-                    >
+                  <div className="rounded-2xl p-2.5 bg-midnight-950/90 text-ivory border border-sigpink/25">
+                    <div className="font-display text-xl font-bold text-sigpink">
                       {publishedProjects.length}
                     </div>
-                    <div className="text-[10px] font-mono uppercase" style={{ color: 'var(--lux-ink-muted)' }}>
+                    <div className="text-[10px] text-ballet/80">
                       {lang === 'fr' ? 'Projets' : 'Projects'}
                     </div>
                   </div>
-                  <div
-                    className="rounded-xl p-2.5 border"
-                    style={{
-                      backgroundColor: 'var(--lux-surface)',
-                      borderColor: 'var(--lux-border)',
-                    }}
-                  >
-                    <div
-                      className="text-xl font-display font-bold text-champagne"
-                      data-testid="live-certs-count"
-                    >
+                  <div className="rounded-2xl p-2.5 bg-midnight-950/90 text-ivory border border-champagne/30">
+                    <div className="font-display text-xl font-bold text-champagne">
                       {publishedCertifications.length}
                     </div>
-                    <div className="text-[10px] font-mono uppercase" style={{ color: 'var(--lux-ink-muted)' }}>
-                      Certifs
+                    <div className="text-[10px] text-ballet/80">
+                      {lang === 'fr' ? 'Certifs' : 'Certs'}
                     </div>
                   </div>
-                  <div
-                    className="rounded-xl p-2.5 border"
-                    style={{
-                      backgroundColor: 'var(--lux-surface)',
-                      borderColor: 'var(--lux-border)',
-                    }}
-                  >
-                    <div
-                      className="text-xl font-display font-bold"
-                      style={{ color: 'var(--lux-primary-deep)' }}
-                      data-testid="live-skills-count"
-                    >
-                      <span className="dark:text-ballet">{publishedSkills.length}</span>
+                  <div className="rounded-2xl p-2.5 bg-midnight-950/90 text-ivory border border-sigpink/25">
+                    <div className="font-display text-xl font-bold text-ballet">
+                      {publishedSkills.length}
                     </div>
-                    <div className="text-[10px] font-mono uppercase" style={{ color: 'var(--lux-ink-muted)' }}>
-                      Skills
-                    </div>
+                    <div className="text-[10px] text-ballet/80">Skills</div>
                   </div>
                 </div>
 
-                {/* 8 Interconnected Spaces Directory */}
-                <div className="grid grid-cols-2 gap-1.5 text-[11px]">
+                <div className="grid grid-cols-2 gap-1.5">
                   {TOWER_SPACES_PREVIEW.map((sp) => (
                     <button
                       key={sp.id}
                       type="button"
                       onClick={onOpenOffice}
-                      className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg border text-left transition hover:border-deeprose/60"
+                      className="text-left px-2.5 py-2 rounded-xl border transition-colors hover:border-champagne/60"
                       style={{
                         backgroundColor: 'var(--lux-surface)',
                         borderColor: 'var(--lux-border)',
-                        color: 'var(--lux-ink)',
                       }}
                     >
-                      <span className="font-mono text-[10px] font-semibold text-deeprose dark:text-sigpink shrink-0">
-                        {sp.floor}
-                      </span>
-                      <span className="truncate">{sp[lang]}</span>
+                      <div className="text-[10px] font-mono text-champagne">{sp.floor}</div>
+                      <div className="text-xs font-medium truncate" style={{ color: 'var(--lux-ink)' }}>
+                        {lang === 'fr' ? sp.fr : sp.en}
+                      </div>
                     </button>
                   ))}
                 </div>
 
-                <div
-                  className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t text-[11px] font-mono"
-                  style={{ borderColor: 'var(--lux-border)', color: 'var(--lux-ink-muted)' }}
-                >
-                  <span className="inline-flex items-center gap-1">
-                    <Sun className="w-3 h-3 text-champagne" />3 Ambiances
+                <div className="flex items-center justify-between text-[11px] pt-1" style={{ color: 'var(--lux-ink-muted)' }}>
+                  <span className="inline-flex items-center gap-1.5">
+                    <KeyRound className="w-3.5 h-3.5 text-champagne" />
+                    {lang === 'fr' ? '3 Clés Rose Gold & 4 Fragments DR' : '3 Rose-Gold Keys & 4 DR Fragments'}
                   </span>
-                  <span className="inline-flex items-center gap-1">
-                    <Layers className="w-3 h-3 text-deeprose dark:text-sigpink" />
-                    High · Balanced · 2D
-                  </span>
-                  <span className="inline-flex items-center gap-1">
-                    <KeyRound className="w-3 h-3 text-champagne" />
-                    Vault 4 DR
-                  </span>
-                  <span className="inline-flex items-center gap-1">
-                    <Sparkles className="w-3 h-3 text-deeprose dark:text-sigpink" />
-                    {data.siteSettings.towerAmbiance || 'morning'}
-                  </span>
+                  <span className="font-mono text-champagne">v8.0</span>
                 </div>
               </div>
             </div>

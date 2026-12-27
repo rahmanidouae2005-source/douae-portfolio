@@ -28,3 +28,10 @@ npm run dev
 npm run build
 ```
 Compatible GitHub Pages (`base: '/douae-portfolio/'`). Voir `docs/supabase-setup.md` et `docs/admin-guide.md` pour activer la synchronisation Supabase multi-appareils.
+
+## v8.0.0 — DR — MY WORLD, YOUR EXPERIENCE (Cinematic Digital Twin)
+- Monumental Exterior DR Tower approach with animated sliding rose-gold glass doors & `START EXPERIENCE` / `Skip Intro`.
+- **Mode 1 · Watch My World**: 10-scene real-time Three.js film (~73s) fed live from `PortfolioStore`, with full video player bar (Play/Pause, Prev/Next, progress scrubber, chapters, subtitles, optional Web Audio ambient sound, optional Web Speech narration, fullscreen, Finale identity card).
+- **Mode 2 · Play My World**: 100% point-and-click exploration (zero mandatory keyboard/joystick) with rose-gold glowing hotspots, panoramic elevator floor picker, live KPI/Monte-Carlo terminal, live Project Dossiers, live Certifications, 3 Rose-Gold Keys, 4 DR Monogram Fragments, Skill Cards, and a non-technical Rose-Gold Lock-Ring Secret Vault Puzzle.
+- **Mode 3 · Quick Explore**: Instant Catmull-Rom flights across all 8 interior spaces + Exterior and 1-click Recruiter shortcuts (Dynamic CV, Projects, Contact).
+- Accessible **2D Panoramic Guided Mode** & Reduced-Motion support.
