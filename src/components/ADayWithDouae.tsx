@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { usePortfolioStore } from '../store/PortfolioStore';
 import { Lang } from '../data/types';
+import { DrMonogram } from './DrMonogram';
 import { trackEvent } from '../services/analytics';
 
 interface ADayWithDouaeProps {
@@ -113,6 +114,15 @@ const PIPELINE_NODES = [
   { id: 'collect', label: 'Collecte des données brutes', order: 1 },
   { id: 'validate', label: 'Validation & Stress-Test', order: 4 },
   { id: 'clean', label: 'Nettoyage & Contrôle qualité', order: 2 },
+];
+
+
+const LUXURY_REWARDS: { missionIdx: number; label: { fr: string; en: string }; kind: string }[] = [
+  { missionIdx: 0, label: { fr: 'Clé Rose Gold', en: 'Rose Gold Key' }, kind: 'key' },
+  { missionIdx: 1, label: { fr: 'Carte de Compétence · Risques', en: 'Skill Card · Risk' }, kind: 'skill' },
+  { missionIdx: 2, label: { fr: 'Fragment Monogramme D', en: 'DR Monogram Fragment D' }, kind: 'fragment' },
+  { missionIdx: 3, label: { fr: 'Lettre Personnelle', en: 'Personal Note' }, kind: 'letter' },
+  { missionIdx: 4, label: { fr: 'Fragment Monogramme R · Sceau DR', en: 'DR Monogram Fragment R · Seal' }, kind: 'seal' },
 ];
 
 export const ADayWithDouae: React.FC<ADayWithDouaeProps> = ({
@@ -217,15 +227,15 @@ export const ADayWithDouae: React.FC<ADayWithDouaeProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-[94] flex items-center justify-center bg-slate-950/90 backdrop-blur-md p-2 sm:p-4"
+      className="fixed inset-0 z-[94] flex items-center justify-center bg-midnight-950/90 backdrop-blur-md p-2 sm:p-4"
       role="dialog"
       aria-modal="true"
-      aria-label="A Day With Douae"
+      aria-label="The Douae Experience — A Day With Douae"
       data-testid="day-with-douae-modal"
     >
-      <div className="w-full max-w-6xl h-[92vh] rounded-2xl border border-slate-700/70 bg-slate-950 text-slate-100 shadow-2xl flex flex-col overflow-hidden">
+      <div className="w-full max-w-6xl h-[92vh] rounded-2xl border border-slate-700/70 bg-midnight-950 text-slate-100 shadow-2xl flex flex-col overflow-hidden">
         {/* Header */}
-        <header className="px-4 sm:px-6 py-3.5 border-b border-slate-800 bg-slate-900/90 flex flex-wrap items-center justify-between gap-3">
+        <header className="px-4 sm:px-6 py-3.5 border-b border-rosegold/25 bg-midnight-900/90 flex flex-wrap items-center justify-between gap-3">
           <div>
             <div className="flex items-center gap-2">
               <span className="px-2 py-0.5 rounded-full text-[10px] font-mono uppercase bg-amber-500/15 text-amber-300 border border-amber-500/30">
@@ -244,7 +254,7 @@ export const ADayWithDouae: React.FC<ADayWithDouaeProps> = ({
               onClick={() => setSave((prev) => ({ ...prev, timerEnabled: !prev.timerEnabled }))}
               className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-700 text-xs font-mono text-slate-300"
             >
-              <Clock className="w-3.5 h-3.5 text-cyan-300" />
+              <Clock className="w-3.5 h-3.5 text-dusty" />
               {save.timerEnabled
                 ? Math.floor(save.elapsedSec / 60) + ':' + String(save.elapsedSec % 60).padStart(2, '0')
                 : 'Chrono OFF'}
@@ -252,7 +262,7 @@ export const ADayWithDouae: React.FC<ADayWithDouaeProps> = ({
             <button
               type="button"
               onClick={() => setShowHint((v) => !v)}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-700 text-xs text-slate-300 hover:text-cyan-300"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-700 text-xs text-slate-300 hover:text-dusty"
             >
               <HelpCircle className="w-3.5 h-3.5" />
               Indice
@@ -284,7 +294,7 @@ export const ADayWithDouae: React.FC<ADayWithDouaeProps> = ({
         </header>
 
         {/* Mission Progress Bar + Inventory */}
-        <div className="px-4 sm:px-6 py-2.5 border-b border-slate-800 bg-slate-900/50 flex flex-wrap items-center justify-between gap-3">
+        <div className="px-4 sm:px-6 py-2.5 border-b border-rosegold/25 bg-midnight-900/50 flex flex-wrap items-center justify-between gap-3">
           <div className="flex gap-1.5 overflow-x-auto">
             {MISSIONS.map((m, idx) => {
               const done = save.completedMissions.includes(idx);
@@ -301,10 +311,10 @@ export const ADayWithDouae: React.FC<ADayWithDouaeProps> = ({
                   className={
                     'px-2.5 py-1.5 rounded-lg text-[11px] font-medium whitespace-nowrap border flex items-center gap-1.5 transition ' +
                     (active
-                      ? 'bg-cyan-500 text-slate-950 border-cyan-300 font-semibold'
+                      ? 'bg-gradient-to-r from-burgundy to-rosegold text-ivory border-cyan-300 font-semibold'
                       : done
                       ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
-                      : 'bg-slate-900 text-slate-400 border-slate-800 hover:text-slate-200')
+                      : 'bg-midnight-900 text-slate-400 border-rosegold/25 hover:text-slate-200')
                   }
                 >
                   {done && <CheckCircle2 className="w-3 h-3" />}
@@ -363,11 +373,11 @@ export const ADayWithDouae: React.FC<ADayWithDouaeProps> = ({
                         'text-left rounded-xl border p-4 transition ' +
                         (collected
                           ? 'border-emerald-500/50 bg-emerald-500/10'
-                          : 'border-slate-800 bg-slate-900/70 hover:border-cyan-400/50')
+                          : 'border-rosegold/25 bg-midnight-900/80 hover:border-champagne/60')
                       }
                     >
                       <div className="flex items-center justify-between">
-                        <Icon className="w-4 h-4 text-cyan-300" />
+                        <Icon className="w-4 h-4 text-dusty" />
                         <span className="text-[10px] font-mono uppercase text-slate-400">
                           {collected ? 'Collecté ✓' : 'Cliquer pour inspecter'}
                         </span>
@@ -379,10 +389,10 @@ export const ADayWithDouae: React.FC<ADayWithDouaeProps> = ({
                 })}
               </div>
 
-              <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 space-y-3">
+              <div className="rounded-xl border border-rosegold/25 bg-midnight-900/80 p-4 space-y-3">
                 <div className="flex items-center justify-between text-xs">
                   <span className="text-slate-300 font-medium">Calibration de la réserve de liquidité :</span>
-                  <span className="font-mono text-cyan-300 font-bold">{m1Buffer} %</span>
+                  <span className="font-mono text-dusty font-bold">{m1Buffer} %</span>
                 </div>
                 <input
                   type="range"
@@ -425,9 +435,9 @@ export const ADayWithDouae: React.FC<ADayWithDouaeProps> = ({
                 Dossier fictif <strong>Atlas Port Logistics</strong> : comparez les écritures comptables au relevé bancaire, cliquez sur la ligne contenant l’anomalie, puis verrouillez les 2 contrôles COSO.
               </p>
 
-              <div className="rounded-xl border border-slate-800 overflow-hidden">
+              <div className="rounded-xl border border-rosegold/25 overflow-hidden">
                 <table className="w-full text-xs text-left">
-                  <thead className="bg-slate-900 text-slate-400 font-mono uppercase text-[10px]">
+                  <thead className="bg-midnight-900 text-slate-400 font-mono uppercase text-[10px]">
                     <tr>
                       <th className="p-3">Pièce</th>
                       <th className="p-3">Grand Livre (MAD)</th>
@@ -435,7 +445,7 @@ export const ADayWithDouae: React.FC<ADayWithDouaeProps> = ({
                       <th className="p-3">Action</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-800 bg-slate-950">
+                  <tbody className="divide-y divide-slate-800 bg-midnight-950">
                     {[
                       { id: 'line-1', ref: 'FAC-2026-014 (Maintenance)', gl: '320 000', bank: '320 000' },
                       { id: 'line-2', ref: 'FAC-2026-019 (Fret portuaire)', gl: '540 000', bank: '540 000' },
@@ -446,7 +456,7 @@ export const ADayWithDouae: React.FC<ADayWithDouaeProps> = ({
                         onClick={() => setM2Tagged(row.id)}
                         className={
                           'cursor-pointer transition ' +
-                          (m2Tagged === row.id ? 'bg-amber-500/15 text-amber-200' : 'hover:bg-slate-900/70')
+                          (m2Tagged === row.id ? 'bg-amber-500/15 text-amber-200' : 'hover:bg-midnight-900/80')
                         }
                       >
                         <td className="p-3 font-medium">{row.ref}</td>
@@ -473,7 +483,7 @@ export const ADayWithDouae: React.FC<ADayWithDouaeProps> = ({
                   onClick={() => setM2Locks((l) => ({ ...l, dualSign: !l.dualSign }))}
                   className={
                     'rounded-xl border p-3.5 text-left text-xs transition flex items-center justify-between ' +
-                    (m2Locks.dualSign ? 'border-emerald-500/50 bg-emerald-500/10 text-emerald-200' : 'border-slate-800 bg-slate-900/60')
+                    (m2Locks.dualSign ? 'border-emerald-500/50 bg-emerald-500/10 text-emerald-200' : 'border-rosegold/25 bg-midnight-900/60')
                   }
                 >
                   <span>1. Séparation des tâches & double signature &gt; 100k MAD</span>
@@ -484,7 +494,7 @@ export const ADayWithDouae: React.FC<ADayWithDouaeProps> = ({
                   onClick={() => setM2Locks((l) => ({ ...l, auditTrail: !l.auditTrail }))}
                   className={
                     'rounded-xl border p-3.5 text-left text-xs transition flex items-center justify-between ' +
-                    (m2Locks.auditTrail ? 'border-emerald-500/50 bg-emerald-500/10 text-emerald-200' : 'border-slate-800 bg-slate-900/60')
+                    (m2Locks.auditTrail ? 'border-emerald-500/50 bg-emerald-500/10 text-emerald-200' : 'border-rosegold/25 bg-midnight-900/60')
                   }
                 >
                   <span>2. Rapprochement bancaire automatisé & piste d’audit</span>
@@ -529,11 +539,11 @@ export const ADayWithDouae: React.FC<ADayWithDouaeProps> = ({
                         'rounded-xl border p-4 text-left transition ' +
                         (selected
                           ? 'border-emerald-500/50 bg-emerald-500/10 text-emerald-200'
-                          : 'border-slate-800 bg-slate-900/70 hover:border-cyan-400/50')
+                          : 'border-rosegold/25 bg-midnight-900/80 hover:border-champagne/60')
                       }
                     >
                       <div className="flex items-center justify-between text-[11px] font-mono">
-                        <Database className="w-4 h-4 text-cyan-300" />
+                        <Database className="w-4 h-4 text-dusty" />
                         <span>{selected ? 'Étape ' + (pos + 1) + ' ✓' : 'Connecter'}</span>
                       </div>
                       <p className="mt-2 font-semibold text-xs text-white">{node.label}</p>
@@ -545,8 +555,8 @@ export const ADayWithDouae: React.FC<ADayWithDouaeProps> = ({
               {m3Error && <p className="text-xs text-rose-300">{m3Error}</p>}
 
               {m3Ready && (
-                <div className="rounded-xl border border-cyan-500/40 bg-slate-900/80 p-4 space-y-2">
-                  <p className="text-xs font-mono text-cyan-300">VISUALISATION DÉBLOQUÉE — COURBE SINISTRALITÉ VS RÉSERVE</p>
+                <div className="rounded-xl border border-cyan-500/40 bg-midnight-900/80 p-4 space-y-2">
+                  <p className="text-xs font-mono text-dusty">VISUALISATION DÉBLOQUÉE — COURBE SINISTRALITÉ VS RÉSERVE</p>
                   <svg viewBox="0 0 420 110" className="w-full h-28">
                     <polyline
                       fill="none"
@@ -600,7 +610,7 @@ export const ADayWithDouae: React.FC<ADayWithDouaeProps> = ({
                       }
                       className={
                         'rounded-xl border p-3.5 text-left text-xs transition ' +
-                        (active ? 'border-cyan-400 bg-cyan-500/15 text-cyan-200' : 'border-slate-800 bg-slate-900/60')
+                        (active ? 'border-cyan-400 bg-cyan-500/15 text-cyan-200' : 'border-rosegold/25 bg-midnight-900/60')
                       }
                     >
                       <p className="font-semibold">{ev}</p>
@@ -612,11 +622,11 @@ export const ADayWithDouae: React.FC<ADayWithDouaeProps> = ({
                 })}
               </div>
 
-              <div className="grid sm:grid-cols-2 gap-4 rounded-xl border border-slate-800 bg-slate-900/60 p-4">
+              <div className="grid sm:grid-cols-2 gap-4 rounded-xl border border-rosegold/25 bg-midnight-900/60 p-4">
                 <div>
                   <div className="flex justify-between text-xs mb-1">
                     <span>Part de dette bancaire (cible ≤ 55 %)</span>
-                    <span className="font-mono text-cyan-300">{m4Debt} %</span>
+                    <span className="font-mono text-dusty">{m4Debt} %</span>
                   </div>
                   <input
                     type="range"
@@ -662,10 +672,30 @@ export const ADayWithDouae: React.FC<ADayWithDouaeProps> = ({
           {/* MISSION 5: Beyond the Desk (Live Portfolio Projects) */}
           {save.activeMission === 4 && (
             <div className="space-y-5">
-              <div className="rounded-2xl border border-cyan-500/35 bg-gradient-to-br from-cyan-500/10 to-slate-900 p-5">
-                <div className="flex items-center gap-2 text-cyan-300 text-xs font-mono uppercase">
-                  <Award className="w-4 h-4" />
-                  ARCHIVE EXÉCUTIVE · SYNCHRONISÉE EN TEMPS RÉEL
+              <div className="rounded-2xl border border-rosegold/40 bg-gradient-to-br from-burgundy/30 to-slate-900 p-5">
+                <div className="flex items-center justify-between gap-3 mb-2">
+                  <div className="flex items-center gap-2 text-champagne text-xs font-mono uppercase">
+                    <Award className="w-4 h-4" />
+                    THE DOUAE EXPERIENCE · ARCHIVE EXÉCUTIVE
+                  </div>
+                  <DrMonogram size={34} animated={true} />
+                </div>
+                <div className="flex flex-wrap gap-1.5 mb-2">
+                  {LUXURY_REWARDS.map((r) => {
+                    const earned = save.completedMissions.includes(r.missionIdx) || r.missionIdx === 4;
+                    return (
+                      <span
+                        key={r.kind}
+                        className={`px-2.5 py-1 rounded-full text-[10px] font-mono border ${
+                          earned
+                            ? 'border-champagne/50 bg-burgundy/40 text-ivory'
+                            : 'border-rosegold/20 bg-midnight-950/50 text-slate-400'
+                        }`}
+                      >
+                        ✦ {r.label[lang]}
+                      </span>
+                    );
+                  })}
                 </div>
                 <h3 className="font-display font-bold text-xl text-white mt-1">
                   Beyond the Desk — Les Projets Réels de {data.profile.name}
@@ -684,9 +714,9 @@ export const ADayWithDouae: React.FC<ADayWithDouaeProps> = ({
                       onClose();
                       onSelectProject(proj.id);
                     }}
-                    className="text-left rounded-xl border border-slate-800 bg-slate-900/70 hover:border-cyan-400/50 p-4 transition"
+                    className="text-left rounded-xl border border-rosegold/25 bg-midnight-900/80 hover:border-champagne/60 p-4 transition"
                   >
-                    <p className="text-[11px] font-mono text-cyan-300">{proj.organization[lang]} · {proj.period[lang]}</p>
+                    <p className="text-[11px] font-mono text-dusty">{proj.organization[lang]} · {proj.period[lang]}</p>
                     <p className="font-semibold text-sm text-white mt-1">{proj.title[lang]}</p>
                     <p className="text-xs text-slate-400 mt-1 line-clamp-2">{proj.tagline[lang]}</p>
                   </button>
@@ -700,7 +730,7 @@ export const ADayWithDouae: React.FC<ADayWithDouaeProps> = ({
                     onClose();
                     onOpenDynamicCv();
                   }}
-                  className="px-4 py-2 rounded-xl bg-cyan-500 text-slate-950 font-semibold text-xs"
+                  className="px-4 py-2 rounded-xl bg-gradient-to-r from-burgundy to-rosegold text-ivory font-semibold text-xs"
                 >
                   Consulter le CV Dynamique ATS
                 </button>
@@ -710,7 +740,7 @@ export const ADayWithDouae: React.FC<ADayWithDouaeProps> = ({
                     onClose();
                     onNavigate('contact');
                   }}
-                  className="px-4 py-2 rounded-xl border border-slate-700 text-slate-200 text-xs hover:border-cyan-400/50"
+                  className="px-4 py-2 rounded-xl border border-slate-700 text-slate-200 text-xs hover:border-champagne/60"
                 >
                   Contacter Douae Rahmani
                 </button>
@@ -720,9 +750,9 @@ export const ADayWithDouae: React.FC<ADayWithDouaeProps> = ({
 
           {/* Contextual Live Projects Linked to Current Mission */}
           {save.activeMission < 4 && linkedProjectsForMission.length > 0 && (
-            <div className="pt-4 border-t border-slate-800/80 space-y-2">
+            <div className="pt-4 border-t border-rosegold/25/80 space-y-2">
               <p className="text-[11px] font-mono uppercase text-slate-500 flex items-center gap-1.5">
-                <Layers className="w-3.5 h-3.5 text-cyan-400" />
+                <Layers className="w-3.5 h-3.5 text-champagne" />
                 Projets réels associés à cette mission (synchronisés)
               </p>
               <div className="flex flex-wrap gap-2">
@@ -734,9 +764,9 @@ export const ADayWithDouae: React.FC<ADayWithDouaeProps> = ({
                       onClose();
                       onSelectProject(p.id);
                     }}
-                    className="px-3 py-1.5 rounded-lg border border-slate-800 bg-slate-900 hover:border-cyan-400/50 text-xs text-slate-200 flex items-center gap-1.5"
+                    className="px-3 py-1.5 rounded-lg border border-rosegold/25 bg-midnight-900 hover:border-champagne/60 text-xs text-slate-200 flex items-center gap-1.5"
                   >
-                    <Sparkles className="w-3 h-3 text-cyan-400" />
+                    <Sparkles className="w-3 h-3 text-champagne" />
                     {p.title[lang]}
                   </button>
                 ))}

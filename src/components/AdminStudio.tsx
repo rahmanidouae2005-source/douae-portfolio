@@ -16,6 +16,7 @@ import {
   Gamepad2,
   History,
   Lock,
+  Palette,
   LogOut,
   Plus,
   RefreshCw,
@@ -37,7 +38,7 @@ import {
   ManagedSkill,
   usePortfolioStore,
 } from '../store/PortfolioStore';
-import { DomainId, Lang } from '../data/types';
+import { DomainId, Lang, Theme } from '../data/types';
 import {
   AnalyticsSnapshot,
   loadAnalytics,
@@ -50,6 +51,7 @@ interface AdminStudioProps {
   lang: Lang;
   onClose: () => void;
   onOpenDynamicCv: () => void;
+  onPreviewTheme?: (theme: Theme) => void;
 }
 
 type AdminTab =
@@ -58,6 +60,7 @@ type AdminTab =
   | 'projects'
   | 'skills'
   | 'profile'
+  | 'appearance'
   | 'missions'
   | 'analytics'
   | 'backup';
@@ -68,7 +71,7 @@ const STATUS_BADGE: Record<ContentStatus, string> = {
   archived: 'bg-slate-500/15 text-slate-300 border-slate-500/30',
 };
 
-export const AdminStudio: React.FC<AdminStudioProps> = ({ open, lang, onClose, onOpenDynamicCv }) => {
+export const AdminStudio: React.FC<AdminStudioProps> = ({ open, lang, onClose, onOpenDynamicCv, onPreviewTheme }) => {
   const store = usePortfolioStore();
   const [tab, setTab] = useState<AdminTab>('overview');
   const [email, setEmail] = useState('rahmanidouae2005@gmail.com');
@@ -99,6 +102,20 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({ open, lang, onClose, o
     email: store.data.profile.email,
     linkedin: store.data.profile.linkedin,
     github: store.data.profile.github,
+  }));
+
+  const [appearanceDraft, setAppearanceDraft] = useState(() => ({
+    defaultTheme: store.data.siteSettings.defaultTheme || ('ballet' as Theme),
+    customAccentHex: store.data.siteSettings.customAccentHex || '',
+    enableAnimations: store.data.siteSettings.enableAnimations !== false,
+    heroSloganFr: store.data.siteSettings.heroSlogan?.fr || 'Soft elegance. Sharp intelligence.',
+    heroSloganEn: store.data.siteSettings.heroSlogan?.en || 'Soft elegance. Sharp intelligence.',
+    heroSignatureFr:
+      store.data.siteSettings.heroSignaturePhrase?.fr ||
+      'A feminine touch. An analytical mind. A limitless ambition.',
+    heroSignatureEn:
+      store.data.siteSettings.heroSignaturePhrase?.en ||
+      'A feminine touch. An analytical mind. A limitless ambition.',
   }));
 
   const [importText, setImportText] = useState('');
@@ -496,6 +513,7 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({ open, lang, onClose, o
                   { id: 'projects', label: 'Projets', icon: FolderKanban, badge: store.data.projects.length },
                   { id: 'skills', label: 'Compétences', icon: Sparkles, badge: store.data.skills.length },
                   { id: 'profile', label: 'Profil & Parcours', icon: User },
+                  { id: 'appearance', label: 'Apparence & Identité', icon: Palette },
                   { id: 'missions', label: 'Missions ↔ Projets', icon: Gamepad2 },
                   { id: 'analytics', label: 'Analytics Réels', icon: Activity },
                   { id: 'backup', label: 'Historique & Backup', icon: History },
@@ -515,7 +533,7 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({ open, lang, onClose, o
                     className={
                       'flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs font-medium whitespace-nowrap transition ' +
                       (active
-                        ? 'bg-cyan-500/15 text-cyan-200 border border-cyan-500/35'
+                        ? 'bg-rosegold/20 text-ivory border border-rosegold/45'
                         : 'text-slate-400 hover:text-slate-100 hover:bg-slate-800/60 border border-transparent')
                     }
                   >
@@ -1328,6 +1346,195 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({ open, lang, onClose, o
               )}
 
               {/* TAB: BACKUP & HISTORY */}
+              {/* APPEARANCE & IDENTITY */}
+              {tab === 'appearance' && (
+                <div className="space-y-5" data-testid="admin-appearance-panel">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <h3 className="font-display text-2xl font-semibold text-white">
+                        Apparence &amp; Identité — Elegance Meets Intelligence
+                      </h3>
+                      <p className="text-xs text-slate-400">
+                        Personnalisez le thème, l’accent rose gold, les animations et les textes signature en temps réel.
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Theme Selector */}
+                  <div className="rounded-xl border border-rosegold/25 bg-midnight-900/70 p-4 space-y-3">
+                    <p className="text-xs font-mono uppercase text-dusty">Ambiance visuelle par défaut</p>
+                    <div className="grid sm:grid-cols-3 gap-3">
+                      {([
+                        { id: 'ballet', name: 'Ballet Rose', desc: 'Ivoire nacré, rose poudré & champagne', bg: '#FFF8F5', accent: '#B76E79' },
+                        { id: 'burgundy', name: 'Burgundy Elegance', desc: 'Crème éditorial, bordeaux & rose gold', bg: '#FCF7F2', accent: '#79394D' },
+                        { id: 'midnight', name: 'Midnight Muse', desc: 'Prune profond, bordeaux & rose lumineux', bg: '#140D12', accent: '#D9939E' },
+                      ] as const).map((t) => {
+                        const selected = appearanceDraft.defaultTheme === t.id;
+                        return (
+                          <button
+                            key={t.id}
+                            type="button"
+                            onClick={() => {
+                              setAppearanceDraft((d) => ({ ...d, defaultTheme: t.id }));
+                              onPreviewTheme?.(t.id);
+                            }}
+                            className={
+                              'text-left rounded-xl p-3.5 border transition ' +
+                              (selected
+                                ? 'border-champagne bg-burgundy/30'
+                                : 'border-slate-800 bg-slate-950/60 hover:border-rosegold/40')
+                            }
+                          >
+                            <div className="flex items-center gap-2 mb-1.5">
+                              <span
+                                className="w-4 h-4 rounded-full border border-white/30"
+                                style={{ backgroundColor: t.bg }}
+                              />
+                              <span
+                                className="w-4 h-4 rounded-full border border-white/30"
+                                style={{ backgroundColor: t.accent }}
+                              />
+                              <span className="text-xs font-semibold text-white">{t.name}</span>
+                            </div>
+                            <p className="text-[11px] text-slate-400">{t.desc}</p>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Custom Accent & Animations */}
+                  <div className="grid sm:grid-cols-2 gap-4">
+                    <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 space-y-2.5">
+                      <label className="text-xs font-mono uppercase text-slate-400 block">
+                        Couleur d’accent personnalisée (optionnel)
+                      </label>
+                      <div className="flex items-center gap-2.5">
+                        <input
+                          type="color"
+                          value={/^#[0-9a-fA-F]{6}$/.test(appearanceDraft.customAccentHex) ? appearanceDraft.customAccentHex : '#B76E79'}
+                          onChange={(e) => setAppearanceDraft((d) => ({ ...d, customAccentHex: e.target.value }))}
+                          className="w-10 h-9 rounded-lg border border-slate-700 bg-transparent cursor-pointer"
+                        />
+                        <input
+                          type="text"
+                          value={appearanceDraft.customAccentHex}
+                          onChange={(e) => setAppearanceDraft((d) => ({ ...d, customAccentHex: e.target.value }))}
+                          placeholder="#B76E79 (vide = défaut du thème)"
+                          className="flex-1 px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs font-mono text-white"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setAppearanceDraft((d) => ({ ...d, customAccentHex: '' }))}
+                          className="px-2.5 py-2 rounded-lg border border-slate-700 text-[11px] text-slate-300 hover:border-rosegold"
+                        >
+                          Reset
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 flex items-center justify-between gap-3">
+                      <div>
+                        <p className="text-xs font-semibold text-white">Animations ambiantes (soie &amp; signature)</p>
+                        <p className="text-[11px] text-slate-400 mt-0.5">
+                          Active ou désactive les rubans nacrés et micro-animations en temps réel.
+                        </p>
+                      </div>
+                      <input
+                        type="checkbox"
+                        checked={appearanceDraft.enableAnimations}
+                        onChange={(e) => setAppearanceDraft((d) => ({ ...d, enableAnimations: e.target.checked }))}
+                        className="w-4 h-4 accent-rosegold"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Editorial Hero Signature Copy */}
+                  <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 space-y-3">
+                    <p className="text-xs font-mono uppercase text-slate-400">Textes Signature du Hero (FR / EN)</p>
+                    <div className="grid sm:grid-cols-2 gap-3">
+                      <div>
+                        <label className="text-[11px] text-slate-400 block mb-1">Slogan (FR)</label>
+                        <input
+                          type="text"
+                          value={appearanceDraft.heroSloganFr}
+                          onChange={(e) => setAppearanceDraft((d) => ({ ...d, heroSloganFr: e.target.value }))}
+                          className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-[11px] text-slate-400 block mb-1">Slogan (EN)</label>
+                        <input
+                          type="text"
+                          value={appearanceDraft.heroSloganEn}
+                          onChange={(e) => setAppearanceDraft((d) => ({ ...d, heroSloganEn: e.target.value }))}
+                          className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-[11px] text-slate-400 block mb-1">Phrase signature (FR)</label>
+                        <input
+                          type="text"
+                          value={appearanceDraft.heroSignatureFr}
+                          onChange={(e) => setAppearanceDraft((d) => ({ ...d, heroSignatureFr: e.target.value }))}
+                          className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-[11px] text-slate-400 block mb-1">Signature phrase (EN)</label>
+                        <input
+                          type="text"
+                          value={appearanceDraft.heroSignatureEn}
+                          onChange={(e) => setAppearanceDraft((d) => ({ ...d, heroSignatureEn: e.target.value }))}
+                          className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Live Preview Card */}
+                  <div className="rounded-xl border border-champagne/40 bg-midnight-950 p-4 space-y-1.5">
+                    <p className="text-[10px] font-mono uppercase tracking-widest text-champagne">
+                      Aperçu avant publication
+                    </p>
+                    <p className="font-display text-2xl text-ivory">
+                      Douae Rahmani — <span className="italic text-dusty">Elegance Meets Intelligence</span>
+                    </p>
+                    <p className="text-xs text-dusty">{appearanceDraft.heroSloganFr}</p>
+                    <p className="editorial-italic text-base text-ivory/90">“{appearanceDraft.heroSignatureFr}”</p>
+                  </div>
+
+                  <div className="flex flex-wrap gap-2.5">
+                    <button
+                      type="button"
+                      data-testid="save-appearance-btn"
+                      onClick={async () => {
+                        const res = await store.updateSiteSettings({
+                          defaultTheme: appearanceDraft.defaultTheme,
+                          customAccentHex: appearanceDraft.customAccentHex.trim(),
+                          enableAnimations: appearanceDraft.enableAnimations,
+                          heroSlogan: { fr: appearanceDraft.heroSloganFr, en: appearanceDraft.heroSloganEn },
+                          heroSignaturePhrase: {
+                            fr: appearanceDraft.heroSignatureFr,
+                            en: appearanceDraft.heroSignatureEn,
+                          },
+                        });
+                        if (res.ok) {
+                          onPreviewTheme?.(appearanceDraft.defaultTheme);
+                          showMsg('Apparence & identité publiées en temps réel sur tout le portfolio.');
+                        } else if (res.error) {
+                          showMsg(res.error);
+                        }
+                      }}
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-burgundy to-rosegold text-ivory text-xs font-semibold"
+                    >
+                      <Save className="w-3.5 h-3.5" />
+                      Publier l’apparence en temps réel
+                    </button>
+                  </div>
+                </div>
+              )}
+
               {tab === 'backup' && (
                 <div className="space-y-5">
                   <div className="flex flex-wrap items-center justify-between gap-3">

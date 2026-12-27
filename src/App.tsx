@@ -79,7 +79,9 @@ export default function App() {
 
   const [theme, setTheme] = useState<Theme>(() => {
     const saved = localStorage.getItem('dr-theme');
-    return saved === 'light' ? 'light' : 'dark';
+    if (saved === 'ballet' || saved === 'burgundy' || saved === 'midnight') return saved;
+    if (saved === 'dark') return 'midnight';
+    return 'ballet';
   });
 
   const [viewMode, setViewMode] = useState<ViewMode>('immersive');
@@ -89,7 +91,7 @@ export default function App() {
   const [terminalOpen, setTerminalOpen] = useState(false);
   const [xpHudOpen, setXpHudOpen] = useState(false);
   const [vaultOpen, setVaultOpen] = useState(false);
-  const { lastSyncNotice } = usePortfolioStore();
+  const { data: portfolioData, lastSyncNotice } = usePortfolioStore();
   const [officeOpen, setOfficeOpen] = useState(false);
   const [dayGameOpen, setDayGameOpen] = useState(false);
   const [dayGameMission, setDayGameMission] = useState<number | undefined>(undefined);
@@ -326,13 +328,32 @@ export default function App() {
     setJourneyOpen(false);
   }, []);
 
-  // Sync theme & lang
+  // Sync 3-theme luxury system, custom accent override & animation toggle
   useEffect(() => {
     const root = document.documentElement;
-    if (theme === 'dark') root.classList.add('dark');
+    root.dataset.theme = theme;
+    if (theme === 'midnight') root.classList.add('dark');
     else root.classList.remove('dark');
     localStorage.setItem('dr-theme', theme);
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute(
+        'content',
+        theme === 'midnight' ? '#140D12' : theme === 'burgundy' ? '#FCF7F2' : '#FFF8F5'
+      );
+    }
   }, [theme]);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    const accent = portfolioData.siteSettings.customAccentHex?.trim();
+    if (accent && /^#[0-9a-fA-F]{6}$/.test(accent)) {
+      root.style.setProperty('--lux-accent-override', accent);
+    } else {
+      root.style.removeProperty('--lux-accent-override');
+    }
+    root.dataset.animations = portfolioData.siteSettings.enableAnimations === false ? 'off' : 'on';
+  }, [portfolioData.siteSettings.customAccentHex, portfolioData.siteSettings.enableAnimations]);
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -526,7 +547,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-midnight-950 text-slate-900 dark:text-slate-100 selection:bg-cyan-500/30">
+    <div className="min-h-screen luxury-shell selection:bg-rosegold/25">
       <Navbar
         lang={lang}
         theme={theme}
@@ -536,7 +557,7 @@ export default function App() {
         passportCount={unlockedPassport.length}
         passportTotal={PASSPORT_MILESTONES.length}
         onToggleLang={() => setLang((l) => (l === 'fr' ? 'en' : 'fr'))}
-        onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+        onSelectTheme={(t) => setTheme(t)}
         onToggleViewMode={() =>
           setViewMode((m) => (m === 'immersive' ? 'recruiter' : 'immersive'))
         }
@@ -574,6 +595,8 @@ export default function App() {
               setTerminalOpen(true);
               unlockMilestone('assistant');
             }}
+            onOpenOffice={() => setOfficeOpen(true)}
+            onOpenDynamicCv={() => setDynamicCvOpen(true)}
           />
           <VisitorProfileBanner
             lang={lang}
@@ -620,7 +643,7 @@ export default function App() {
         onClose={() => setCommandOpen(false)}
         onNavigate={navigateTo}
         onSelectProject={(id) => openProject(id)}
-        onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+        onSelectTheme={(t) => setTheme(t)}
         onToggleLang={() => setLang((l) => (l === 'fr' ? 'en' : 'fr'))}
         onToggleViewMode={() =>
           setViewMode((m) => (m === 'immersive' ? 'recruiter' : 'immersive'))
@@ -735,6 +758,7 @@ export default function App() {
             lang={lang}
             onClose={() => setAdminOpen(false)}
             onOpenDynamicCv={() => setDynamicCvOpen(true)}
+            onPreviewTheme={(t) => setTheme(t)}
           />
         </Suspense>
       )}

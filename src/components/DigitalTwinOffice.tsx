@@ -204,18 +204,21 @@ export const DigitalTwinOffice: React.FC<DigitalTwinOfficeProps> = ({
     if (!mesh) return;
     const mat = mesh.material as THREE.MeshStandardMaterial;
     const nextTex = createCanvasTexture((ctx, w, h) => {
-      ctx.fillStyle = '#0f172a';
+      ctx.fillStyle = '#FFF8F5';
       ctx.fillRect(0, 0, w, h);
-      ctx.strokeStyle = '#d4af37';
-      ctx.lineWidth = 6;
+      ctx.strokeStyle = '#C9A87C';
+      ctx.lineWidth = 7;
       ctx.strokeRect(10, 10, w - 20, h - 20);
-      ctx.fillStyle = '#f8fafc';
-      ctx.font = 'bold 24px sans-serif';
-      ctx.fillText('CERTIFICATIONS WALL (' + publishedCertifications.length + ')', 32, 54);
-      ctx.fillStyle = '#38bdf8';
+      ctx.strokeStyle = '#B76E79';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(20, 20, w - 40, h - 40);
+      ctx.fillStyle = '#79394D';
+      ctx.font = 'bold 23px Georgia, serif';
+      ctx.fillText('CERTIFICATIONS WALL (' + publishedCertifications.length + ')', 34, 58);
+      ctx.fillStyle = '#30222B';
       ctx.font = '16px monospace';
       publishedCertifications.slice(0, 5).forEach((c, idx) => {
-        ctx.fillText('• ' + c.title.fr.slice(0, 42), 32, 96 + idx * 30);
+        ctx.fillText('✦ ' + c.title.fr.slice(0, 40), 34, 98 + idx * 30);
       });
     });
     if (mat.map) mat.map.dispose();
@@ -250,45 +253,46 @@ export const DigitalTwinOffice: React.FC<DigitalTwinOfficeProps> = ({
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color('#0b1220');
-    scene.fog = new THREE.Fog('#0b1220', 11, 24);
+    scene.background = new THREE.Color('#F7ECE8');
+    scene.fog = new THREE.Fog('#F7ECE8', 13, 28);
 
     const camera = new THREE.PerspectiveCamera(48, width / height, 0.1, 50);
     camera.position.copy(targetCamPosRef.current);
     camera.lookAt(currentLookAtRef.current);
 
-    // Architectural Lighting (natural daylight + warm executive desk lamp)
-    const ambient = new THREE.AmbientLight('#dbeafe', 0.65);
+    // Architectural Daylight Lighting (Soft Feminine Luxury FinTech Studio)
+    const ambient = new THREE.AmbientLight('#FFF5F2', 0.92);
     scene.add(ambient);
 
-    const sunLight = new THREE.DirectionalLight('#fff7ed', 1.35);
-    sunLight.position.set(5, 7, 4);
+    const sunLight = new THREE.DirectionalLight('#FFF7EE', 1.45);
+    sunLight.position.set(6, 7.5, 4);
     sunLight.castShadow = true;
     sunLight.shadow.mapSize.set(1024, 1024);
     sunLight.shadow.camera.near = 1;
     sunLight.shadow.camera.far = 20;
     scene.add(sunLight);
 
-    const rimLight = new THREE.DirectionalLight('#38bdf8', 0.45);
+    const rimLight = new THREE.DirectionalLight('#F4DCE3', 0.55);
     rimLight.position.set(-5, 4, -3);
     scene.add(rimLight);
 
-    const deskLamp = new THREE.PointLight('#fde68a', 1.2, 6);
+    const deskLamp = new THREE.PointLight('#FDE8D0', 1.0, 6);
     deskLamp.position.set(-0.9, 1.75, 0.2);
     scene.add(deskLamp);
 
-    // Materials
-    const floorMat = new THREE.MeshStandardMaterial({ color: '#1e2430', roughness: 0.45, metalness: 0.12 });
-    const wallMat = new THREE.MeshStandardMaterial({ color: '#141c2b', roughness: 0.85, metalness: 0.05 });
-    const woodMat = new THREE.MeshStandardMaterial({ color: '#4a3728', roughness: 0.55, metalness: 0.08 });
-    const darkMetalMat = new THREE.MeshStandardMaterial({ color: '#273244', roughness: 0.35, metalness: 0.72 });
-    const brassMat = new THREE.MeshStandardMaterial({ color: '#c8a45d', roughness: 0.3, metalness: 0.82 });
+    // Quiet Luxury Materials (Light Oak, Ivory Travertine, Champagne Gold, Dusty Rose Velvet)
+    const floorMat = new THREE.MeshStandardMaterial({ color: '#E8D9CB', roughness: 0.52, metalness: 0.05 });
+    const wallMat = new THREE.MeshStandardMaterial({ color: '#FAF2EE', roughness: 0.88, metalness: 0.02 });
+    const woodMat = new THREE.MeshStandardMaterial({ color: '#EFE7DF', roughness: 0.42, metalness: 0.06 }); // Ivory travertine / light oak
+    const darkMetalMat = new THREE.MeshStandardMaterial({ color: '#C9A87C', roughness: 0.28, metalness: 0.78 }); // Champagne gold metal trims
+    const brassMat = new THREE.MeshStandardMaterial({ color: '#B76E79', roughness: 0.26, metalness: 0.75 }); // Brushed rose-gold accents
+    const velvetRoseMat = new THREE.MeshStandardMaterial({ color: '#D7A4B3', roughness: 0.82, metalness: 0.04 });
     const glassMat = new THREE.MeshPhysicalMaterial({
-      color: '#93c5fd',
+      color: '#FFF8F5',
       transparent: true,
-      opacity: 0.22,
-      roughness: 0.1,
-      metalness: 0.1,
+      opacity: 0.26,
+      roughness: 0.08,
+      metalness: 0.08,
     });
 
     // Room Shell (Floor + Walls + Panoramic Skyline Window)
@@ -297,10 +301,10 @@ export const DigitalTwinOffice: React.FC<DigitalTwinOfficeProps> = ({
     floor.receiveShadow = true;
     scene.add(floor);
 
-    // Subtle executive rug
+    // Woven ballet-cream luxury rug
     const rug = new THREE.Mesh(
-      new THREE.PlaneGeometry(4.8, 3.2),
-      new THREE.MeshStandardMaterial({ color: '#192338', roughness: 0.92 })
+      new THREE.PlaneGeometry(5.0, 3.4),
+      new THREE.MeshStandardMaterial({ color: '#F3DFE5', roughness: 0.94 })
     );
     rug.rotation.x = -Math.PI / 2;
     rug.position.set(0, 0.008, 0.4);
@@ -331,8 +335,8 @@ export const DigitalTwinOffice: React.FC<DigitalTwinOfficeProps> = ({
       scene.add(mullion);
     }
 
-    // Subtle distant executive skyline silhouettes
-    const skylineMat = new THREE.MeshBasicMaterial({ color: '#16253f' });
+    // Soft sunlit architectural skyline silhouettes
+    const skylineMat = new THREE.MeshBasicMaterial({ color: '#E8D5DB' });
     [
       { z: -3.2, h: 3.4, w: 1.0 },
       { z: -1.4, h: 4.8, w: 1.2 },
@@ -374,15 +378,57 @@ export const DigitalTwinOffice: React.FC<DigitalTwinOfficeProps> = ({
     });
     scene.add(deskGroup);
 
+    // Dusty-rose velvet executive chair
+    const chairGroup = new THREE.Group();
+    const chairSeat = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.1, 0.58), velvetRoseMat);
+    chairSeat.position.set(0, 0.48, -0.52);
+    const chairBack = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.68, 0.09), velvetRoseMat);
+    chairBack.position.set(0, 0.84, -0.78);
+    const chairStem = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.44, 12), darkMetalMat);
+    chairStem.position.set(0, 0.24, -0.52);
+    const chairBase = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.3, 0.04, 16), darkMetalMat);
+    chairBase.position.set(0, 0.03, -0.52);
+    chairGroup.add(chairSeat, chairBack, chairStem, chairBase);
+    scene.add(chairGroup);
+
+    // Rose-gold & cream professional notebooks on desk
+    const nb1 = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.035, 0.36), velvetRoseMat);
+    nb1.position.set(0.68, 0.885, 0.52);
+    nb1.rotation.y = 0.14;
+    const nb2 = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.03, 0.34), new THREE.MeshStandardMaterial({ color: '#FFF8F5', roughness: 0.7 }));
+    nb2.position.set(0.69, 0.918, 0.52);
+    nb2.rotation.y = -0.08;
+    scene.add(nb1, nb2);
+
+    // Minimalist ivory ceramic vase with delicate blush & cream botanical stems
+    const vase = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.06, 0.09, 0.26, 16),
+      new THREE.MeshStandardMaterial({ color: '#FFF8F5', roughness: 0.35 })
+    );
+    vase.position.set(-1.12, 1.0, 0.05);
+    scene.add(vase);
+    [
+      { x: -1.14, y: 1.24, z: 0.04, c: '#F4DCE3' },
+      { x: -1.09, y: 1.27, z: 0.08, c: '#FFF8F5' },
+      { x: -1.12, y: 1.22, z: 0.01, c: '#DCA5B5' },
+    ].forEach((b) => {
+      const bloom = new THREE.Mesh(
+        new THREE.SphereGeometry(0.045, 12, 12),
+        new THREE.MeshStandardMaterial({ color: b.c, roughness: 0.65 })
+      );
+      bloom.position.set(b.x, b.y, b.z);
+      scene.add(bloom);
+    });
+
     // 1. Computer / Dual Monitors (station: computer)
     const compGroup = new THREE.Group();
     const monitorTex = createCanvasTexture((ctx, w, h) => {
-      ctx.fillStyle = '#0b1324';
+      ctx.fillStyle = '#21161E';
       ctx.fillRect(0, 0, w, h);
-      ctx.fillStyle = '#22d3ee';
-      ctx.font = 'bold 20px monospace';
+      ctx.fillStyle = '#D8BA90';
+      ctx.font = 'bold 19px monospace';
       ctx.fillText('DOUAE RAHMANI · ANALYTICS', 24, 42);
-      ctx.strokeStyle = '#38bdf8';
+      ctx.strokeStyle = '#34D399';
       ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.moveTo(24, 185);
@@ -401,17 +447,17 @@ export const DigitalTwinOffice: React.FC<DigitalTwinOfficeProps> = ({
 
     // 2. Wall Financial Display (station: financial-screen)
     const finTex = createCanvasTexture((ctx, w, h) => {
-      ctx.fillStyle = '#09111f';
+      ctx.fillStyle = '#21161E';
       ctx.fillRect(0, 0, w, h);
-      ctx.strokeStyle = '#38bdf8';
+      ctx.strokeStyle = '#C9A87C';
       ctx.lineWidth = 4;
       ctx.strokeRect(8, 8, w - 16, h - 16);
-      ctx.fillStyle = '#e2e8f0';
-      ctx.font = 'bold 22px sans-serif';
+      ctx.fillStyle = '#FFF8F5';
+      ctx.font = 'bold 21px Georgia, serif';
       ctx.fillText('FINANCIAL INTELLIGENCE DASHBOARD', 28, 46);
       const bars = [120, 155, 138, 182, 198, 175];
       bars.forEach((bh, i) => {
-        ctx.fillStyle = i % 2 === 0 ? '#22d3ee' : '#818cf8';
+        ctx.fillStyle = i === 4 ? '#34D399' : i % 2 === 0 ? '#D9939E' : '#C9A87C';
         ctx.fillRect(42 + i * 72, 225 - bh * 0.72, 42, bh * 0.72);
       });
     });
@@ -427,7 +473,7 @@ export const DigitalTwinOffice: React.FC<DigitalTwinOfficeProps> = ({
     const shelfFrame = new THREE.Mesh(new THREE.BoxGeometry(0.45, 2.4, 1.6), woodMat);
     shelfFrame.position.set(4.55, 1.2, -2.5);
     shelfGroup.add(shelfFrame);
-    const bookColors = ['#1e3a5f', '#334155', '#7c2d12', '#0f766e', '#312e81'];
+    const bookColors = ['#79394D', '#B76E79', '#C9A87C', '#30222B', '#DCA5B5'];
     for (let row = 0; row < 4; row++) {
       for (let b = 0; b < 5; b++) {
         const book = new THREE.Mesh(
@@ -442,18 +488,21 @@ export const DigitalTwinOffice: React.FC<DigitalTwinOfficeProps> = ({
 
     // 4. Certifications Wall (station: diplomas) — dynamically updated from store!
     const certTex = createCanvasTexture((ctx, w, h) => {
-      ctx.fillStyle = '#0f172a';
+      ctx.fillStyle = '#FFF8F5';
       ctx.fillRect(0, 0, w, h);
-      ctx.strokeStyle = '#d4af37';
-      ctx.lineWidth = 6;
+      ctx.strokeStyle = '#C9A87C';
+      ctx.lineWidth = 7;
       ctx.strokeRect(10, 10, w - 20, h - 20);
-      ctx.fillStyle = '#f8fafc';
-      ctx.font = 'bold 24px sans-serif';
-      ctx.fillText('CERTIFICATIONS WALL (' + certCountRef.current + ')', 32, 54);
-      ctx.fillStyle = '#38bdf8';
+      ctx.strokeStyle = '#B76E79';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(20, 20, w - 40, h - 40);
+      ctx.fillStyle = '#79394D';
+      ctx.font = 'bold 23px Georgia, serif';
+      ctx.fillText('CERTIFICATIONS WALL (' + certCountRef.current + ')', 34, 58);
+      ctx.fillStyle = '#30222B';
       ctx.font = '16px monospace';
       publishedCertifications.slice(0, 5).forEach((c, idx) => {
-        ctx.fillText('• ' + c.title.fr.slice(0, 42), 32, 96 + idx * 30);
+        ctx.fillText('✦ ' + c.title.fr.slice(0, 40), 34, 98 + idx * 30);
       });
     });
     const certWall = new THREE.Mesh(

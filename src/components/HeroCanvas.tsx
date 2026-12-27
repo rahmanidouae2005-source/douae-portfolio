@@ -3,17 +3,58 @@ import { Theme } from '../data/types';
 
 interface HeroCanvasProps {
   theme: Theme;
+  animationsEnabled?: boolean;
 }
 
-interface Node3D {
+interface PearlMote {
   x: number;
   y: number;
-  z: number;
-  size: number;
-  accent: boolean;
+  vx: number;
+  vy: number;
+  r: number;
+  alpha: number;
+  phase: number;
+  kind: 'champagne' | 'petal';
 }
 
-export const HeroCanvas: React.FC<HeroCanvasProps> = ({ theme }) => {
+const PALETTES: Record<
+  Theme,
+  {
+    ribbon1: string;
+    ribbon2: string;
+    ribbon3: string;
+    moteGold: string;
+    moteRose: string;
+    glow: string;
+  }
+> = {
+  ballet: {
+    ribbon1: 'rgba(183, 110, 121, 0.20)',
+    ribbon2: 'rgba(201, 168, 124, 0.24)',
+    ribbon3: 'rgba(220, 165, 181, 0.28)',
+    moteGold: 'rgba(201, 168, 124, 0.55)',
+    moteRose: 'rgba(183, 110, 121, 0.38)',
+    glow: 'rgba(244, 220, 227, 0.45)',
+  },
+  burgundy: {
+    ribbon1: 'rgba(121, 57, 77, 0.18)',
+    ribbon2: 'rgba(201, 168, 124, 0.24)',
+    ribbon3: 'rgba(183, 110, 121, 0.22)',
+    moteGold: 'rgba(201, 168, 124, 0.52)',
+    moteRose: 'rgba(121, 57, 77, 0.30)',
+    glow: 'rgba(238, 213, 220, 0.35)',
+  },
+  midnight: {
+    ribbon1: 'rgba(217, 147, 158, 0.24)',
+    ribbon2: 'rgba(216, 186, 144, 0.22)',
+    ribbon3: 'rgba(121, 57, 77, 0.36)',
+    moteGold: 'rgba(216, 186, 144, 0.58)',
+    moteRose: 'rgba(220, 165, 181, 0.42)',
+    glow: 'rgba(183, 110, 121, 0.20)',
+  },
+};
+
+export const HeroCanvas: React.FC<HeroCanvasProps> = ({ theme, animationsEnabled = true }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
@@ -22,182 +63,158 @@ export const HeroCanvas: React.FC<HeroCanvasProps> = ({ theme }) => {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let rafId = 0;
-    let width = 0;
-    let height = 0;
-    let pointerX = 0;
-    let pointerY = 0;
-    let targetRotX = 0.25;
-    let targetRotY = 0;
-    let rotX = 0.25;
-    let rotY = 0;
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const shouldAnimate = animationsEnabled && !prefersReduced;
 
-    // Generate Fibonacci 3D Financial Intelligence Node Sphere
-    const count = 64;
-    const nodes: Node3D[] = [];
-    const goldenAngle = Math.PI * (3 - Math.sqrt(5));
-    for (let i = 0; i < count; i++) {
-      const y = 1 - (i / (count - 1)) * 2;
-      const radius = Math.sqrt(1 - y * y);
-      const theta = goldenAngle * i;
-      nodes.push({
-        x: Math.cos(theta) * radius,
-        y,
-        z: Math.sin(theta) * radius,
-        size: i % 7 === 0 ? 3.2 : 1.9,
-        accent: i % 5 === 0,
-      });
-    }
+    let width = (canvas.width = canvas.offsetWidth * Math.min(window.devicePixelRatio || 1, 2));
+    let height = (canvas.height = canvas.offsetHeight * Math.min(window.devicePixelRatio || 1, 2));
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-    // Discreet ambient data particles
-    const particles = Array.from({ length: 28 }, (_, i) => ({
-      x: ((i * 73) % 100) / 100,
-      y: ((i * 41) % 100) / 100,
-      vy: 0.00018 + (i % 4) * 0.00008,
-      r: 1 + (i % 3) * 0.55,
+    const pointer = { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5 };
+
+    const moteCount = 26;
+    const motes: PearlMote[] = Array.from({ length: moteCount }, (_, i) => ({
+      x: Math.random(),
+      y: Math.random(),
+      vx: (Math.random() - 0.5) * 0.00025,
+      vy: -0.00018 - Math.random() * 0.00022,
+      r: (i % 3 === 0 ? 3.2 : 1.7) * dpr,
+      alpha: 0.28 + Math.random() * 0.45,
+      phase: Math.random() * Math.PI * 2,
+      kind: i % 4 === 0 ? 'petal' : 'champagne',
     }));
 
-    const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      width = canvas.clientWidth || 420;
-      height = canvas.clientHeight || 420;
-      canvas.width = Math.floor(width * dpr);
-      canvas.height = Math.floor(height * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const handleResize = () => {
+      if (!canvas) return;
+      width = canvas.width = Math.max(1, canvas.offsetWidth) * dpr;
+      height = canvas.height = Math.max(1, canvas.offsetHeight) * dpr;
     };
 
-    resize();
-    window.addEventListener('resize', resize);
-
-    const onMove = (e: MouseEvent) => {
+    const handleMove = (e: MouseEvent) => {
       const rect = canvas.getBoundingClientRect();
-      pointerX = ((e.clientX - rect.left) / Math.max(rect.width, 1) - 0.5) * 2;
-      pointerY = ((e.clientY - rect.top) / Math.max(rect.height, 1) - 0.5) * 2;
-      targetRotY = pointerX * 0.7;
-      targetRotX = 0.25 + pointerY * 0.45;
+      if (rect.width <= 0 || rect.height <= 0) return;
+      pointer.tx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      pointer.ty = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
     };
-    window.addEventListener('mousemove', onMove, { passive: true });
 
-    const render = () => {
+    window.addEventListener('resize', handleResize);
+    window.addEventListener('mousemove', handleMove, { passive: true });
+
+    const drawRibbon = (
+      t: number,
+      yRatio: number,
+      amp: number,
+      freq: number,
+      strokeStyle: string,
+      lineWidth: number,
+      phaseOffset: number
+    ) => {
+      ctx.beginPath();
+      const steps = 44;
+      const mouseShift = (pointer.y - 0.5) * 34 * dpr;
+      for (let i = 0; i <= steps; i++) {
+        const u = i / steps;
+        const x = u * width;
+        const wave =
+          Math.sin(u * Math.PI * freq + t * 0.55 + phaseOffset) * amp * dpr +
+          Math.cos(u * Math.PI * (freq * 0.6) - t * 0.35 + phaseOffset) * (amp * 0.45) * dpr;
+        const y = height * yRatio + wave + mouseShift * Math.sin(u * Math.PI);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = strokeStyle;
+      ctx.lineWidth = lineWidth * dpr;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+    };
+
+    let rafId = 0;
+    const renderFrame = (timeMs: number) => {
+      const t = shouldAnimate ? timeMs * 0.001 : 0.6;
+      const pal = PALETTES[theme] || PALETTES.ballet;
+
+      pointer.x += (pointer.tx - pointer.x) * 0.04;
+      pointer.y += (pointer.ty - pointer.y) * 0.04;
+
       ctx.clearRect(0, 0, width, height);
 
-      if (!reducedMotion) {
-        rotY += 0.0032 + (targetRotY - rotY) * 0.025;
-        rotX += (targetRotX - rotX) * 0.03;
-      }
+      // Soft pearlescent radial spotlight following pointer subtly
+      const grad = ctx.createRadialGradient(
+        width * pointer.x,
+        height * pointer.y,
+        0,
+        width * pointer.x,
+        height * pointer.y,
+        Math.max(width, height) * 0.55
+      );
+      grad.addColorStop(0, pal.glow);
+      grad.addColorStop(1, 'transparent');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, width, height);
 
-      const cx = width * 0.5;
-      const cy = height * 0.5;
-      const sphereR = Math.min(width, height) * 0.36;
-      const isDark = theme === 'dark';
+      // Layered digital silk ribbons
+      drawRibbon(t, 0.28, 22, 1.8, pal.ribbon1, 2.2, 0);
+      drawRibbon(t, 0.31, 18, 2.0, pal.ribbon2, 1.2, 0.9);
+      drawRibbon(t, 0.66, 26, 1.5, pal.ribbon3, 2.4, 2.1);
+      drawRibbon(t, 0.70, 16, 2.2, pal.ribbon2, 1.1, 3.2);
 
-      // Ambient particles
-      for (const p of particles) {
-        if (!reducedMotion) {
-          p.y -= p.vy;
-          if (p.y < -0.02) p.y = 1.02;
-        }
-        ctx.beginPath();
-        ctx.arc(p.x * width, p.y * height, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = isDark ? 'rgba(34, 211, 238, 0.22)' : 'rgba(2, 132, 199, 0.18)';
-        ctx.fill();
-      }
-
-      // Subtle orbital rings
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.strokeStyle = isDark ? 'rgba(129, 140, 248, 0.16)' : 'rgba(99, 102, 241, 0.16)';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.ellipse(0, 0, sphereR * 1.18, sphereR * 0.38, -0.32, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.strokeStyle = isDark ? 'rgba(34, 211, 238, 0.14)' : 'rgba(2, 132, 199, 0.14)';
-      ctx.ellipse(0, 0, sphereR * 1.08, sphereR * 0.52, 0.55, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.restore();
-
-      const cosY = Math.cos(rotY);
-      const sinY = Math.sin(rotY);
-      const cosX = Math.cos(rotX);
-      const sinX = Math.sin(rotX);
-
-      const projected = nodes.map((n) => {
-        const x1 = n.x * cosY - n.z * sinY;
-        const z1 = n.z * cosY + n.x * sinY;
-        const y2 = n.y * cosX - z1 * sinX;
-        const z2 = z1 * cosX + n.y * sinX;
-        const perspective = 2.6 / (2.6 - z2);
-        return {
-          sx: cx + x1 * sphereR * perspective,
-          sy: cy + y2 * sphereR * perspective,
-          z: z2,
-          scale: perspective,
-          size: n.size,
-          accent: n.accent,
-        };
-      });
-
-      // Edges between nearby 3D nodes
-      const maxDist = sphereR * 0.62;
-      for (let i = 0; i < projected.length; i++) {
-        for (let j = i + 1; j < projected.length; j++) {
-          const dx = projected[i].sx - projected[j].sx;
-          const dy = projected[i].sy - projected[j].sy;
-          const dist = Math.hypot(dx, dy);
-          if (dist < maxDist) {
-            const depthAlpha = Math.max(0.04, ((projected[i].z + projected[j].z + 2) / 4) * 0.28);
-            const alpha = depthAlpha * (1 - dist / maxDist);
-            ctx.beginPath();
-            ctx.moveTo(projected[i].sx, projected[i].sy);
-            ctx.lineTo(projected[j].sx, projected[j].sy);
-            ctx.strokeStyle = isDark
-              ? `rgba(34, 211, 238, ${alpha.toFixed(3)})`
-              : `rgba(2, 132, 199, ${(alpha * 1.15).toFixed(3)})`;
-            ctx.lineWidth = 0.85;
-            ctx.stroke();
+      // Drifting champagne light motes & delicate abstract pearl petals
+      for (const m of motes) {
+        if (shouldAnimate) {
+          m.x += m.vx + Math.sin(t * 0.6 + m.phase) * 0.00012;
+          m.y += m.vy;
+          if (m.y < -0.04) {
+            m.y = 1.04;
+            m.x = Math.random();
           }
+          if (m.x < -0.04) m.x = 1.04;
+          if (m.x > 1.04) m.x = -0.04;
         }
-      }
 
-      // Draw nodes sorted back-to-front
-      projected.sort((a, b) => a.z - b.z);
-      for (const p of projected) {
-        const alpha = 0.25 + ((p.z + 1) / 2) * 0.75;
-        ctx.beginPath();
-        ctx.arc(p.sx, p.sy, p.size * p.scale, 0, Math.PI * 2);
-        if (p.accent) {
-          ctx.fillStyle = isDark
-            ? `rgba(129, 140, 248, ${alpha.toFixed(2)})`
-            : `rgba(99, 102, 241, ${alpha.toFixed(2)})`;
+        const px = m.x * width;
+        const py = m.y * height;
+        const twinkle = 0.7 + 0.3 * Math.sin(t * 1.4 + m.phase);
+
+        ctx.save();
+        ctx.globalAlpha = m.alpha * twinkle;
+        if (m.kind === 'petal') {
+          ctx.translate(px, py);
+          ctx.rotate(t * 0.25 + m.phase);
+          ctx.fillStyle = pal.moteRose;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, m.r * 1.9, m.r * 0.85, 0, 0, Math.PI * 2);
+          ctx.fill();
         } else {
-          ctx.fillStyle = isDark
-            ? `rgba(34, 211, 238, ${alpha.toFixed(2)})`
-            : `rgba(2, 132, 199, ${alpha.toFixed(2)})`;
+          ctx.fillStyle = pal.moteGold;
+          ctx.beginPath();
+          ctx.arc(px, py, m.r, 0, Math.PI * 2);
+          ctx.fill();
         }
-        ctx.fill();
+        ctx.restore();
       }
 
-      if (!reducedMotion) {
-        rafId = requestAnimationFrame(render);
+      if (shouldAnimate) {
+        rafId = window.requestAnimationFrame(renderFrame);
       }
     };
 
-    render();
+    rafId = window.requestAnimationFrame(renderFrame);
 
     return () => {
-      cancelAnimationFrame(rafId);
-      window.removeEventListener('resize', resize);
-      window.removeEventListener('mousemove', onMove);
+      window.cancelAnimationFrame(rafId);
+      window.removeEventListener('resize', handleResize);
+      window.removeEventListener('mousemove', handleMove);
     };
-  }, [theme]);
+  }, [theme, animationsEnabled]);
 
   return (
     <canvas
       ref={canvasRef}
-      className="w-full h-full block"
-      aria-label="Interactive 3D financial intelligence data sphere"
+      aria-hidden="true"
+      className="absolute inset-0 w-full h-full pointer-events-none"
     />
   );
 };

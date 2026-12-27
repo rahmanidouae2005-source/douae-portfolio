@@ -2,6 +2,78 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ==========================================================================
+   DOUAE RAHMANI — ELEGANCE MEETS INTELLIGENCE
+   Centralized Design Tokens · 3 Selectable Luxury Themes
+   ========================================================================== */
+
+:root,
+[data-theme='ballet'] {
+  --lux-bg: #FFF8F5;
+  --lux-bg-alt: #FDF1F4;
+  --lux-surface: rgba(255, 255, 255, 0.92);
+  --lux-surface-soft: #FDF2F5;
+  --lux-surface-solid: #FFFFFF;
+  --lux-border: rgba(183, 110, 121, 0.22);
+  --lux-border-strong: rgba(121, 57, 77, 0.36);
+  --lux-primary: var(--lux-accent-override, #B76E79);
+  --lux-primary-deep: #79394D;
+  --lux-secondary: #DCA5B5;
+  --lux-ballet: #F4DCE3;
+  --lux-champagne: #C9A87C;
+  --lux-ink: #30222B;
+  --lux-ink-muted: #6B5260;
+  --lux-glow: rgba(183, 110, 121, 0.14);
+  --lux-shadow: 0 16px 36px -20px rgba(121, 57, 77, 0.18);
+  --lux-mesh-1: rgba(244, 220, 227, 0.65);
+  --lux-mesh-2: rgba(201, 168, 124, 0.22);
+  --lux-mesh-3: rgba(220, 165, 181, 0.32);
+}
+
+[data-theme='burgundy'] {
+  --lux-bg: #FCF7F2;
+  --lux-bg-alt: #F6E9EC;
+  --lux-surface: rgba(255, 253, 251, 0.94);
+  --lux-surface-soft: #F6E9EC;
+  --lux-surface-solid: #FFFDFB;
+  --lux-border: rgba(121, 57, 77, 0.22);
+  --lux-border-strong: rgba(121, 57, 77, 0.45);
+  --lux-primary: var(--lux-accent-override, #79394D);
+  --lux-primary-deep: #5B2537;
+  --lux-secondary: #B76E79;
+  --lux-ballet: #EED5DC;
+  --lux-champagne: #C9A87C;
+  --lux-ink: #261820;
+  --lux-ink-muted: #5F4452;
+  --lux-glow: rgba(121, 57, 77, 0.15);
+  --lux-shadow: 0 18px 40px -20px rgba(88, 36, 54, 0.22);
+  --lux-mesh-1: rgba(121, 57, 77, 0.11);
+  --lux-mesh-2: rgba(201, 168, 124, 0.24);
+  --lux-mesh-3: rgba(183, 110, 121, 0.14);
+}
+
+[data-theme='midnight'] {
+  --lux-bg: #140D12;
+  --lux-bg-alt: #1D131A;
+  --lux-surface: rgba(33, 22, 30, 0.88);
+  --lux-surface-soft: #261923;
+  --lux-surface-solid: #21161E;
+  --lux-border: rgba(220, 165, 181, 0.18);
+  --lux-border-strong: rgba(217, 147, 158, 0.42);
+  --lux-primary: var(--lux-accent-override, #D9939E);
+  --lux-primary-deep: #B76E79;
+  --lux-secondary: #DCA5B5;
+  --lux-ballet: #30222B;
+  --lux-champagne: #D8BA90;
+  --lux-ink: #FFF8F5;
+  --lux-ink-muted: #CBB8C2;
+  --lux-glow: rgba(217, 147, 158, 0.16);
+  --lux-shadow: 0 20px 44px -20px rgba(8, 3, 7, 0.85);
+  --lux-mesh-1: rgba(121, 57, 77, 0.28);
+  --lux-mesh-2: rgba(201, 168, 124, 0.14);
+  --lux-mesh-3: rgba(183, 110, 121, 0.18);
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
@@ -9,57 +81,57 @@
   }
 
   body {
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+    background-color: var(--lux-bg);
+    color: var(--lux-ink);
     overflow-x: hidden;
-    transition: background-color 0.3s ease, color 0.3s ease;
+    transition: background-color 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+                color 0.35s ease;
   }
 
   h1, h2, h3, .font-display {
-    font-family: 'Space Grotesk', system-ui, sans-serif;
-    letter-spacing: -0.025em;
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    letter-spacing: -0.015em;
   }
 }
 
-/* Controlled FinTech Glassmorphism & Bento Surfaces */
+.editorial-italic {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+}
+
+/* Luxury Surface & Bento Cards */
 .bento-card {
   position: relative;
   overflow: hidden;
   border-radius: 1.25rem;
-  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-              border-color 0.25s ease,
-              box-shadow 0.28s ease;
-}
-
-.dark .bento-card {
-  background: linear-gradient(155deg, rgba(14, 23, 45, 0.86), rgba(8, 14, 30, 0.92));
-  border: 1px solid rgba(148, 163, 184, 0.14);
-  box-shadow: 0 18px 42px -22px rgba(2, 6, 23, 0.85);
-  backdrop-filter: blur(12px);
-}
-
-.bento-card {
-  background: linear-gradient(155deg, rgba(255, 255, 255, 0.92), rgba(248, 250, 252, 0.96));
-  border: 1px solid rgba(15, 23, 42, 0.09);
-  box-shadow: 0 14px 30px -20px rgba(15, 23, 42, 0.16);
-  backdrop-filter: blur(12px);
+  background: var(--lux-surface);
+  border: 1px solid var(--lux-border);
+  box-shadow: var(--lux-shadow);
+  backdrop-filter: blur(14px);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 0.28s ease,
+              box-shadow 0.3s ease,
+              background-color 0.35s ease;
 }
 
 .bento-card:hover {
-  border-color: rgba(34, 211, 238, 0.38);
+  border-color: var(--lux-border-strong);
+  box-shadow: 0 20px 44px -22px var(--lux-glow), var(--lux-shadow);
 }
 
-/* Dynamic cursor spotlight */
+/* Dynamic rose-gold cursor spotlight */
 .spotlight-card::before {
   content: '';
   position: absolute;
   inset: 0;
   background: radial-gradient(
     420px circle at var(--spot-x, 50%) var(--spot-y, 50%),
-    rgba(34, 211, 238, 0.11),
-    transparent 60%
+    var(--lux-glow),
+    transparent 62%
   );
   opacity: 0;
-  transition: opacity 0.25s ease;
+  transition: opacity 0.28s ease;
   pointer-events: none;
   z-index: 0;
 }
@@ -68,27 +140,55 @@
   opacity: 1;
 }
 
-/* Subtle animated ambient mesh gradient */
+/* Pearlescent Luxury Ambient Mesh */
 .ambient-mesh {
   background:
-    radial-gradient(ellipse 65% 45% at 18% 12%, rgba(34, 211, 238, 0.12), transparent 65%),
-    radial-gradient(ellipse 55% 45% at 84% 18%, rgba(129, 140, 248, 0.12), transparent 65%),
-    radial-gradient(ellipse 50% 40% at 50% 90%, rgba(14, 165, 233, 0.08), transparent 65%);
+    radial-gradient(ellipse 68% 48% at 15% 10%, var(--lux-mesh-1), transparent 65%),
+    radial-gradient(ellipse 58% 46% at 86% 16%, var(--lux-mesh-2), transparent 65%),
+    radial-gradient(ellipse 52% 42% at 50% 90%, var(--lux-mesh-3), transparent 65%);
+  transition: background 0.5s ease;
 }
 
-html:not(.dark) .ambient-mesh {
-  background:
-    radial-gradient(ellipse 65% 45% at 18% 12%, rgba(2, 132, 199, 0.08), transparent 65%),
-    radial-gradient(ellipse 55% 45% at 84% 18%, rgba(99, 102, 241, 0.08), transparent 65%);
+/* Harmonize secondary Tailwind cyan accents to luxury rose-gold/burgundy while keeping emerald/amber/rose financial semantics intact */
+.luxury-shell {
+  background-color: var(--lux-bg);
+  color: var(--lux-ink);
+  transition: background-color 0.4s ease, color 0.35s ease;
 }
 
-/* Custom subtle range slider */
+[data-theme='ballet'] .text-cyan-600,
+[data-theme='ballet'] .text-cyan-500,
+[data-theme='burgundy'] .text-cyan-600,
+[data-theme='burgundy'] .text-cyan-500 {
+  color: var(--lux-primary-deep);
+}
+
+[data-theme='midnight'] .dark\:text-cyan-400,
+[data-theme='midnight'] .dark\:text-cyan-300,
+[data-theme='midnight'] .text-cyan-400,
+[data-theme='midnight'] .text-cyan-300 {
+  color: var(--lux-primary);
+}
+
+[data-theme='ballet'] .bg-cyan-500,
+[data-theme='ballet'] .bg-cyan-600,
+[data-theme='burgundy'] .bg-cyan-500,
+[data-theme='burgundy'] .bg-cyan-600 {
+  background-color: var(--lux-primary-deep);
+}
+
+[data-theme='midnight'] .bg-cyan-500,
+[data-theme='midnight'] .bg-cyan-400 {
+  background-color: var(--lux-primary);
+}
+
+/* Refined Luxury Range Slider */
 input[type='range'].fin-slider {
   -webkit-appearance: none;
   appearance: none;
   height: 6px;
   border-radius: 999px;
-  background: rgba(148, 163, 184, 0.25);
+  background: rgba(183, 110, 121, 0.24);
   outline: none;
 }
 
@@ -98,10 +198,10 @@ input[type='range'].fin-slider::-webkit-slider-thumb {
   width: 16px;
   height: 16px;
   border-radius: 999px;
-  background: #22d3ee;
-  border: 2px solid #050914;
+  background: var(--lux-primary);
+  border: 2px solid var(--lux-surface-solid);
   cursor: pointer;
-  box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.22);
+  box-shadow: 0 0 0 3px var(--lux-glow);
   transition: transform 0.15s ease;
 }
 
@@ -109,7 +209,82 @@ input[type='range'].fin-slider::-webkit-slider-thumb:hover {
   transform: scale(1.15);
 }
 
-/* Respect prefers-reduced-motion */
+/* SVG Monogram & Signature Draw Animations */
+@keyframes drStrokeDraw {
+  from {
+    stroke-dashoffset: 260;
+    opacity: 0.25;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes sigStrokeDraw {
+  from {
+    stroke-dashoffset: 680;
+    opacity: 0.2;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes pearlShimmer {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes envelopeFloat {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.dr-draw {
+  stroke-dasharray: 260;
+  stroke-dashoffset: 0;
+  animation: drStrokeDraw 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.dr-draw-delayed {
+  stroke-dasharray: 260;
+  stroke-dashoffset: 260;
+  animation: drStrokeDraw 1.6s cubic-bezier(0.22, 1, 0.36, 1) 0.35s forwards;
+}
+
+.sig-draw {
+  stroke-dasharray: 680;
+  stroke-dashoffset: 0;
+  animation: sigStrokeDraw 2.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.luxury-shimmer {
+  background: linear-gradient(120deg, var(--lux-primary-deep), var(--lux-primary), var(--lux-champagne), var(--lux-primary-deep));
+  background-size: 220% 220%;
+  animation: pearlShimmer 7s ease infinite;
+}
+
+/* Disable ambient animations when toggled off in Admin Studio or prefers-reduced-motion */
+[data-animations='off'] *,
+[data-animations='off'] *::before,
+[data-animations='off'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

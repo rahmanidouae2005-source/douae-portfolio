@@ -16,6 +16,7 @@ import {
   Lang,
   SkillDomain,
   SkillNode,
+  Theme,
   TimelineStep,
 } from '../data/types';
 import { getSupabaseClient, isSupabaseConfigured } from '../services/supabaseClient';
@@ -112,6 +113,12 @@ export interface MissionProjectLink {
 
 export interface SiteSettings {
   defaultLang: Lang;
+  defaultTheme: Theme;
+  customAccentHex: string;
+  enableAnimations: boolean;
+  heroTitle: BiText;
+  heroSlogan: BiText;
+  heroSignaturePhrase: BiText;
   showVirtualOffice: boolean;
   showGame: boolean;
   contactEnabled: boolean;
@@ -266,6 +273,21 @@ export function createSeedData(): PortfolioDataState {
     ],
     siteSettings: {
       defaultLang: 'fr',
+      defaultTheme: 'ballet',
+      customAccentHex: '',
+      enableAnimations: true,
+      heroTitle: {
+        fr: 'DOUAE RAHMANI — Elegance Meets Intelligence',
+        en: 'DOUAE RAHMANI — Elegance Meets Intelligence',
+      },
+      heroSlogan: {
+        fr: 'Soft elegance. Sharp intelligence.',
+        en: 'Soft elegance. Sharp intelligence.',
+      },
+      heroSignaturePhrase: {
+        fr: 'A feminine touch. An analytical mind. A limitless ambition.',
+        en: 'A feminine touch. An analytical mind. A limitless ambition.',
+      },
       showVirtualOffice: true,
       showGame: true,
       contactEnabled: true,

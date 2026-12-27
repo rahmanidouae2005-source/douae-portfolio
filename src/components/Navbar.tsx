@@ -6,16 +6,15 @@ import {
   Gamepad2,
   KeyRound,
   Menu,
-  Moon,
   Radio,
   Sparkles,
-  Sun,
   ShieldCheck,
   UserCheck,
   X,
 } from 'lucide-react';
 import { VISITOR_PROFILES } from '../data/v2Data';
 import { Lang, Theme, ViewMode, VisitorProfileId } from '../data/types';
+import { DrMonogram } from './DrMonogram';
 
 interface NavbarProps {
   lang: Lang;
@@ -30,7 +29,7 @@ interface NavbarProps {
   vaultCount: number;
   vaultTotal: number;
   onToggleLang: () => void;
-  onToggleTheme: () => void;
+  onSelectTheme: (theme: Theme) => void;
   onToggleViewMode: () => void;
   onOpenCommand: () => void;
   onOpenJourney: () => void;
@@ -54,7 +53,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   vaultCount,
   vaultTotal,
   onToggleLang,
-  onToggleTheme,
+  onSelectTheme,
   onToggleViewMode,
   onOpenCommand,
   onOpenJourney,
@@ -84,21 +83,24 @@ export const Navbar: React.FC<NavbarProps> = ({
     : 'Profile';
 
   return (
-    <header className="fixed top-0 inset-x-0 z-40 backdrop-blur-xl bg-white/80 dark:bg-midnight-950/80 border-b border-slate-200/70 dark:border-slate-800/70">
+    <header className="fixed top-0 inset-x-0 z-40 backdrop-blur-xl border-b transition-colors duration-300" style={{ backgroundColor: 'var(--lux-surface)', borderColor: 'var(--lux-border)' }}>
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
         {/* Brand */}
-        <a href="#top" className="flex items-center gap-2.5 shrink-0">
-          <span className="h-8 w-8 rounded-lg bg-gradient-to-br from-cyan-400 to-indigo-500 text-slate-950 font-display font-bold text-sm flex items-center justify-center">
-            DR
-          </span>
-          <span className="font-display font-bold text-sm sm:text-base text-slate-900 dark:text-white hidden sm:inline">
-            Douae Rahmani
-          </span>
+        <a href="#top" className="flex items-center gap-2.5 shrink-0 group">
+          <DrMonogram size={34} animated={false} className="transition-transform duration-300 group-hover:scale-105" />
+          <div className="hidden sm:flex flex-col leading-none">
+            <span className="font-display font-semibold text-base tracking-tight" style={{ color: 'var(--lux-ink)' }}>
+              Douae Rahmani
+            </span>
+            <span className="text-[9px] font-mono uppercase tracking-[0.2em]" style={{ color: 'var(--lux-primary)' }}>
+              Elegance · Finance
+            </span>
+          </div>
         </a>
 
         {/* Desktop Links */}
         {viewMode === 'immersive' && (
-          <nav className="hidden xl:flex items-center gap-5 text-xs font-medium text-slate-600 dark:text-slate-300">
+          <nav className="hidden xl:flex items-center gap-3.5 text-xs font-medium whitespace-nowrap" style={{ color: 'var(--lux-ink-muted)' }}>
             {navLinks.map((l) => (
               <a
                 key={l.href}
@@ -112,12 +114,12 @@ export const Navbar: React.FC<NavbarProps> = ({
         )}
 
         {/* Controls */}
-        <div className="flex items-center gap-1.5 sm:gap-2">
+        <div className="flex items-center gap-1.5 shrink-0">
           {/* Visitor Profile Pill */}
           <button
             type="button"
             onClick={onOpenJourney}
-            className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:border-cyan-400 transition"
+            className="hidden 2xl:inline-flex items-center gap-1 px-2 py-1.5 rounded-full border border-rosegold/25 text-[11px] font-medium hover:border-rosegold transition"
             title={lang === 'fr' ? 'Parcours visiteur' : 'Visitor Journey'}
           >
             <UserCheck className="w-3.5 h-3.5 text-cyan-400" />
@@ -129,12 +131,12 @@ export const Navbar: React.FC<NavbarProps> = ({
             type="button"
             data-testid="navbar-xp-btn"
             onClick={onOpenXp}
-            className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg border border-amber-500/35 bg-amber-500/10 text-[11px] font-mono font-semibold text-amber-700 dark:text-amber-300 hover:bg-amber-500/20 transition"
+            className="hidden lg:inline-flex items-center gap-1 px-2 py-1.5 rounded-full border border-champagne/40 bg-champagne/10 text-[11px] font-mono font-medium text-burgundy dark:text-champagne hover:bg-champagne/20 transition"
             title={lang === 'fr' ? 'Progression XP & Badges' : 'XP Progression & Badges'}
           >
             <Gamepad2 className="w-3.5 h-3.5" />
             <span>L{levelRank}</span>
-            <span className="hidden md:inline">· {xp} XP</span>
+            <span className="hidden 2xl:inline">· {xp} XP</span>
           </button>
 
           {/* Secret Vault Pill */}
@@ -142,7 +144,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             type="button"
             data-testid="navbar-vault-btn"
             onClick={onOpenVault}
-            className="hidden sm:inline-flex items-center gap-1 px-2 py-1.5 rounded-lg border border-fuchsia-500/35 bg-fuchsia-500/10 text-[11px] font-mono font-semibold text-fuchsia-700 dark:text-fuchsia-300 hover:bg-fuchsia-500/20 transition"
+            className="hidden 2xl:inline-flex items-center gap-1 px-2 py-1.5 rounded-full border border-rosegold/30 bg-rosegold/10 text-[11px] font-mono font-medium text-burgundy dark:text-dusty hover:bg-rosegold/20 transition"
             title="Unlock My Portfolio — Secret Vault"
           >
             <KeyRound className="w-3.5 h-3.5" />
@@ -153,7 +155,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             type="button"
             onClick={onOpenPassport}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-cyan-500/30 bg-cyan-500/10 text-[11px] font-mono font-semibold text-cyan-700 dark:text-cyan-300 hover:bg-cyan-500/20 transition"
+            className="hidden 2xl:inline-flex items-center gap-1 px-2 py-1.5 rounded-full border border-rosegold/30 bg-ballet/40 dark:bg-burgundy/25 text-[11px] font-mono font-medium text-burgundy dark:text-dusty transition"
             title="Portfolio Passport"
           >
             <Compass className="w-3.5 h-3.5" />
@@ -166,7 +168,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             type="button"
             onClick={onOpenLive}
-            className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-indigo-500/30 bg-indigo-500/10 text-[11px] font-semibold text-indigo-600 dark:text-indigo-300 hover:bg-indigo-500/20 transition"
+            className="hidden 2xl:inline-flex items-center gap-1 px-2 py-1.5 rounded-full border border-rosegold/30 bg-rosegold/10 text-[11px] font-medium text-burgundy dark:text-dusty transition"
             title="Live Presentation Mode"
           >
             <Radio className="w-3.5 h-3.5" />
@@ -202,7 +204,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             data-testid="navbar-admin-btn"
             onClick={onOpenAdmin}
             title="DR Admin Studio"
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-cyan-500/35 bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 text-xs font-medium hover:bg-cyan-500/20 transition"
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full border border-rosegold/35 bg-ballet/45 dark:bg-burgundy/30 text-burgundy dark:text-ivory text-xs font-medium hover:border-rosegold transition"
           >
             <ShieldCheck className="w-3.5 h-3.5" />
             <span className="hidden md:inline">Admin</span>
@@ -211,7 +213,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             type="button"
             onClick={onOpenCommand}
-            className="hidden sm:inline-flex items-center gap-1 px-2 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 text-[11px] font-mono text-slate-500 dark:text-slate-400 hover:border-cyan-400"
+            className="hidden lg:inline-flex items-center gap-1 px-2 py-1.5 rounded-full border border-rosegold/25 text-[11px] font-mono opacity-75 hover:opacity-100"
             aria-label="Command Palette (Ctrl+K)"
           >
             <Command className="w-3 h-3" />K
@@ -221,21 +223,57 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             type="button"
             onClick={onToggleLang}
-            className="px-2 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 text-[11px] font-mono font-semibold text-slate-700 dark:text-slate-200 hover:border-cyan-400"
+            className="px-2 py-1.5 rounded-full border border-rosegold/25 text-[11px] font-mono font-semibold hover:border-rosegold"
             aria-label="Toggle language"
           >
             {lang.toUpperCase()}
           </button>
 
-          {/* Theme */}
-          <button
-            type="button"
-            onClick={onToggleTheme}
-            className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:border-cyan-400"
-            aria-label="Toggle theme"
+          {/* 3-Theme Luxury Selector */}
+          <div
+            data-testid="theme-selector"
+            role="group"
+            aria-label={lang === 'fr' ? 'Ambiance visuelle' : 'Visual theme'}
+            className="inline-flex items-center gap-1 p-1 rounded-full border"
+            style={{
+              backgroundColor: 'var(--lux-surface-soft)',
+              borderColor: 'var(--lux-border)',
+            }}
           >
-            {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-indigo-500" />}
-          </button>
+            {([
+              { id: 'ballet', label: 'Ballet Rose', swatch: '#F4DCE3', ring: '#B76E79' },
+              { id: 'burgundy', label: 'Burgundy Elegance', swatch: '#79394D', ring: '#C9A87C' },
+              { id: 'midnight', label: 'Midnight Muse', swatch: '#21161E', ring: '#D9939E' },
+            ] as const).map((item) => {
+              const active = theme === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  data-testid={`theme-${item.id}`}
+                  onClick={() => onSelectTheme(item.id)}
+                  title={item.label}
+                  aria-label={item.label}
+                  aria-pressed={active}
+                  className={`w-5 h-5 rounded-full transition-all flex items-center justify-center ${
+                    active ? 'scale-110 ring-2 ring-offset-1' : 'opacity-70 hover:opacity-100'
+                  }`}
+                  style={{
+                    backgroundColor: item.swatch,
+                    border: '1px solid rgba(183,110,121,0.45)',
+                    boxShadow: active ? `0 0 0 2px ${item.ring}` : undefined,
+                  }}
+                >
+                  {active && (
+                    <span
+                      className="w-1.5 h-1.5 rounded-full"
+                      style={{ backgroundColor: item.id === 'ballet' ? '#79394D' : '#FFF8F5' }}
+                    />
+                  )}
+                </button>
+              );
+            })}
+          </div>
 
           {/* Mobile Menu Button */}
           <button

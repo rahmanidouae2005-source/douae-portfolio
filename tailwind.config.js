@@ -5,24 +5,33 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        display: ['"Space Grotesk"', 'system-ui', 'sans-serif'],
-        sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+        display: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+        sans: ['"DM Sans"', 'system-ui', 'sans-serif'],
         mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
       },
       colors: {
+        ivory: '#FFF8F5',
+        ballet: '#F4DCE3',
+        dusty: '#DCA5B5',
+        rosegold: '#B76E79',
+        burgundy: '#79394D',
+        plum: '#30222B',
+        champagne: '#C9A87C',
+        // Remapped Midnight Muse dark luxury scale (deep feminine plum)
         midnight: {
-          950: '#050914',
-          900: '#0B1224',
-          800: '#0E172D',
-          700: '#152240',
+          950: '#140D12',
+          900: '#1D131A',
+          800: '#271A23',
+          700: '#352330',
         },
-        cyanGlow: '#22D3EE',
-        violetGlow: '#818CF8',
+        cyanGlow: '#B76E79',
+        violetGlow: '#C9A87C',
       },
       boxShadow: {
-        'bento-dark': '0 0 0 1px rgba(148,163,184,0.12), 0 16px 40px -16px rgba(2,6,23,0.75)',
-        'bento-light': '0 0 0 1px rgba(15,23,42,0.08), 0 14px 32px -16px rgba(15,23,42,0.12)',
-      }
+        'bento-dark': '0 0 0 1px rgba(220,165,181,0.16), 0 18px 42px -18px rgba(10,4,9,0.85)',
+        'bento-light': '0 0 0 1px rgba(183,110,121,0.16), 0 14px 34px -18px rgba(121,57,77,0.14)',
+        'luxury-glow': '0 10px 30px -10px rgba(183,110,121,0.32)',
+      },
     },
   },
   plugins: [],

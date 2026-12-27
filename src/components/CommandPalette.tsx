@@ -30,7 +30,7 @@ interface CommandPaletteProps {
   onClose: () => void;
   onNavigate: (sectionId: string) => void;
   onSelectProject: (projectId: string) => void;
-  onToggleTheme: () => void;
+  onSelectTheme: (theme: Theme) => void;
   onToggleLang: () => void;
   onToggleViewMode: () => void;
   onOpenJourney: () => void;
@@ -50,7 +50,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   onClose,
   onNavigate,
   onSelectProject,
-  onToggleTheme,
+  onSelectTheme,
   onToggleLang,
   onToggleViewMode,
   onOpenJourney,
@@ -224,12 +224,32 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         },
       },
       {
-        id: 'act-theme',
-        group: lang === 'fr' ? 'Actions rapides' : 'Quick Actions',
-        label: theme === 'dark' ? (lang === 'fr' ? 'Passer en mode clair' : 'Switch to Light Mode') : lang === 'fr' ? 'Passer en mode sombre' : 'Switch to Dark Mode',
-        icon: theme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-indigo-400" />,
+        id: 'act-theme-ballet',
+        group: lang === 'fr' ? 'Ambiances visuelles' : 'Visual Themes',
+        label: 'Thème · Ballet Rose (Ivory & Rose Gold)',
+        icon: <Sun className="w-4 h-4 text-rosegold" />,
         run: () => {
-          onToggleTheme();
+          onSelectTheme('ballet');
+          onClose();
+        },
+      },
+      {
+        id: 'act-theme-burgundy',
+        group: lang === 'fr' ? 'Ambiances visuelles' : 'Visual Themes',
+        label: 'Thème · Burgundy Elegance (Cream & Wine)',
+        icon: <Sun className="w-4 h-4 text-burgundy" />,
+        run: () => {
+          onSelectTheme('burgundy');
+          onClose();
+        },
+      },
+      {
+        id: 'act-theme-midnight',
+        group: lang === 'fr' ? 'Ambiances visuelles' : 'Visual Themes',
+        label: 'Thème · Midnight Muse (Plum & Rose Gold)',
+        icon: <Moon className="w-4 h-4 text-dusty" />,
+        run: () => {
+          onSelectTheme('midnight');
           onClose();
         },
       },
@@ -289,7 +309,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     onNavigate,
     onSelectProject,
     onToggleLang,
-    onToggleTheme,
+    onSelectTheme,
     onToggleViewMode,
     onOpenJourney,
     onOpenPassport,

@@ -38,7 +38,7 @@ export const DigitalTwinSection: React.FC<DigitalTwinSectionProps> = ({
       <div className="bento-card p-6 sm:p-10 border border-cyan-500/20">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8">
           <div className="max-w-2xl space-y-4">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-mono uppercase tracking-wider border border-cyan-500/30 bg-cyan-500/10 text-cyan-600 dark:text-cyan-300">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-mono uppercase tracking-wider border border-rosegold/30 bg-ballet/50 dark:bg-burgundy/25 text-burgundy dark:text-dusty">
               <Sparkles className="w-3.5 h-3.5" />
               DOUAE DIGITAL TWIN · INSIDE MY WORLD
             </div>
@@ -54,7 +54,7 @@ export const DigitalTwinSection: React.FC<DigitalTwinSectionProps> = ({
 
             <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
               {lang === 'fr'
-                ? 'Explore my world. Experience my expertise. Une plateforme digitale réaliste synchronisée en temps réel : bureau exécutif 3D Three.js (avec alternative plan 2D), aventure professionnelle « A Day With Douae », CV dynamique ATS et studio d’administration privé.'
+                ? 'Explore my world. Experience my expertise. Une plateforme digitale réaliste synchronisée en temps réel : bureau exécutif 3D Three.js (avec alternative plan 2D), aventure professionnelle « The Douae Experience », CV dynamique ATS et studio d’administration privé.'
                 : 'Explore my world. Experience my expertise. A realistic, real-time synchronized digital platform: Three.js 3D executive office (with 2D architectural fallback), A Day With Douae interactive missions, dynamic ATS CV, and private DR Admin Studio.'}
             </p>
 
@@ -76,7 +76,7 @@ export const DigitalTwinSection: React.FC<DigitalTwinSectionProps> = ({
                 onClick={onOpenGame}
                 className="inline-flex items-center gap-2 px-5 py-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white/80 dark:bg-slate-900/80 text-slate-900 dark:text-white font-semibold text-sm hover:border-cyan-400 transition"
               >
-                <Gamepad2 className="w-4 h-4 text-cyan-500" />
+                <Gamepad2 className="w-4 h-4 text-rosegold" />
                 {lang === 'fr' ? 'A Day With Douae (5 missions)' : 'A Day With Douae (5 missions)'}
               </button>
 
