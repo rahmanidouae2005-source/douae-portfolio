@@ -1,11 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowUpRight, Award, CheckCircle2, Layers, Search, Wrench } from 'lucide-react';
-import {
-  CASE_STUDIES,
-  CERTIFICATIONS,
-  SKILL_DOMAINS,
-  SKILL_NODES,
-} from '../data/portfolioData';
+import { usePortfolioStore } from '../store/PortfolioStore';
 import { DomainId, Lang } from '../data/types';
 import { VaultFragmentId } from '../utils/gamification';
 import { VaultFragmentTrigger } from './VaultFragmentTrigger';
@@ -53,9 +48,11 @@ export const SkillsIntelligenceMap: React.FC<SkillsIntelligenceMapProps> = ({
   collectedFragments = [],
   onCollectFragment,
 }) => {
+  const { data, publishedProjects: CASE_STUDIES, publishedCertifications: CERTIFICATIONS, publishedSkills: SKILL_NODES } = usePortfolioStore();
+  const SKILL_DOMAINS = data.domains;
   const [activeDomain, setActiveDomain] = useState<DomainId | 'all'>('all');
   const [search, setSearch] = useState('');
-  const [selectedSkillId, setSelectedSkillId] = useState<string>(SKILL_NODES[0].id);
+  const [selectedSkillId, setSelectedSkillId] = useState<string>(SKILL_NODES[0]?.id || '');
 
   const visibleNodes = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -88,12 +85,12 @@ export const SkillsIntelligenceMap: React.FC<SkillsIntelligenceMapProps> = ({
 
   const linkedProjects = useMemo(
     () => CASE_STUDIES.filter((c) => activeNode.projectIds.includes(c.id)),
-    [activeNode]
+    [activeNode, CASE_STUDIES]
   );
 
   const linkedCerts = useMemo(
     () => CERTIFICATIONS.filter((c) => activeNode.certificationIds.includes(c.id)),
-    [activeNode]
+    [activeNode, CERTIFICATIONS]
   );
 
   const getAccent = (domainId: DomainId) =>

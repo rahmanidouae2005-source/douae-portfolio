@@ -1,11 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Award, BarChart3, Briefcase, Code2, Globe2, GraduationCap } from 'lucide-react';
-import {
-  CASE_STUDIES,
-  CERTIFICATIONS,
-  PROFILE,
-  SKILL_DOMAINS,
-} from '../data/portfolioData';
+import { usePortfolioStore } from '../store/PortfolioStore';
 import { DomainId, Lang } from '../data/types';
 import { VaultFragmentId } from '../utils/gamification';
 import { VaultFragmentTrigger } from './VaultFragmentTrigger';
@@ -23,6 +18,9 @@ export const IntelligenceDashboard: React.FC<IntelligenceDashboardProps> = ({
   collectedFragments = [],
   onCollectFragment,
 }) => {
+  const { data, publishedProjects: CASE_STUDIES, publishedCertifications: CERTIFICATIONS } = usePortfolioStore();
+  const PROFILE = data.profile;
+  const SKILL_DOMAINS = data.domains;
   const [activeDomain, setActiveDomain] = useState<DomainId | 'all'>('all');
 
   const stats = useMemo(() => {
@@ -36,14 +34,14 @@ export const IntelligenceDashboard: React.FC<IntelligenceDashboardProps> = ({
       tools: PROFILE.toolsOrdered.length,
       languages: PROFILE.languages.length,
     };
-  }, []);
+  }, [CASE_STUDIES, CERTIFICATIONS, PROFILE]);
 
   const domainCounts = useMemo(() => {
     return SKILL_DOMAINS.map((d) => ({
       ...d,
       count: CASE_STUDIES.filter((c) => c.domains.includes(d.id)).length,
     })).sort((a, b) => b.count - a.count);
-  }, []);
+  }, [CASE_STUDIES, SKILL_DOMAINS]);
 
   const maxDomainCount = Math.max(...domainCounts.map((d) => d.count), 1);
 
@@ -54,7 +52,7 @@ export const IntelligenceDashboard: React.FC<IntelligenceDashboardProps> = ({
       internships: CASE_STUDIES.filter((c) => c.year === y && c.kind === 'internship').length,
       projects: CASE_STUDIES.filter((c) => c.year === y && c.kind === 'project').length,
     }));
-  }, []);
+  }, [CASE_STUDIES]);
 
   const filteredWorks = useMemo(() => {
     if (activeDomain === 'all') return CASE_STUDIES;

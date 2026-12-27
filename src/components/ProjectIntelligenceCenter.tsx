@@ -10,7 +10,7 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
-import { CASE_STUDIES, SKILL_DOMAINS } from '../data/portfolioData';
+import { usePortfolioStore } from '../store/PortfolioStore';
 import { CaseStudy, DomainId, Lang } from '../data/types';
 import { VaultFragmentId } from '../utils/gamification';
 import { VaultFragmentTrigger } from './VaultFragmentTrigger';
@@ -192,6 +192,8 @@ export const ProjectIntelligenceCenter: React.FC<ProjectIntelligenceCenterProps>
   collectedFragments = [],
   onCollectFragment,
 }) => {
+  const { data, publishedProjects: CASE_STUDIES } = usePortfolioStore();
+  const SKILL_DOMAINS = data.domains;
   const [query, setQuery] = useState('');
   const [kindFilter, setKindFilter] = useState<'all' | 'internship' | 'project' | 'favorites'>('all');
   const [domainFilter, setDomainFilter] = useState<DomainId | 'all'>('all');
@@ -199,7 +201,7 @@ export const ProjectIntelligenceCenter: React.FC<ProjectIntelligenceCenterProps>
 
   const selectedProject = useMemo(
     () => CASE_STUDIES.find((c) => c.id === selectedProjectId) || null,
-    [selectedProjectId]
+    [selectedProjectId, CASE_STUDIES]
   );
 
   useEffect(() => {

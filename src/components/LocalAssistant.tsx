@@ -1,21 +1,24 @@
 import React, { useState } from 'react';
-import { ArrowUpRight, Bot, Download, MessageSquare, Send, Sparkles, X } from 'lucide-react';
-import { PROFILE } from '../data/portfolioData';
+import { ArrowUpRight, Bot, Send, Sparkles, X } from 'lucide-react';
+import { usePortfolioStore } from '../store/PortfolioStore';
 import { Lang } from '../data/types';
 
 interface LocalAssistantProps {
   lang: Lang;
   onNavigate: (sectionId: string) => void;
-  onSelectProject: (projectId: string) => void;
+  onSelectProject: (id: string) => void;
+  onOpenDynamicCv?: () => void;
+  onOpenOffice?: () => void;
   onInteract?: () => void;
 }
 
 interface ActionBtn {
   label: string;
-  run: () => void;
+  onClick: () => void;
 }
 
 interface ChatMsg {
+  id: string;
   role: 'assistant' | 'user';
   text: string;
   actions?: ActionBtn[];
@@ -25,263 +28,291 @@ export const LocalAssistant: React.FC<LocalAssistantProps> = ({
   lang,
   onNavigate,
   onSelectProject,
+  onOpenDynamicCv,
+  onOpenOffice,
   onInteract,
 }) => {
+  const {
+    data,
+    publishedProjects,
+    publishedCertifications,
+    publishedSkills,
+    publishedTimeline,
+    publishedAchievements,
+  } = usePortfolioStore();
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState('');
-  const base = import.meta.env.BASE_URL;
-
   const [messages, setMessages] = useState<ChatMsg[]>(() => [
     {
+      id: 'welcome',
       role: 'assistant',
       text:
         lang === 'fr'
-          ? 'Bonjour ! Je suis Ask Douae, l’assistant local vérifié du portfolio (basé uniquement sur le CV authentique de Douae Rahmani, sans IA générative externe). Que souhaitez-vous explorer ?'
-          : 'Hello! I am Ask Douae, the verified local portfolio guide (powered strictly by Douae Rahmani’s authentic CV data, without external generative AI). What would you like to explore?',
+          ? 'Bonjour ! Je suis Ask Douae, connecté en temps réel à la base centrale du portfolio de Douae Rahmani. Posez-moi une question sur ses certifications, projets, compétences, disponibilité PFE ou bureau 3D.'
+          : 'Hello! I am Ask Douae, synced in real time with Douae Rahmani’s central portfolio database. Ask me about her certifications, projects, skills, PFE availability, or 3D office.',
     },
   ]);
 
-  const suggestions =
-    lang === 'fr'
-      ? [
-          'Quelles sont les compétences clés de Douae ?',
-          'Montre-moi ses projets de finance quantitative',
-          'Quels outils et langages utilise-t-elle ?',
-          'Parle-moi de ses projets gestion des risques',
-          'Comment la contacter ou télécharger son CV ?',
-        ]
-      : [
-          'What are Douae’s strongest skills?',
-          'Show me her quantitative finance projects',
-          'Which programming languages does she use?',
-          'Show me her risk management projects',
-          'How can I contact Douae or download her CV?',
-        ];
+  const answerQuestion = (rawQuery: string): { text: string; actions?: ActionBtn[] } => {
+    const q = rawQuery.toLowerCase();
+    const { profile } = data;
 
-  const answerQuestion = (qRaw: string): ChatMsg => {
-    const q = qRaw.toLowerCase();
-
-    if (q.includes('arcade') || q.includes('jeu') || q.includes('game') || q.includes('escape') || q.includes('fraud') || q.includes('trading') || q.includes('genius') || q.includes('coffre') || q.includes('vault') || q.includes('secret')) {
+    // 1. Certifications (100% live from publishedCertifications)
+    if (/certif|dipl|coursera|ibm|educba|ofppt|formation qualif/.test(q)) {
+      const list = publishedCertifications
+        .map((c) => '• ' + c.title[lang] + ' (' + c.issuer + (c.date ? ', ' + c.date : '') + ')')
+        .join('\n');
       return {
-        role: 'assistant',
         text:
-          lang === 'fr'
-            ? 'DR — Financial Arcade propose 4 expériences jouables (Financial Escape Room, The Fraud Detective, Trading Battle 100 000 MAD, Financial Genius) ainsi que le jeu secret Unlock My Portfolio (5 fragments cachés ouvrant la Surface de Risque Actuariel 3D) et un système XP à 5 niveaux.'
-            : 'DR — Financial Arcade features 4 playable financial games (Financial Escape Room, The Fraud Detective, 100,000 MAD Trading Battle, Financial Genius), the hidden Unlock My Portfolio vault (5 fragments unlocking a 3D Actuarial Risk Surface), and a 5-level XP progression system.',
+          (lang === 'fr'
+            ? 'Douae détient actuellement ' + publishedCertifications.length + ' certifications publiées (synchronisées en temps réel) :\n'
+            : 'Douae currently holds ' + publishedCertifications.length + ' published certifications (synced live):\n') +
+          list,
         actions: [
-          { label: 'DR — Financial Arcade', run: () => onNavigate('arcade') },
-        ],
-      };
-    }
-
-    if (q.includes('quant') || q.includes('ipo') || q.includes('cash') || q.includes('capm') || q.includes('modèl') || q.includes('model')) {
-      return {
-        role: 'assistant',
-        text:
-          lang === 'fr'
-            ? 'En finance quantitative et modélisation, Douae a mené l’étude d’événement IPO Cash Plus (CAPM, AR/CAR/CAAR, tests de Patell et Kolari-Pynnönen) ainsi que des modélisations actuarielles et financières (Markowitz, VaR/CVaR, VAN/TRI).'
-            : 'In quantitative finance & modeling, Douae conducted the Cash Plus IPO event study (CAPM, AR/CAR/CAAR, Patell & Kolari-Pynnönen tests) alongside actuarial & financial modeling (Markowitz, VaR/CVaR, NPV/IRR).',
-        actions: [
-          { label: lang === 'fr' ? 'Ouvrir l’étude IPO Cash Plus' : 'Open Cash Plus Case Study', run: () => onSelectProject('ipo-cash-plus') },
-          { label: 'Financial Lab', run: () => onNavigate('lab') },
-        ],
-      };
-    }
-
-    if (q.includes('risque') || q.includes('risk') || q.includes('actuar') || q.includes('assur') || q.includes('tmsa') || q.includes('contrôle') || q.includes('control')) {
-      return {
-        role: 'assistant',
-        text:
-          lang === 'fr'
-            ? 'Douae est en 5e année Génie Financier (option Actuariat & Finance, EMSI Tanger), lauréate de la 3e place aux Olympiades du Forum Assur’Carrière (FMA, nov. 2026). Elle a effectué un stage chez TMSA (financement d’infrastructures portuaires & analyse financière/actuarielle) et à la DRI Tanger (contrôle fiscal).'
-            : 'Douae is a 5th-year Financial Engineering student (Actuarial & Finance track, EMSI Tangier) and 3rd-place winner at the Forum Assur’Carrière Olympiads (FMA, Nov 2026). Her internships include TMSA (port infrastructure financing & financial/actuarial analysis) and DRI Tangier (tax control).',
-        actions: [
-          { label: lang === 'fr' ? 'Voir le stage TMSA' : 'Open TMSA Case Study', run: () => onSelectProject('tmsa') },
-          { label: lang === 'fr' ? 'Défi Detect the Risk' : 'Detect the Risk Challenge', run: () => onNavigate('challenge') },
-        ],
-      };
-    }
-
-    if (q.includes('langag') || q.includes('outil') || q.includes('tool') || q.includes('python') || q.includes('compétence') || q.includes('skill')) {
-      return {
-        role: 'assistant',
-        text:
-          lang === 'fr'
-            ? 'Outils et langages vérifiés sur son CV : Python (Pandas, NumPy), R (statistiques & actuariat), Excel (modélisation, TCD, KPI), SPSS, Sage, SIMPL, Word et PowerPoint. Langues : Arabe (natif), Français (C1), Anglais (C1).'
-            : 'Verified CV tools & languages: Python (Pandas, NumPy), R (statistics & actuarial science), Excel (modeling, pivots, KPIs), SPSS, Sage, SIMPL, Word, and PowerPoint. Languages: Arabic (native), French (C1), English (C1).',
-        actions: [
-          { label: lang === 'fr' ? 'Explorer la Constellation' : 'Open Skills Universe', run: () => onNavigate('skills') },
-        ],
-      };
-    }
-
-    if (q.includes('contact') || q.includes('cv') || q.includes('resume') || q.includes('pfe') || q.includes('stage') || q.includes('mail')) {
-      return {
-        role: 'assistant',
-        text:
-          lang === 'fr'
-            ? `Douae recherche un stage PFE de 4 mois dès le 1er février 2027. Email direct : ${PROFILE.email}. Vous pouvez aussi télécharger son CV PDF ou sa carte vCard dans la section Contact.`
-            : `Douae is seeking a 4-month PFE internship starting February 1, 2027. Direct email: ${PROFILE.email}. You can also download her PDF Resume or vCard in the Contact section.`,
-        actions: [
-          { label: lang === 'fr' ? 'Aller au Contact interactif' : 'Go to Interactive Contact', run: () => onNavigate('contact') },
           {
-            label: lang === 'fr' ? 'Télécharger le CV PDF' : 'Download Resume PDF',
-            run: () => {
-              const a = document.createElement('a');
-              a.href = `${base}CV_Douae_RAHMANI.pdf`;
-              a.download = 'CV_Douae_RAHMANI.pdf';
-              a.click();
-            },
+            label: lang === 'fr' ? 'Voir la timeline & certifications' : 'View timeline & certifications',
+            onClick: () => onNavigate('timeline'),
           },
+          ...(onOpenOffice
+            ? [{ label: lang === 'fr' ? 'Mur 3D des certifications' : '3D Certifications Wall', onClick: onOpenOffice }]
+            : []),
         ],
+      };
+    }
+
+    // 2. Projects & Internships (100% live from publishedProjects)
+    if (/projet|stage|tmsa|cash|ipo|ocp|dri|stm|akdital|montage|exp[eé]rience/.test(q)) {
+      const matched = publishedProjects.filter(
+        (p) =>
+          p.title.fr.toLowerCase().includes(q) ||
+          p.title.en.toLowerCase().includes(q) ||
+          p.organization.fr.toLowerCase().includes(q) ||
+          p.tools.some((t) => q.includes(t.toLowerCase()))
+      );
+      const items = matched.length > 0 ? matched : publishedProjects;
+      const list = items
+        .slice(0, 6)
+        .map((p) => '• ' + p.title[lang] + ' — ' + p.organization[lang] + ' (' + p.period[lang] + ')')
+        .join('\n');
+      return {
+        text:
+          (lang === 'fr'
+            ? 'Voici ' + items.length + ' réalisations publiées dans le portfolio :\n'
+            : 'Here are ' + items.length + ' published items in the portfolio:\n') + list,
+        actions: items.slice(0, 3).map((p) => ({
+          label: p.title[lang].slice(0, 32),
+          onClick: () => onSelectProject(p.id),
+        })),
+      };
+    }
+
+    // 3. Skills & Tools (live from publishedSkills & profile.toolsOrdered)
+    if (/comp[eé]tence|skill|python|excel|spss|sage|simpl|actuar|risque|outil|r/.test(q)) {
+      const tools = profile.toolsOrdered.map((t) => t.name).join(', ');
+      const skills = publishedSkills.slice(0, 6).map((s) => s.name[lang]).join(', ');
+      return {
+        text:
+          lang === 'fr'
+            ? 'Outils vérifiés : ' + tools + '. Compétences clés publiées (' + publishedSkills.length + ') : ' + skills + '.'
+            : 'Verified tools: ' + tools + '. Published skills (' + publishedSkills.length + '): ' + skills + '.',
+        actions: [{ label: lang === 'fr' ? 'Explorer les compétences' : 'Explore skills', onClick: () => onNavigate('skills') }],
+      };
+    }
+
+    // 4. Contact, Availability, PFE, CV
+    if (/contact|email|mail|linkedin|github|pfe|disponib|cv|recrut/.test(q)) {
+      return {
+        text:
+          lang === 'fr'
+            ? profile.name + ' — ' + profile.availability.fr + '. Email : ' + profile.email + '. Localisation : ' + profile.location.fr + '.'
+            : profile.name + ' — ' + profile.availability.en + '. Email: ' + profile.email + '. Location: ' + profile.location.en + '.',
+        actions: [
+          { label: lang === 'fr' ? 'Espace Contact' : 'Contact Section', onClick: () => onNavigate('contact') },
+          ...(onOpenDynamicCv
+            ? [{ label: lang === 'fr' ? 'Ouvrir le CV Dynamique ATS' : 'Open Dynamic ATS CV', onClick: onOpenDynamicCv }]
+            : []),
+        ],
+      };
+    }
+
+    // 5. Distinctions & Timeline
+    if (/prix|fma|assur|medays|distinction|parcours|emsi|formation/.test(q)) {
+      const ach = publishedAchievements.map((a) => '• ' + a.title[lang] + ' (' + a.date + ')').join('\n');
+      const edu = publishedTimeline
+        .filter((t) => t.category === 'education')
+        .map((e) => '• ' + e.title[lang] + ' — ' + e.organization[lang])
+        .join('\n');
+      return {
+        text: (lang === 'fr' ? 'Formation & distinctions publiées :\n' : 'Published education & honors:\n') + edu + '\n' + ach,
+        actions: [{ label: lang === 'fr' ? 'Voir la timeline' : 'View timeline', onClick: () => onNavigate('timeline') }],
+      };
+    }
+
+    // 6. Dynamic keyword search across certifications + projects + skills before falling back
+    const matchingCert = publishedCertifications.find(
+      (c) => c.title.fr.toLowerCase().includes(q) || c.title.en.toLowerCase().includes(q) || c.issuer.toLowerCase().includes(q)
+    );
+    if (matchingCert) {
+      return {
+        text:
+          (lang === 'fr' ? 'Certification trouvée dans la base en direct : ' : 'Certification found in live database: ') +
+          matchingCert.title[lang] +
+          ' — ' +
+          matchingCert.issuer +
+          (matchingCert.date ? ' (' + matchingCert.date + ')' : '') +
+          '. ' +
+          matchingCert.summary[lang],
       };
     }
 
     return {
-      role: 'assistant',
       text:
         lang === 'fr'
-          ? 'Douae Rahmani est élève-ingénieure en 5e année Génie Financier (Actuariat & Finance) à l’EMSI Tanger, disponible pour un PFE de 4 mois dès le 1er février 2027. Son portfolio rassemble 3 stages (TMSA, DRI, STM), 5 projets majeurs, 5 certifications et 4 défis analytiques.'
-          : 'Douae Rahmani is a 5th-year Financial Engineering student (Actuarial Science & Finance) at EMSI Tangier, available for a 4-month PFE starting February 1, 2027. Explore her 3 internships (TMSA, DRI, STM), 5 flagship projects, 5 certifications, and 4 analyst challenges.',
-      actions: [
-        { label: lang === 'fr' ? 'Projets & Études de cas' : 'Projects & Case Studies', run: () => onNavigate('projects') },
-        { label: 'Think Like a Financial Analyst', run: () => onNavigate('challenge') },
-      ],
+          ? 'Cette information ne figure pas dans les données publiques vérifiées du portfolio. Je peux répondre en direct sur les ' +
+            publishedProjects.length +
+            ' projets, ' +
+            publishedCertifications.length +
+            ' certifications, ' +
+            publishedSkills.length +
+            ' compétences, le parcours EMSI ou la disponibilité PFE.'
+          : 'That information is not present in the verified public portfolio data. I can answer live about the ' +
+            publishedProjects.length +
+            ' projects, ' +
+            publishedCertifications.length +
+            ' certifications, ' +
+            publishedSkills.length +
+            ' skills, EMSI education, or PFE availability.',
     };
   };
 
-  const send = (text: string) => {
-    const clean = text.trim();
-    if (!clean) return;
+  const handleSend = (textToSend?: string) => {
+    const q = (textToSend ?? input).trim();
+    if (!q) return;
     onInteract?.();
-    const reply = answerQuestion(clean);
-    setMessages((prev) => [...prev, { role: 'user', text: clean }, reply]);
+    const reply = answerQuestion(q);
+    setMessages((prev) => [
+      ...prev,
+      { id: 'u-' + Date.now(), role: 'user', text: q },
+      { id: 'a-' + Date.now() + '1', role: 'assistant', text: reply.text, actions: reply.actions },
+    ]);
     setInput('');
   };
 
   return (
-    <div className="fixed bottom-5 right-5 z-40">
-      {!open ? (
-        <button
-          type="button"
-          onClick={() => {
-            setOpen(true);
-            onInteract?.();
-          }}
-          className="inline-flex items-center gap-2 px-4 py-3 rounded-full bg-gradient-to-r from-cyan-500 to-indigo-500 hover:from-cyan-400 hover:to-indigo-400 text-slate-950 font-semibold text-xs shadow-xl shadow-cyan-500/20 transition hover:scale-105"
-          aria-label="Ask Douae"
+    <>
+      <button
+        type="button"
+        data-testid="ask-douae-toggle-btn"
+        onClick={() => {
+          setOpen((o) => !o);
+          onInteract?.();
+        }}
+        aria-label="Ask Douae"
+        className="fixed bottom-5 right-5 z-[80] inline-flex items-center gap-2 px-4 py-3 rounded-2xl bg-slate-900 dark:bg-cyan-500 text-white dark:text-slate-950 font-semibold text-xs shadow-2xl border border-cyan-500/40 hover:scale-[1.02] transition print:hidden"
+      >
+        <Bot className="w-4 h-4" />
+        <span>Ask Douae</span>
+        <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+      </button>
+
+      {open && (
+        <div
+          data-testid="ask-douae-panel"
+          className="fixed bottom-20 right-4 sm:right-5 z-[85] w-[calc(100vw-2rem)] sm:w-96 max-h-[70vh] rounded-2xl border border-slate-700/80 bg-slate-950/95 text-slate-100 shadow-2xl backdrop-blur-xl flex flex-col overflow-hidden print:hidden"
         >
-          <MessageSquare className="w-4 h-4" />
-          <span>Ask Douae</span>
-        </button>
-      ) : (
-        <div className="bento-card w-[340px] sm:w-[390px] max-h-[540px] flex flex-col shadow-2xl border-cyan-500/30">
-          {/* Header */}
-          <div className="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
-                <Bot className="w-4 h-4" />
-              </div>
+          <div className="px-4 py-3 border-b border-slate-800 bg-slate-900/90 flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Sparkles className="w-4 h-4 text-cyan-400" />
               <div>
-                <div className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
-                  Ask Douae
-                  <Sparkles className="w-3 h-3 text-cyan-400" />
-                </div>
-                <div className="text-[10px] text-slate-500 dark:text-slate-400">
-                  {lang === 'fr'
-                    ? 'Moteur local vérifié · Données CV uniquement'
-                    : 'Verified local engine · Authentic CV data only'}
-                </div>
+                <p className="text-xs font-bold text-white">Ask Douae · Synchronisé</p>
+                <p className="text-[10px] text-slate-400">
+                  {publishedProjects.length} projets · {publishedCertifications.length} certifications · live
+                </p>
               </div>
             </div>
-            <button
-              type="button"
-              onClick={() => setOpen(false)}
-              className="p-1.5 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white"
-              aria-label="Close Ask Douae"
-            >
+            <button type="button" onClick={() => setOpen(false)} aria-label="Fermer" className="text-slate-400 hover:text-white">
               <X className="w-4 h-4" />
             </button>
           </div>
 
-          {/* Messages */}
-          <div className="p-4 space-y-3 overflow-y-auto flex-1 max-h-72 text-xs">
-            {messages.map((m, i) => (
-              <div key={i} className={`flex flex-col ${m.role === 'user' ? 'items-end' : 'items-start'}`}>
+          <div className="flex-1 overflow-y-auto p-3.5 space-y-3 text-xs" data-testid="ask-douae-messages">
+            {messages.map((m) => (
+              <div key={m.id} className={m.role === 'user' ? 'flex justify-end' : 'flex justify-start'}>
                 <div
-                  className={`px-3.5 py-2.5 rounded-2xl max-w-[90%] leading-relaxed ${
-                    m.role === 'user'
+                  className={
+                    'max-w-[88%] rounded-xl px-3 py-2 whitespace-pre-line leading-relaxed ' +
+                    (m.role === 'user'
                       ? 'bg-cyan-500 text-slate-950 font-medium'
-                      : 'bg-slate-100 dark:bg-slate-900/90 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-800'
-                  }`}
+                      : 'bg-slate-900 border border-slate-800 text-slate-200')
+                  }
                 >
                   {m.text}
-                </div>
-                {m.actions && m.actions.length > 0 && (
-                  <div className="flex flex-wrap gap-1.5 mt-1.5">
-                    {m.actions.map((act, idx) => (
-                      <button
-                        key={idx}
-                        type="button"
-                        onClick={() => {
-                          act.run();
-                          setOpen(false);
-                        }}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-cyan-500/10 border border-cyan-500/30 text-[11px] font-semibold text-cyan-700 dark:text-cyan-300 hover:bg-cyan-500/20"
-                      >
-                        {act.label.includes('CV') || act.label.includes('Resume') ? (
-                          <Download className="w-3 h-3" />
-                        ) : (
+                  {m.actions && m.actions.length > 0 && (
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                      {m.actions.map((act) => (
+                        <button
+                          key={act.label}
+                          type="button"
+                          onClick={() => {
+                            act.onClick();
+                            setOpen(false);
+                          }}
+                          className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-800 hover:bg-cyan-500/20 text-cyan-300 text-[11px] border border-cyan-500/30"
+                        >
+                          {act.label}
                           <ArrowUpRight className="w-3 h-3" />
-                        )}
-                        {act.label}
-                      </button>
-                    ))}
-                  </div>
-                )}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
               </div>
             ))}
           </div>
 
-          {/* Quick Suggestions */}
-          <div className="px-4 pb-2 flex gap-1.5 overflow-x-auto">
-            {suggestions.map((s) => (
+          <div className="px-3 py-2 border-t border-slate-800/80 flex gap-1.5 overflow-x-auto">
+            {[
+              lang === 'fr' ? 'Quelles certifications ?' : 'Certifications?',
+              lang === 'fr' ? 'Projets TMSA & Finance' : 'Projects',
+              lang === 'fr' ? 'Disponibilité PFE & CV' : 'PFE & CV',
+            ].map((chip) => (
               <button
-                key={s}
+                key={chip}
                 type="button"
-                onClick={() => send(s)}
-                className="px-2.5 py-1 rounded-full text-[11px] whitespace-nowrap bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-cyan-400"
+                onClick={() => handleSend(chip)}
+                className="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 hover:border-cyan-400/50 text-[11px] text-slate-300 whitespace-nowrap"
               >
-                {s}
+                {chip}
               </button>
             ))}
           </div>
 
-          {/* Input */}
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              send(input);
+              handleSend();
             }}
-            className="p-3 border-t border-slate-200 dark:border-slate-800 flex gap-2"
+            className="p-2.5 border-t border-slate-800 flex items-center gap-2"
           >
             <input
+              data-testid="ask-douae-input"
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder={lang === 'fr' ? 'Posez une question sur Douae...' : 'Ask a question about Douae...'}
-              className="flex-1 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-cyan-400"
+              placeholder={lang === 'fr' ? 'Posez une question sur Douae...' : 'Ask about Douae...'}
+              className="flex-1 rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white focus:border-cyan-400 focus:outline-none"
             />
             <button
               type="submit"
-              className="p-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950"
-              aria-label="Send"
+              data-testid="ask-douae-send-btn"
+              aria-label="Envoyer"
+              className="p-2 rounded-xl bg-cyan-500 text-slate-950 hover:bg-cyan-400"
             >
-              <Send className="w-4 h-4" />
+              <Send className="w-3.5 h-3.5" />
             </button>
           </form>
         </div>
       )}
-    </div>
+    </>
   );
 };

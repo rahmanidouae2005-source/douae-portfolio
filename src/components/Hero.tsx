@@ -10,7 +10,7 @@ import {
   Sparkles,
   Terminal,
 } from 'lucide-react';
-import { PROFILE } from '../data/portfolioData';
+import { usePortfolioStore } from '../store/PortfolioStore';
 import { Lang, Theme } from '../data/types';
 import { HeroCanvas } from './HeroCanvas';
 
@@ -33,6 +33,8 @@ export const Hero: React.FC<HeroProps> = ({
 }) => {
   const [roleIdx, setRoleIdx] = useState(0);
   const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
+  const { data } = usePortfolioStore();
+  const PROFILE = data.profile;
   const roles = PROFILE.rotatingExpertise[lang];
   const baseUrl = import.meta.env.BASE_URL;
 

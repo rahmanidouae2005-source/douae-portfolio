@@ -1,11 +1,7 @@
 import React, { useState } from 'react';
 import { Award, Briefcase, GraduationCap, Users } from 'lucide-react';
-import {
-  CERTIFICATIONS,
-  ENGAGEMENTS,
-  PROFILE,
-  TIMELINE_STEPS,
-} from '../data/portfolioData';
+import { ENGAGEMENTS } from '../data/portfolioData';
+import { usePortfolioStore } from '../store/PortfolioStore';
 import { Lang } from '../data/types';
 import { VaultFragmentId } from '../utils/gamification';
 import { VaultFragmentTrigger } from './VaultFragmentTrigger';
@@ -23,6 +19,8 @@ export const AcademicTimeline: React.FC<AcademicTimelineProps> = ({
   collectedFragments = [],
   onCollectFragment,
 }) => {
+  const { data, publishedCertifications: CERTIFICATIONS, publishedTimeline: TIMELINE_STEPS } = usePortfolioStore();
+  const PROFILE = data.profile;
   const [catFilter, setCatFilter] = useState<'all' | 'education' | 'internship' | 'distinction'>('all');
 
   const steps = TIMELINE_STEPS.filter((s) =>

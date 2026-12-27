@@ -118,3 +118,19 @@ input[type='range'].fin-slider::-webkit-slider-thumb:hover {
     scroll-behavior: auto !important;
   }
 }
+
+@media print {
+  header, main, nav, footer, .print\:hidden {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+  #dynamic-ats-cv-sheet {
+    display: block !important;
+    max-width: 100% !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+  }
+}

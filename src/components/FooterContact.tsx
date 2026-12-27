@@ -13,7 +13,7 @@ import {
   Send,
   Sparkles,
 } from 'lucide-react';
-import { PROFILE } from '../data/portfolioData';
+import { usePortfolioStore } from '../store/PortfolioStore';
 import { Lang } from '../data/types';
 import { QrCodeSvg } from './QrCodeSvg';
 
@@ -33,6 +33,8 @@ const INTENTIONS = [
 ] as const;
 
 export const FooterContact: React.FC<FooterContactProps> = ({ lang }) => {
+  const { data } = usePortfolioStore();
+  const PROFILE = data.profile;
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [intentionId, setIntentionId] = useState<string>('internship');
   const [senderName, setSenderName] = useState('');

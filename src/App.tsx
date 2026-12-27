@@ -25,7 +25,9 @@ import { CommandPalette } from './components/CommandPalette';
 import { LocalAssistant } from './components/LocalAssistant';
 import { PortfolioPassport } from './components/PortfolioPassport';
 import { XpHud } from './components/XpHud';
-import { DouaeQuestSection } from './components/DouaeQuestSection';
+import { DigitalTwinSection } from './components/DigitalTwinSection';
+import { usePortfolioStore } from './store/PortfolioStore';
+import { trackEvent } from './services/analytics';
 import { QuestSaveData, loadQuestSave, saveQuestSave } from './game/types';
 import {
   ArcadeSettings,
@@ -41,6 +43,10 @@ import {
 } from './utils/gamification';
 import { playSuccess, playVaultUnlock, triggerHaptic } from './utils/soundFx';
 
+const DigitalTwinOffice = lazy(() => import('./components/DigitalTwinOffice'));
+const ADayWithDouae = lazy(() => import('./components/ADayWithDouae'));
+const AdminStudio = lazy(() => import('./components/AdminStudio'));
+const DynamicCvModal = lazy(() => import('./components/DynamicCvModal'));
 const DouaeQuestModal = lazy(() => import('./components/DouaeQuestModal'));
 const FinancialArcade = lazy(() => import('./components/FinancialArcade'));
 const SecretVault = lazy(() => import('./components/SecretVault'));
@@ -83,7 +89,25 @@ export default function App() {
   const [terminalOpen, setTerminalOpen] = useState(false);
   const [xpHudOpen, setXpHudOpen] = useState(false);
   const [vaultOpen, setVaultOpen] = useState(false);
+  const { lastSyncNotice } = usePortfolioStore();
+  const [officeOpen, setOfficeOpen] = useState(false);
+  const [dayGameOpen, setDayGameOpen] = useState(false);
+  const [dayGameMission, setDayGameMission] = useState<number | undefined>(undefined);
+  const [adminOpen, setAdminOpen] = useState(false);
+  const [dynamicCvOpen, setDynamicCvOpen] = useState(false);
   const [questOpen, setQuestOpen] = useState(false);
+
+  useEffect(() => {
+    trackEvent('visit', window.location.hash || 'home');
+    const syncHash = () => {
+      if (window.location.hash === '#admin') setAdminOpen(true);
+      if (window.location.hash === '#office') setOfficeOpen(true);
+      if (window.location.hash === '#cv') setDynamicCvOpen(true);
+    };
+    syncHash();
+    window.addEventListener('hashchange', syncHash);
+    return () => window.removeEventListener('hashchange', syncHash);
+  }, []);
   const [questScreen, setQuestScreen] = useState<'title' | 'map'>('title');
   const [questSave, setQuestSave] = useState<QuestSaveData>(() => loadQuestSave());
 
@@ -526,6 +550,7 @@ export default function App() {
         vaultTotal={VAULT_FRAGMENTS.length}
         onOpenXp={() => setXpHudOpen(true)}
         onOpenVault={() => setVaultOpen(true)}
+        onOpenAdmin={() => setAdminOpen(true)}
       />
 
       {viewMode === 'recruiter' ? (
@@ -556,10 +581,15 @@ export default function App() {
             onChangeProfile={() => setJourneyOpen(true)}
             onNavigate={navigateTo}
           />
-          <DouaeQuestSection
+          <DigitalTwinSection
             lang={lang}
-            save={questSave}
-            onEnterWorld={(scr) => openQuest(scr || 'title')}
+            onOpenOffice={() => setOfficeOpen(true)}
+            onOpenGame={() => {
+              setDayGameMission(undefined);
+              setDayGameOpen(true);
+            }}
+            onOpenAdmin={() => setAdminOpen(true)}
+            onOpenDynamicCv={() => setDynamicCvOpen(true)}
           />
           {sectionOrder.map(renderSection)}
         </main>
@@ -642,9 +672,82 @@ export default function App() {
       <LocalAssistant
         lang={lang}
         onNavigate={navigateTo}
-        onSelectProject={(id) => openProject(id)}
+        onSelectProject={(id) => {
+          trackEvent('project_view', id);
+          openProject(id);
+        }}
+        onOpenDynamicCv={() => setDynamicCvOpen(true)}
+        onOpenOffice={() => setOfficeOpen(true)}
         onInteract={() => unlockMilestone('assistant')}
       />
+
+      {lastSyncNotice && (
+        <div
+          role="status"
+          data-testid="realtime-sync-toast"
+          className="fixed top-20 right-4 z-[88] px-3.5 py-2 rounded-xl border border-emerald-500/40 bg-slate-950/95 text-emerald-300 text-xs font-mono shadow-xl backdrop-blur-md print:hidden"
+        >
+          ● {lastSyncNotice}
+        </div>
+      )}
+
+      {officeOpen && (
+        <Suspense fallback={null}>
+          <DigitalTwinOffice
+            open={officeOpen}
+            lang={lang}
+            onClose={() => setOfficeOpen(false)}
+            onNavigate={navigateTo}
+            onSelectProject={(id) => {
+              trackEvent('project_view', id);
+              openProject(id);
+            }}
+            onOpenDynamicCv={() => setDynamicCvOpen(true)}
+            onOpenGame={(missionIdx) => {
+              setDayGameMission(missionIdx);
+              setDayGameOpen(true);
+            }}
+          />
+        </Suspense>
+      )}
+
+      {dayGameOpen && (
+        <Suspense fallback={null}>
+          <ADayWithDouae
+            open={dayGameOpen}
+            initialMission={dayGameMission}
+            lang={lang}
+            onClose={() => setDayGameOpen(false)}
+            onSelectProject={(id) => {
+              trackEvent('project_view', id);
+              openProject(id);
+            }}
+            onOpenDynamicCv={() => setDynamicCvOpen(true)}
+            onNavigate={navigateTo}
+          />
+        </Suspense>
+      )}
+
+      {adminOpen && (
+        <Suspense fallback={null}>
+          <AdminStudio
+            open={adminOpen}
+            lang={lang}
+            onClose={() => setAdminOpen(false)}
+            onOpenDynamicCv={() => setDynamicCvOpen(true)}
+          />
+        </Suspense>
+      )}
+
+      {dynamicCvOpen && (
+        <Suspense fallback={null}>
+          <DynamicCvModal
+            open={dynamicCvOpen}
+            initialLang={lang}
+            onClose={() => setDynamicCvOpen(false)}
+          />
+        </Suspense>
+      )}
 
       {liveOpen && (
         <Suspense fallback={null}>

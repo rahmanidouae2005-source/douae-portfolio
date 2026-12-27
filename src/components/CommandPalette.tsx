@@ -19,7 +19,7 @@ import {
   UserCheck,
   X,
 } from 'lucide-react';
-import { CASE_STUDIES, PROFILE } from '../data/portfolioData';
+import { usePortfolioStore } from '../store/PortfolioStore';
 import { Lang, Theme, ViewMode } from '../data/types';
 
 interface CommandPaletteProps {
@@ -61,6 +61,8 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   onOpenXp,
   onOpenQuest,
 }) => {
+  const { data, publishedProjects: CASE_STUDIES } = usePortfolioStore();
+  const PROFILE = data.profile;
   const [query, setQuery] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
   const baseUrl = import.meta.env.BASE_URL;

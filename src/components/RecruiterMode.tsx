@@ -7,12 +7,7 @@ import {
   ExternalLink,
   Sparkles,
 } from 'lucide-react';
-import {
-  CASE_STUDIES,
-  CERTIFICATIONS,
-  PROFILE,
-  TIMELINE_STEPS,
-} from '../data/portfolioData';
+import { usePortfolioStore } from '../store/PortfolioStore';
 import { Lang } from '../data/types';
 
 interface RecruiterModeProps {
@@ -26,6 +21,8 @@ export const RecruiterMode: React.FC<RecruiterModeProps> = ({
   onExitRecruiter,
   onSelectProject,
 }) => {
+  const { data, publishedProjects: CASE_STUDIES, publishedCertifications: CERTIFICATIONS, publishedTimeline: TIMELINE_STEPS } = usePortfolioStore();
+  const PROFILE = data.profile;
   const [copied, setCopied] = useState(false);
   const baseUrl = import.meta.env.BASE_URL;
 

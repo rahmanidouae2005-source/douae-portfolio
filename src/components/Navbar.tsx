@@ -10,6 +10,7 @@ import {
   Radio,
   Sparkles,
   Sun,
+  ShieldCheck,
   UserCheck,
   X,
 } from 'lucide-react';
@@ -37,6 +38,7 @@ interface NavbarProps {
   onOpenLive: () => void;
   onOpenXp: () => void;
   onOpenVault: () => void;
+  onOpenAdmin: () => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -60,11 +62,12 @@ export const Navbar: React.FC<NavbarProps> = ({
   onOpenLive,
   onOpenXp,
   onOpenVault,
+  onOpenAdmin,
 }) => {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const navLinks = [
-    { href: '#douae-quest', label: 'Quest' },
+    { href: '#digital-twin', label: 'Digital Twin' },
     { href: '#arcade', label: 'Arcade' },
     { href: '#challenge', label: lang === 'fr' ? 'Défis' : 'Challenge' },
     { href: '#projects', label: lang === 'fr' ? 'Projets' : 'Projects' },
@@ -194,6 +197,17 @@ export const Navbar: React.FC<NavbarProps> = ({
           </button>
 
           {/* Command Palette */}
+          <button
+            type="button"
+            data-testid="navbar-admin-btn"
+            onClick={onOpenAdmin}
+            title="DR Admin Studio"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-cyan-500/35 bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 text-xs font-medium hover:bg-cyan-500/20 transition"
+          >
+            <ShieldCheck className="w-3.5 h-3.5" />
+            <span className="hidden md:inline">Admin</span>
+          </button>
+
           <button
             type="button"
             onClick={onOpenCommand}
