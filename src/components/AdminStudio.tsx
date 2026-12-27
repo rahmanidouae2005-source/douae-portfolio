@@ -1,6 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   Activity,
+  Archive,
+  ArchiveRestore,
+  ArrowDown,
+  ArrowUp,
   Award,
   BarChart3,
   Briefcase,
@@ -70,7 +74,7 @@ type AdminTab =
 const STATUS_BADGE: Record<ContentStatus, string> = {
   published: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
   draft: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
-  archived: 'bg-slate-500/15 text-slate-300 border-slate-500/30',
+  archived: 'bg-ballet/15 text-ballet border-ballet/40/30',
 };
 
 export const AdminStudio: React.FC<AdminStudioProps> = ({ open, lang, onClose, onOpenDynamicCv, onPreviewTheme }) => {
@@ -195,6 +199,20 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({ open, lang, onClose, o
       store.data.skills.filter((s) => s.status === 'draft').length
     );
   }, [store.data]);
+
+  // Ensure #admin is never indexed by search engines while open
+  useEffect(() => {
+    const meta = document.querySelector('meta[name="robots"]');
+    if (!meta) return;
+    if (open) {
+      meta.setAttribute('content', 'noindex, nofollow');
+    } else {
+      meta.setAttribute('content', 'index, follow');
+    }
+    return () => {
+      meta.setAttribute('content', 'index, follow');
+    };
+  }, [open]);
 
   if (!open) return null;
 
@@ -354,29 +372,29 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({ open, lang, onClose, o
 
   return (
     <div
-      className="fixed inset-0 z-[95] flex items-center justify-center bg-slate-950/85 backdrop-blur-md p-2 sm:p-4"
+      className="fixed inset-0 z-[95] flex items-center justify-center bg-midnight-950/85 backdrop-blur-md p-2 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-label="DR Admin Studio"
       data-testid="admin-studio-modal"
     >
-      <div className="w-full max-w-6xl h-[92vh] rounded-2xl border border-slate-700/70 bg-slate-950 text-slate-100 shadow-2xl flex flex-col overflow-hidden">
+      <div className="w-full max-w-6xl h-[92vh] rounded-2xl border border-ballet/25/70 bg-midnight-950 text-ivory shadow-2xl flex flex-col overflow-hidden">
         {/* Top Bar */}
-        <header className="px-4 sm:px-6 py-3.5 border-b border-slate-800 bg-slate-900/90 flex flex-wrap items-center justify-between gap-3">
+        <header className="px-4 sm:px-6 py-3.5 border-b border-midnight-700 bg-midnight-900/90 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500/20 to-blue-600/20 border border-cyan-500/40 flex items-center justify-center">
-              <ShieldCheck className="w-5 h-5 text-cyan-300" />
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-sigpink/20 to-burgundy/20 border border-sigpink/40 flex items-center justify-center">
+              <ShieldCheck className="w-5 h-5 text-sigpink" />
             </div>
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="font-display font-bold text-base sm:text-lg tracking-tight text-white">
                   DR Admin Studio
                 </h2>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-mono uppercase tracking-wider border border-cyan-500/30 bg-cyan-500/10 text-cyan-300">
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-mono uppercase tracking-wider border border-sigpink/30 bg-sigpink/10 text-sigpink">
                   Single Source of Truth
                 </span>
               </div>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-[11px] text-ballet/75">
                 {store.syncMode === 'supabase'
                   ? 'Supabase PostgreSQL · Realtime & RLS actifs'
                   : 'Mode local (connectez Supabase pour la synchro multi-appareils & Auth serveur)'}
@@ -401,15 +419,15 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({ open, lang, onClose, o
                 <button
                   type="button"
                   onClick={onOpenDynamicCv}
-                  className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs border border-slate-700 bg-slate-800/80 hover:border-cyan-400/50 text-slate-200 transition"
+                  className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs border border-ballet/25 bg-midnight-800/80 hover:border-ballet/50 text-pearl transition"
                 >
-                  <Eye className="w-3.5 h-3.5 text-cyan-300" />
+                  <Eye className="w-3.5 h-3.5 text-sigpink" />
                   {lang === 'fr' ? 'Aperçu CV' : 'CV Preview'}
                 </button>
                 <button
                   type="button"
                   onClick={() => void store.logoutAdmin()}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs border border-slate-700 hover:border-rose-400/50 text-slate-300 hover:text-rose-300 transition"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs border border-ballet/25 hover:border-rose-400/50 text-ballet hover:text-rose-300 transition"
                 >
                   <LogOut className="w-3.5 h-3.5" />
                   <span className="hidden sm:inline">{lang === 'fr' ? 'Déconnexion' : 'Sign out'}</span>
@@ -420,7 +438,7 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({ open, lang, onClose, o
               type="button"
               onClick={onClose}
               aria-label="Fermer DR Admin Studio"
-              className="p-2 rounded-lg border border-slate-700/80 hover:border-slate-500 text-slate-300 hover:text-white transition"
+              className="p-2 rounded-lg border border-ballet/25/80 hover:border-ballet/40 text-ballet hover:text-white transition"
             >
               <X className="w-4 h-4" />
             </button>
@@ -428,8 +446,8 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({ open, lang, onClose, o
         </header>
 
         {feedback && (
-          <div className="px-6 py-2 bg-cyan-500/15 border-b border-cyan-500/30 text-cyan-200 text-xs font-medium flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-cyan-300 shrink-0" />
+          <div className="px-6 py-2 bg-sigpink/15 border-b border-sigpink/30 text-pearl text-xs font-medium flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 text-sigpink shrink-0" />
             {feedback}
           </div>
         )}
@@ -437,16 +455,16 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({ open, lang, onClose, o
         {/* Auth Gate */}
         {!store.isAdminAuthenticated ? (
           <div className="flex-1 overflow-y-auto p-6 flex items-center justify-center">
-            <div className="w-full max-w-md rounded-2xl border border-slate-800 bg-slate-900/80 p-6 sm:p-8 shadow-xl space-y-5">
+            <div className="w-full max-w-md rounded-2xl border border-midnight-700 bg-midnight-900/80 p-6 sm:p-8 shadow-xl space-y-5">
               <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center">
-                  <Lock className="w-5 h-5 text-cyan-300" />
+                <div className="w-11 h-11 rounded-xl bg-sigpink/15 border border-sigpink/30 flex items-center justify-center">
+                  <Lock className="w-5 h-5 text-sigpink" />
                 </div>
                 <div>
                   <h3 className="font-display font-bold text-lg text-white">
                     {lang === 'fr' ? 'Authentification Administrateur' : 'Administrator Sign-In'}
                   </h3>
-                  <p className="text-xs text-slate-400">
+                  <p className="text-xs text-ballet/75">
                     {lang === 'fr'
                       ? 'Accès réservé à Douae Rahmani · Les visiteurs publics restent en lecture seule.'
                       : 'Restricted to Douae Rahmani · Public visitors have read-only access.'}
@@ -457,23 +475,23 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({ open, lang, onClose, o
               {store.syncMode === 'supabase' ? (
                 <form onSubmit={handleSupabaseLogin} className="space-y-4">
                   <div>
-                    <label className="block text-xs text-slate-400 mb-1">Email Supabase Auth</label>
+                    <label className="block text-xs text-ballet/75 mb-1">Email Supabase Auth</label>
                     <input
                       type="email"
                       required
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white focus:border-cyan-400 focus:outline-none"
+                      className="w-full rounded-xl border border-ballet/25 bg-midnight-950 px-3.5 py-2.5 text-sm text-white focus:border-ballet focus:outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs text-slate-400 mb-1">Mot de passe</label>
+                    <label className="block text-xs text-ballet/75 mb-1">Mot de passe</label>
                     <input
                       type="password"
                       required
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white focus:border-cyan-400 focus:outline-none"
+                      className="w-full rounded-xl border border-ballet/25 bg-midnight-950 px-3.5 py-2.5 text-sm text-white focus:border-ballet focus:outline-none"
                     />
                   </div>
                   {store.authError && (
@@ -484,7 +502,7 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({ open, lang, onClose, o
                   <button
                     type="submit"
                     disabled={loginBusy}
-                    className="w-full py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-sm transition disabled:opacity-50"
+                    className="w-full py-2.5 rounded-xl bg-sigpink hover:bg-ballet text-midnight-950 font-semibold text-sm transition disabled:opacity-50"
                   >
                     {loginBusy ? 'Connexion...' : 'Se connecter via Supabase Auth'}
                   </button>
@@ -505,7 +523,7 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({ open, lang, onClose, o
                       const res = store.loginLocalSandbox();
                       if (res.ok) showMsg('Session administrateur locale ouverte.');
                     }}
-                    className="w-full py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-sm transition flex items-center justify-center gap-2"
+                    className="w-full py-2.5 rounded-xl bg-sigpink hover:bg-ballet text-midnight-950 font-semibold text-sm transition flex items-center justify-center gap-2"
                   >
                     <ShieldCheck className="w-4 h-4" />
                     {lang === 'fr'
@@ -519,7 +537,7 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({ open, lang, onClose, o
         ) : (
           <div className="flex-1 flex flex-col md:flex-row min-h-0">
             {/* Sidebar Navigation */}
-            <nav className="md:w-56 border-b md:border-b-0 md:border-r border-slate-800 bg-slate-900/50 p-2.5 flex md:flex-col gap-1 overflow-x-auto shrink-0">
+            <nav className="md:w-56 border-b md:border-b-0 md:border-r border-midnight-700 bg-midnight-900/50 p-2.5 flex md:flex-col gap-1 overflow-x-auto shrink-0">
               {(
                 [
                   { id: 'overview', label: 'Vue d’ensemble', icon: BarChart3 },
@@ -548,7 +566,7 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({ open, lang, onClose, o
                       'flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs font-medium whitespace-nowrap transition ' +
                       (active
                         ? 'bg-rosegold/20 text-ivory border border-rosegold/45'
-                        : 'text-slate-400 hover:text-slate-100 hover:bg-slate-800/60 border border-transparent')
+                        : 'text-ballet/75 hover:text-ivory hover:bg-midnight-800/60 border border-transparent')
                     }
                   >
                     <span className="flex items-center gap-2">
@@ -556,7 +574,7 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({ open, lang, onClose, o
                       {item.label}
                     </span>
                     {typeof item.badge === 'number' && (
-                      <span className="px-1.5 py-0.5 rounded-md bg-slate-800 text-[10px] font-mono text-slate-300">
+                      <span className="px-1.5 py-0.5 rounded-md bg-midnight-800 text-[10px] font-mono text-ballet">
                         {item.badge}
                       </span>
                     )}
@@ -573,70 +591,70 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({ open, lang, onClose, o
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
                       <h3 className="font-display font-bold text-xl text-white">Tableau de bord central</h3>
-                      <p className="text-xs text-slate-400">
-                        Connecté en tant que <span className="text-cyan-300 font-mono">{store.adminEmail}</span> · Dernière synchro :{' '}
+                      <p className="text-xs text-ballet/75">
+                        Connecté en tant que <span className="text-sigpink font-mono">{store.adminEmail}</span> · Dernière synchro :{' '}
                         {new Date(store.data.lastSyncedAt).toLocaleTimeString()}
                       </p>
                     </div>
                     <button
                       type="button"
                       onClick={() => void store.resyncNow()}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-700 bg-slate-900 hover:border-cyan-400/50 text-xs text-slate-200 transition"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-ballet/25 bg-midnight-900 hover:border-ballet/50 text-xs text-pearl transition"
                     >
-                      <RefreshCw className="w-3.5 h-3.5 text-cyan-300" />
+                      <RefreshCw className="w-3.5 h-3.5 text-sigpink" />
                       Resynchroniser
                     </button>
                   </div>
 
                   <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-                    <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
-                      <div className="flex items-center justify-between text-xs text-slate-400">
+                    <div className="rounded-xl border border-midnight-700 bg-midnight-900/70 p-4">
+                      <div className="flex items-center justify-between text-xs text-ballet/75">
                         <span>Projets publiés</span>
-                        <Briefcase className="w-4 h-4 text-cyan-400" />
+                        <Briefcase className="w-4 h-4 text-sigpink" />
                       </div>
                       <p className="mt-2 font-display text-2xl font-bold text-white">{store.publishedProjects.length}</p>
-                      <p className="text-[11px] text-slate-500 mt-0.5">sur {store.data.projects.length} au total</p>
+                      <p className="text-[11px] text-ballet/55 mt-0.5">sur {store.data.projects.length} au total</p>
                     </div>
-                    <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
-                      <div className="flex items-center justify-between text-xs text-slate-400">
+                    <div className="rounded-xl border border-midnight-700 bg-midnight-900/70 p-4">
+                      <div className="flex items-center justify-between text-xs text-ballet/75">
                         <span>Certifications</span>
                         <Award className="w-4 h-4 text-emerald-400" />
                       </div>
                       <p className="mt-2 font-display text-2xl font-bold text-white">{store.publishedCertifications.length}</p>
-                      <p className="text-[11px] text-slate-500 mt-0.5">synchronisées mur 3D & CV</p>
+                      <p className="text-[11px] text-ballet/55 mt-0.5">synchronisées mur 3D & CV</p>
                     </div>
-                    <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
-                      <div className="flex items-center justify-between text-xs text-slate-400">
+                    <div className="rounded-xl border border-midnight-700 bg-midnight-900/70 p-4">
+                      <div className="flex items-center justify-between text-xs text-ballet/75">
                         <span>Compétences</span>
                         <Sparkles className="w-4 h-4 text-indigo-400" />
                       </div>
                       <p className="mt-2 font-display text-2xl font-bold text-white">{store.publishedSkills.length}</p>
-                      <p className="text-[11px] text-slate-500 mt-0.5">{store.data.domains.length} domaines clés</p>
+                      <p className="text-[11px] text-ballet/55 mt-0.5">{store.data.domains.length} domaines clés</p>
                     </div>
-                    <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
-                      <div className="flex items-center justify-between text-xs text-slate-400">
+                    <div className="rounded-xl border border-midnight-700 bg-midnight-900/70 p-4">
+                      <div className="flex items-center justify-between text-xs text-ballet/75">
                         <span>Brouillons protégés</span>
                         <Clock className="w-4 h-4 text-amber-400" />
                       </div>
                       <p className="mt-2 font-display text-2xl font-bold text-white">{draftCount}</p>
-                      <p className="text-[11px] text-slate-500 mt-0.5">invisibles du public</p>
+                      <p className="text-[11px] text-ballet/55 mt-0.5">invisibles du public</p>
                     </div>
                   </div>
 
-                  <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 space-y-3">
-                    <h4 className="text-xs font-mono uppercase tracking-wider text-slate-400">
+                  <div className="rounded-xl border border-midnight-700 bg-midnight-900/60 p-4 space-y-3">
+                    <h4 className="text-xs font-mono uppercase tracking-wider text-ballet/75">
                       Dernières modifications (Audit Trail)
                     </h4>
-                    <div className="divide-y divide-slate-800/80">
+                    <div className="divide-y divide-midnight-700/80">
                       {store.data.versions.slice(0, 6).map((v) => (
                         <div key={v.id} className="py-2 flex items-center justify-between gap-3 text-xs">
                           <div className="flex items-center gap-2 min-w-0">
-                            <span className="px-1.5 py-0.5 rounded bg-slate-800 font-mono text-[10px] uppercase text-cyan-300">
+                            <span className="px-1.5 py-0.5 rounded bg-midnight-800 font-mono text-[10px] uppercase text-sigpink">
                               {v.action}
                             </span>
-                            <span className="text-slate-200 truncate">{v.summary}</span>
+                            <span className="text-pearl truncate">{v.summary}</span>
                           </div>
-                          <span className="text-[11px] font-mono text-slate-500 shrink-0">
+                          <span className="text-[11px] font-mono text-ballet/55 shrink-0">
                             {new Date(v.timestamp).toLocaleTimeString()}
                           </span>
                         </div>
@@ -652,7 +670,7 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({ open, lang, onClose, o
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
                       <h3 className="font-display font-bold text-lg text-white">Gestion des Certifications</h3>
-                      <p className="text-xs text-slate-400">
+                      <p className="text-xs text-ballet/75">
                         Toute publication met à jour simultanément les compteurs, la timeline, le mur 3D, le CV dynamique et Ask Douae.
                       </p>
                     </div>
@@ -660,7 +678,7 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({ open, lang, onClose, o
                       type="button"
                       data-testid="admin-add-cert-btn"
                       onClick={handleNewCert}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-xs transition"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sigpink hover:bg-ballet text-midnight-950 font-semibold text-xs transition"
                     >
                       <Plus className="w-4 h-4" />
                       Ajouter une certification
@@ -670,19 +688,19 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({ open, lang, onClose, o
                   {/* Search & Filter */}
                   <div className="flex flex-wrap gap-2">
                     <div className="relative flex-1 min-w-[200px]">
-                      <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                      <Search className="w-3.5 h-3.5 text-ballet/75 absolute left-3 top-1/2 -translate-y-1/2" />
                       <input
                         type="text"
                         placeholder="Rechercher une certification..."
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
-                        className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-800 bg-slate-900 text-xs text-white focus:border-cyan-400 focus:outline-none"
+                        className="w-full pl-9 pr-3 py-2 rounded-xl border border-midnight-700 bg-midnight-900 text-xs text-white focus:border-ballet focus:outline-none"
                       />
                     </div>
                     <select
                       value={statusFilter}
                       onChange={(e) => setStatusFilter(e.target.value as 'all' | ContentStatus)}
-                      className="px-3 py-2 rounded-xl border border-slate-800 bg-slate-900 text-xs text-slate-200"
+                      className="px-3 py-2 rounded-xl border border-midnight-700 bg-midnight-900 text-xs text-pearl"
                     >
                       <option value="all">Tous les statuts</option>
                       <option value="published">Publiées</option>
@@ -696,23 +714,23 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({ open, lang, onClose, o
                     <form
                       onSubmit={handleSaveCert}
                       data-testid="cert-editor-form"
-                      className="rounded-2xl border border-cyan-500/40 bg-slate-900/90 p-4 sm:p-5 space-y-4"
+                      className="rounded-2xl border border-sigpink/40 bg-midnight-900/90 p-4 sm:p-5 space-y-4"
                     >
                       <div className="flex items-center justify-between">
-                        <h4 className="font-semibold text-sm text-cyan-200">
+                        <h4 className="font-semibold text-sm text-pearl">
                           Éditeur de certification (Prévisualisation & Publication)
                         </h4>
                         <button
                           type="button"
                           onClick={() => setEditingCert(null)}
-                          className="text-xs text-slate-400 hover:text-white"
+                          className="text-xs text-ballet/75 hover:text-white"
                         >
                           Annuler
                         </button>
                       </div>
                       <div className="grid sm:grid-cols-2 gap-3">
                         <div>
-                          <label className="block text-[11px] text-slate-400 mb-1">Titre (FR) *</label>
+                          <label className="block text-[11px] text-ballet/75 mb-1">Titre (FR) *</label>
                           <input
                             data-testid="cert-title-fr"
                             type="text"
@@ -725,11 +743,11 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({ open, lang, onClose, o
                               })
                             }
                             placeholder="Ex: CFA Level I — Quantitative Methods"
-                            className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
+                            className="w-full rounded-xl border border-ballet/25 bg-midnight-950 px-3 py-2 text-xs text-white"
                           />
                         </div>
                         <div>
-                          <label className="block text-[11px] text-slate-400 mb-1">Title (EN)</label>
+                          <label className="block text-[11px] text-ballet/75 mb-1">Title (EN)</label>
                           <input
                             data-testid="cert-title-en"
                             type="text"
@@ -741,11 +759,11 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({ open, lang, onClose, o
                               })
                             }
                             placeholder="Optional English title"
-                            className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
+                            className="w-full rounded-xl border border-ballet/25 bg-midnight-950 px-3 py-2 text-xs text-white"
                           />
                         </div>
                         <div>
-                          <label className="block text-[11px] text-slate-400 mb-1">Organisme émetteur *</label>
+                          <label className="block text-[11px] text-ballet/75 mb-1">Organisme émetteur *</label>
                           <input
                             data-testid="cert-issuer"
                             type="text"
@@ -753,12 +771,12 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({ open, lang, onClose, o
                             value={editingCert.issuer}
                             onChange={(e) => setEditingCert({ ...editingCert, issuer: e.target.value })}
                             placeholder="Ex: IBM, Coursera, Institut des Actuaires"
-                            className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
+                            className="w-full rounded-xl border border-ballet/25 bg-midnight-950 px-3 py-2 text-xs text-white"
                           />
                         </div>
                         <div className="grid grid-cols-2 gap-2">
                           <div>
-                            <label className="block text-[11px] text-slate-400 mb-1">Date / Année</label>
+                            <label className="block text-[11px] text-ballet/75 mb-1">Date / Année</label>
                             <input
                               data-testid="cert-date"
                               type="text"
@@ -771,18 +789,18 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({ open, lang, onClose, o
                                 })
                               }
                               placeholder="2026"
-                              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
+                              className="w-full rounded-xl border border-ballet/25 bg-midnight-950 px-3 py-2 text-xs text-white"
                             />
                           </div>
                           <div>
-                            <label className="block text-[11px] text-slate-400 mb-1">Statut</label>
+                            <label className="block text-[11px] text-ballet/75 mb-1">Statut</label>
                             <select
                               data-testid="cert-status"
                               value={editingCert.status}
                               onChange={(e) =>
                                 setEditingCert({ ...editingCert, status: e.target.value as ContentStatus })
                               }
-                              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
+                              className="w-full rounded-xl border border-ballet/25 bg-midnight-950 px-3 py-2 text-xs text-white"
                             >
                               <option value="published">Publiée</option>
                               <option value="draft">Brouillon</option>
@@ -792,7 +810,7 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({ open, lang, onClose, o
                         </div>
                       </div>
                       <div>
-                        <label className="block text-[11px] text-slate-400 mb-1">Résumé analytique (FR)</label>
+                        <label className="block text-[11px] text-ballet/75 mb-1">Résumé analytique (FR)</label>
                         <textarea
                           data-testid="cert-summary-fr"
                           rows={2}
@@ -804,17 +822,17 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({ open, lang, onClose, o
                             })
                           }
                           placeholder="Compétences validées par cette certification..."
-                          className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
+                          className="w-full rounded-xl border border-ballet/25 bg-midnight-950 px-3 py-2 text-xs text-white"
                         />
                       </div>
 
                       {/* Live Preview Card */}
-                      <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-3">
-                        <p className="text-[10px] font-mono uppercase text-slate-500 mb-1">Aperçu avant publication</p>
+                      <div className="rounded-xl border border-midnight-700 bg-midnight-950/70 p-3">
+                        <p className="text-[10px] font-mono uppercase text-ballet/55 mb-1">Aperçu avant publication</p>
                         <p className="text-sm font-semibold text-white">
                           {editingCert.title.fr || 'Titre de la certification'}
                         </p>
-                        <p className="text-xs text-cyan-300">
+                        <p className="text-xs text-sigpink">
                           {editingCert.issuer || 'Organisme'} · {editingCert.date || '2026'}
                         </p>
                       </div>
@@ -823,7 +841,7 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({ open, lang, onClose, o
                         <button
                           type="submit"
                           data-testid="cert-save-btn"
-                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs transition"
+                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-midnight-950 font-semibold text-xs transition"
                         >
                           <Save className="w-3.5 h-3.5" />
                           Enregistrer & Publier
@@ -838,7 +856,7 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({ open, lang, onClose, o
                       <div
                         key={cert.id}
                         data-testid={'admin-cert-row-' + cert.id}
-                        className="rounded-xl border border-slate-800 bg-slate-900/60 p-3.5 flex flex-wrap items-center justify-between gap-3"
+                        className="rounded-xl border border-midnight-700 bg-midnight-900/60 p-3.5 flex flex-wrap items-center justify-between gap-3"
                       >
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2 flex-wrap">
@@ -851,16 +869,43 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({ open, lang, onClose, o
                               {cert.status}
                             </span>
                           </div>
-                          <p className="text-xs text-slate-400 mt-0.5">
+                          <p className="text-xs text-ballet/75 mt-0.5">
                             {cert.issuer} {cert.platform ? '· ' + cert.platform : ''} {cert.date ? '· ' + cert.date : ''}
                           </p>
                         </div>
-                        <div className="flex items-center gap-1.5">
+                        <div className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            aria-label={'Monter ' + cert.title.fr}
+                            title="Monter"
+                            onClick={() => void store.reorderCertifications(cert.id, 'up').then(() => showMsg('Ordre mis à jour.'))}
+                            className="p-1.5 rounded-lg border border-ballet/20 hover:border-sigpink/60 text-ballet/80 hover:text-ivory transition"
+                          >
+                            <ArrowUp className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            aria-label={'Descendre ' + cert.title.fr}
+                            title="Descendre"
+                            onClick={() => void store.reorderCertifications(cert.id, 'down').then(() => showMsg('Ordre mis à jour.'))}
+                            className="p-1.5 rounded-lg border border-ballet/20 hover:border-sigpink/60 text-ballet/80 hover:text-ivory transition"
+                          >
+                            <ArrowDown className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            aria-label={(cert.status === 'archived' ? 'Désarchiver ' : 'Archiver ') + cert.title.fr}
+                            title={cert.status === 'archived' ? 'Désarchiver' : 'Archiver'}
+                            onClick={() => void store.toggleArchiveCertification(cert.id).then(() => showMsg(cert.status === 'archived' ? 'Certification republiée.' : 'Certification archivée.'))}
+                            className="p-1.5 rounded-lg border border-ballet/20 hover:border-champagne/60 text-ballet/80 hover:text-champagne transition"
+                          >
+                            {cert.status === 'archived' ? <ArchiveRestore className="w-3.5 h-3.5" /> : <Archive className="w-3.5 h-3.5" />}
+                          </button>
                           <button
                             type="button"
                             aria-label={'Modifier ' + cert.title.fr}
                             onClick={() => setEditingCert(cert)}
-                            className="p-2 rounded-lg border border-slate-700 hover:border-cyan-400/50 text-slate-300 hover:text-cyan-300 transition"
+                            className="p-1.5 rounded-lg border border-ballet/20 hover:border-sigpink/60 text-ballet/80 hover:text-sigpink transition"
                           >
                             <Edit3 className="w-3.5 h-3.5" />
                           </button>
@@ -868,7 +913,7 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({ open, lang, onClose, o
                             type="button"
                             aria-label={'Supprimer ' + cert.title.fr}
                             onClick={() => void store.deleteCertification(cert.id).then(() => showMsg('Certification supprimée.'))}
-                            className="p-2 rounded-lg border border-slate-700 hover:border-rose-400/50 text-slate-300 hover:text-rose-300 transition"
+                            className="p-1.5 rounded-lg border border-ballet/20 hover:border-rose-400/60 text-ballet/80 hover:text-rose-300 transition"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -885,14 +930,14 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({ open, lang, onClose, o
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
                       <h3 className="font-display font-bold text-lg text-white">Gestion des Projets & Études de Cas</h3>
-                      <p className="text-xs text-slate-400">
+                      <p className="text-xs text-ballet/75">
                         Ajout, modification, publication ou archivage propagés au Portfolio, Bureau 3D, Jeu, CV et Assistant.
                       </p>
                     </div>
                     <button
                       type="button"
                       onClick={handleNewProject}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-xs transition"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sigpink hover:bg-ballet text-midnight-950 font-semibold text-xs transition"
                     >
                       <Plus className="w-4 h-4" />
                       Nouveau projet
@@ -902,11 +947,11 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({ open, lang, onClose, o
                   {editingProj && (
                     <form
                       onSubmit={handleSaveProject}
-                      className="rounded-2xl border border-cyan-500/40 bg-slate-900/90 p-4 sm:p-5 space-y-3"
+                      className="rounded-2xl border border-sigpink/40 bg-midnight-900/90 p-4 sm:p-5 space-y-3"
                     >
                       <div className="flex items-center justify-between">
-                        <h4 className="font-semibold text-sm text-cyan-200">Éditeur de projet</h4>
-                        <button type="button" onClick={() => setEditingProj(null)} className="text-xs text-slate-400">
+                        <h4 className="font-semibold text-sm text-pearl">Éditeur de projet</h4>
+                        <button type="button" onClick={() => setEditingProj(null)} className="text-xs text-ballet/75">
                           Annuler
                         </button>
                       </div>
@@ -919,7 +964,7 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({ open, lang, onClose, o
                           onChange={(e) =>
                             setEditingProj({ ...editingProj, title: { ...editingProj.title, fr: e.target.value } })
                           }
-                          className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
+                          className="rounded-xl border border-ballet/25 bg-midnight-950 px-3 py-2 text-xs text-white"
                         />
                         <input
                           type="text"
@@ -928,7 +973,7 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({ open, lang, onClose, o
                           onChange={(e) =>
                             setEditingProj({ ...editingProj, title: { ...editingProj.title, en: e.target.value } })
                           }
-                          className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
+                          className="rounded-xl border border-ballet/25 bg-midnight-950 px-3 py-2 text-xs text-white"
                         />
                         <input
                           type="text"
@@ -940,21 +985,21 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({ open, lang, onClose, o
                               organization: { fr: e.target.value, en: e.target.value },
                             })
                           }
-                          className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
+                          className="rounded-xl border border-ballet/25 bg-midnight-950 px-3 py-2 text-xs text-white"
                         />
                         <div className="grid grid-cols-2 gap-2">
                           <input
                             type="number"
                             value={editingProj.year}
                             onChange={(e) => setEditingProj({ ...editingProj, year: Number(e.target.value) || 2026 })}
-                            className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
+                            className="rounded-xl border border-ballet/25 bg-midnight-950 px-3 py-2 text-xs text-white"
                           />
                           <select
                             value={editingProj.status}
                             onChange={(e) =>
                               setEditingProj({ ...editingProj, status: e.target.value as ContentStatus })
                             }
-                            className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
+                            className="rounded-xl border border-ballet/25 bg-midnight-950 px-3 py-2 text-xs text-white"
                           >
                             <option value="published">Publié</option>
                             <option value="draft">Brouillon</option>
@@ -971,14 +1016,14 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({ open, lang, onClose, o
                               tools: e.target.value.split(',').map((s) => s.trim()).filter(Boolean),
                             })
                           }
-                          className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
+                          className="rounded-xl border border-ballet/25 bg-midnight-950 px-3 py-2 text-xs text-white"
                         />
                         <input
                           type="url"
                           placeholder="Lien GitHub ou Démo (optionnel)"
                           value={editingProj.githubUrl || ''}
                           onChange={(e) => setEditingProj({ ...editingProj, githubUrl: e.target.value })}
-                          className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
+                          className="rounded-xl border border-ballet/25 bg-midnight-950 px-3 py-2 text-xs text-white"
                         />
                       </div>
                       <textarea
@@ -988,7 +1033,7 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({ open, lang, onClose, o
                         onChange={(e) =>
                           setEditingProj({ ...editingProj, tagline: { ...editingProj.tagline, fr: e.target.value } })
                         }
-                        className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
+                        className="w-full rounded-xl border border-ballet/25 bg-midnight-950 px-3 py-2 text-xs text-white"
                       />
                       <textarea
                         rows={2}
@@ -997,12 +1042,12 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({ open, lang, onClose, o
                         onChange={(e) =>
                           setEditingProj({ ...editingProj, results: { ...editingProj.results, fr: e.target.value } })
                         }
-                        className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
+                        className="w-full rounded-xl border border-ballet/25 bg-midnight-950 px-3 py-2 text-xs text-white"
                       />
                       <div className="flex justify-end">
                         <button
                           type="submit"
-                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs"
+                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-midnight-950 font-semibold text-xs"
                         >
                           <Save className="w-3.5 h-3.5" />
                           Enregistrer le projet
@@ -1015,7 +1060,7 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({ open, lang, onClose, o
                     {filteredProjects.map((proj) => (
                       <div
                         key={proj.id}
-                        className="rounded-xl border border-slate-800 bg-slate-900/60 p-3.5 flex flex-wrap items-center justify-between gap-3"
+                        className="rounded-xl border border-midnight-700 bg-midnight-900/60 p-3.5 flex flex-wrap items-center justify-between gap-3"
                       >
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2 flex-wrap">
@@ -1024,22 +1069,51 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({ open, lang, onClose, o
                               {proj.status}
                             </span>
                           </div>
-                          <p className="text-xs text-slate-400 mt-0.5">
+                          <p className="text-xs text-ballet/75 mt-0.5">
                             {proj.organization.fr} · {proj.period.fr} · {proj.tools.join(', ')}
                           </p>
                         </div>
-                        <div className="flex items-center gap-1.5">
+                        <div className="flex items-center gap-1">
                           <button
                             type="button"
+                            aria-label={'Monter ' + proj.title.fr}
+                            title="Monter"
+                            onClick={() => void store.reorderProjects(proj.id, 'up').then(() => showMsg('Ordre des projets mis à jour.'))}
+                            className="p-1.5 rounded-lg border border-ballet/20 hover:border-sigpink/60 text-ballet/80 hover:text-ivory transition"
+                          >
+                            <ArrowUp className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            aria-label={'Descendre ' + proj.title.fr}
+                            title="Descendre"
+                            onClick={() => void store.reorderProjects(proj.id, 'down').then(() => showMsg('Ordre des projets mis à jour.'))}
+                            className="p-1.5 rounded-lg border border-ballet/20 hover:border-sigpink/60 text-ballet/80 hover:text-ivory transition"
+                          >
+                            <ArrowDown className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            aria-label={(proj.status === 'archived' ? 'Désarchiver ' : 'Archiver ') + proj.title.fr}
+                            title={proj.status === 'archived' ? 'Désarchiver' : 'Archiver'}
+                            onClick={() => void store.toggleArchiveProject(proj.id).then(() => showMsg(proj.status === 'archived' ? 'Projet republié.' : 'Projet archivé.'))}
+                            className="p-1.5 rounded-lg border border-ballet/20 hover:border-champagne/60 text-ballet/80 hover:text-champagne transition"
+                          >
+                            {proj.status === 'archived' ? <ArchiveRestore className="w-3.5 h-3.5" /> : <Archive className="w-3.5 h-3.5" />}
+                          </button>
+                          <button
+                            type="button"
+                            aria-label={'Modifier ' + proj.title.fr}
                             onClick={() => setEditingProj(proj)}
-                            className="p-2 rounded-lg border border-slate-700 hover:border-cyan-400/50 text-slate-300"
+                            className="p-1.5 rounded-lg border border-ballet/20 hover:border-sigpink/60 text-ballet/80 hover:text-sigpink transition"
                           >
                             <Edit3 className="w-3.5 h-3.5" />
                           </button>
                           <button
                             type="button"
+                            aria-label={'Supprimer ' + proj.title.fr}
                             onClick={() => void store.deleteProject(proj.id).then(() => showMsg('Projet supprimé.'))}
-                            className="p-2 rounded-lg border border-slate-700 hover:border-rose-400/50 text-slate-300"
+                            className="p-1.5 rounded-lg border border-ballet/20 hover:border-rose-400/60 text-ballet/80 hover:text-rose-300 transition"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -1058,7 +1132,7 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({ open, lang, onClose, o
                     <button
                       type="button"
                       onClick={handleNewSkill}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-cyan-500 text-slate-950 font-semibold text-xs"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sigpink text-midnight-950 font-semibold text-xs"
                     >
                       <Plus className="w-4 h-4" />
                       Ajouter
@@ -1066,7 +1140,7 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({ open, lang, onClose, o
                   </div>
 
                   {editingSkill && (
-                    <form onSubmit={handleSaveSkill} className="rounded-2xl border border-cyan-500/40 bg-slate-900 p-4 space-y-3">
+                    <form onSubmit={handleSaveSkill} className="rounded-2xl border border-sigpink/40 bg-midnight-900 p-4 space-y-3">
                       <div className="grid sm:grid-cols-2 gap-3">
                         <input
                           type="text"
@@ -1076,12 +1150,12 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({ open, lang, onClose, o
                           onChange={(e) =>
                             setEditingSkill({ ...editingSkill, name: { ...editingSkill.name, fr: e.target.value } })
                           }
-                          className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
+                          className="rounded-xl border border-ballet/25 bg-midnight-950 px-3 py-2 text-xs text-white"
                         />
                         <select
                           value={editingSkill.domainId}
                           onChange={(e) => setEditingSkill({ ...editingSkill, domainId: e.target.value as DomainId })}
-                          className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
+                          className="rounded-xl border border-ballet/25 bg-midnight-950 px-3 py-2 text-xs text-white"
                         >
                           {store.data.domains.map((d) => (
                             <option key={d.id} value={d.id}>
@@ -1100,13 +1174,13 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({ open, lang, onClose, o
                             description: { ...editingSkill.description, fr: e.target.value },
                           })
                         }
-                        className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
+                        className="w-full rounded-xl border border-ballet/25 bg-midnight-950 px-3 py-2 text-xs text-white"
                       />
                       <div className="flex justify-end gap-2">
-                        <button type="button" onClick={() => setEditingSkill(null)} className="px-3 py-1.5 text-xs text-slate-400">
+                        <button type="button" onClick={() => setEditingSkill(null)} className="px-3 py-1.5 text-xs text-ballet/75">
                           Annuler
                         </button>
-                        <button type="submit" className="px-4 py-1.5 rounded-xl bg-emerald-500 text-slate-950 font-semibold text-xs">
+                        <button type="submit" className="px-4 py-1.5 rounded-xl bg-emerald-500 text-midnight-950 font-semibold text-xs">
                           Enregistrer
                         </button>
                       </div>
@@ -1115,19 +1189,47 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({ open, lang, onClose, o
 
                   <div className="grid sm:grid-cols-2 gap-2.5">
                     {store.data.skills.map((sk) => (
-                      <div key={sk.id} className="rounded-xl border border-slate-800 bg-slate-900/60 p-3 flex items-center justify-between gap-2">
+                      <div key={sk.id} className="rounded-xl border border-midnight-700 bg-midnight-900/60 p-3 flex items-center justify-between gap-2">
                         <div className="min-w-0">
                           <p className="text-xs font-semibold text-white truncate">{sk.name.fr}</p>
-                          <p className="text-[11px] text-slate-400 truncate">{sk.tools.join(', ')}</p>
+                          <p className="text-[11px] text-ballet/75 truncate">{sk.tools.join(', ')}</p>
                         </div>
                         <div className="flex items-center gap-1">
-                          <button type="button" onClick={() => setEditingSkill(sk)} className="p-1.5 rounded-lg border border-slate-700 text-slate-300">
+                          <button
+                            type="button"
+                            aria-label={'Monter ' + sk.name.fr}
+                            title="Monter"
+                            onClick={() => void store.reorderSkills(sk.id, 'up').then(() => showMsg('Ordre des compétences mis à jour.'))}
+                            className="p-1.5 rounded-lg border border-ballet/20 hover:border-sigpink/60 text-ballet/80 hover:text-ivory transition"
+                          >
+                            <ArrowUp className="w-3 h-3" />
+                          </button>
+                          <button
+                            type="button"
+                            aria-label={'Descendre ' + sk.name.fr}
+                            title="Descendre"
+                            onClick={() => void store.reorderSkills(sk.id, 'down').then(() => showMsg('Ordre des compétences mis à jour.'))}
+                            className="p-1.5 rounded-lg border border-ballet/20 hover:border-sigpink/60 text-ballet/80 hover:text-ivory transition"
+                          >
+                            <ArrowDown className="w-3 h-3" />
+                          </button>
+                          <button
+                            type="button"
+                            aria-label={(sk.status === 'archived' ? 'Désarchiver ' : 'Archiver ') + sk.name.fr}
+                            title={sk.status === 'archived' ? 'Désarchiver' : 'Archiver'}
+                            onClick={() => void store.toggleArchiveSkill(sk.id).then(() => showMsg(sk.status === 'archived' ? 'Compétence republiée.' : 'Compétence archivée.'))}
+                            className="p-1.5 rounded-lg border border-ballet/20 hover:border-champagne/60 text-ballet/80 hover:text-champagne transition"
+                          >
+                            {sk.status === 'archived' ? <ArchiveRestore className="w-3 h-3" /> : <Archive className="w-3 h-3" />}
+                          </button>
+                          <button type="button" aria-label={'Modifier ' + sk.name.fr} onClick={() => setEditingSkill(sk)} className="p-1.5 rounded-lg border border-ballet/20 text-ballet/80 hover:text-sigpink">
                             <Edit3 className="w-3.5 h-3.5" />
                           </button>
                           <button
                             type="button"
+                            aria-label={'Supprimer ' + sk.name.fr}
                             onClick={() => void store.deleteSkill(sk.id).then(() => showMsg('Compétence supprimée.'))}
-                            className="p-1.5 rounded-lg border border-slate-700 text-slate-300"
+                            className="p-1.5 rounded-lg border border-ballet/20 text-ballet/80 hover:text-rose-300"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -1160,72 +1262,72 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({ open, lang, onClose, o
                   <h3 className="font-display font-bold text-lg text-white">Profil Public & Disponibilité</h3>
                   <div className="grid sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-[11px] text-slate-400 mb-1">Nom complet</label>
+                      <label className="block text-[11px] text-ballet/75 mb-1">Nom complet</label>
                       <input
                         type="text"
                         value={profileDraft.name}
                         onChange={(e) => setProfileDraft({ ...profileDraft, name: e.target.value })}
-                        className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white"
+                        className="w-full rounded-xl border border-ballet/25 bg-midnight-900 px-3 py-2 text-xs text-white"
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] text-slate-400 mb-1">Email professionnel</label>
+                      <label className="block text-[11px] text-ballet/75 mb-1">Email professionnel</label>
                       <input
                         type="email"
                         value={profileDraft.email}
                         onChange={(e) => setProfileDraft({ ...profileDraft, email: e.target.value })}
-                        className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white"
+                        className="w-full rounded-xl border border-ballet/25 bg-midnight-900 px-3 py-2 text-xs text-white"
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] text-slate-400 mb-1">Titre professionnel (FR)</label>
+                      <label className="block text-[11px] text-ballet/75 mb-1">Titre professionnel (FR)</label>
                       <input
                         type="text"
                         value={profileDraft.roleFr}
                         onChange={(e) => setProfileDraft({ ...profileDraft, roleFr: e.target.value })}
-                        className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white"
+                        className="w-full rounded-xl border border-ballet/25 bg-midnight-900 px-3 py-2 text-xs text-white"
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] text-slate-400 mb-1">Professional Title (EN)</label>
+                      <label className="block text-[11px] text-ballet/75 mb-1">Professional Title (EN)</label>
                       <input
                         type="text"
                         value={profileDraft.roleEn}
                         onChange={(e) => setProfileDraft({ ...profileDraft, roleEn: e.target.value })}
-                        className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white"
+                        className="w-full rounded-xl border border-ballet/25 bg-midnight-900 px-3 py-2 text-xs text-white"
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] text-slate-400 mb-1">Disponibilité (FR)</label>
+                      <label className="block text-[11px] text-ballet/75 mb-1">Disponibilité (FR)</label>
                       <input
                         type="text"
                         value={profileDraft.availabilityFr}
                         onChange={(e) => setProfileDraft({ ...profileDraft, availabilityFr: e.target.value })}
-                        className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white"
+                        className="w-full rounded-xl border border-ballet/25 bg-midnight-900 px-3 py-2 text-xs text-white"
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] text-slate-400 mb-1">Availability (EN)</label>
+                      <label className="block text-[11px] text-ballet/75 mb-1">Availability (EN)</label>
                       <input
                         type="text"
                         value={profileDraft.availabilityEn}
                         onChange={(e) => setProfileDraft({ ...profileDraft, availabilityEn: e.target.value })}
-                        className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white"
+                        className="w-full rounded-xl border border-ballet/25 bg-midnight-900 px-3 py-2 text-xs text-white"
                       />
                     </div>
                   </div>
                   <div>
-                    <label className="block text-[11px] text-slate-400 mb-1">Biographie (FR)</label>
+                    <label className="block text-[11px] text-ballet/75 mb-1">Biographie (FR)</label>
                     <textarea
                       rows={3}
                       value={profileDraft.summaryFr}
                       onChange={(e) => setProfileDraft({ ...profileDraft, summaryFr: e.target.value })}
-                      className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white"
+                      className="w-full rounded-xl border border-ballet/25 bg-midnight-900 px-3 py-2 text-xs text-white"
                     />
                   </div>
                   <button
                     type="submit"
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-xs"
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-sigpink hover:bg-ballet text-midnight-950 font-semibold text-xs"
                   >
                     <Save className="w-3.5 h-3.5" />
                     Publier les modifications du profil
@@ -1238,13 +1340,13 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({ open, lang, onClose, o
                 <div className="space-y-4">
                   <div>
                     <h3 className="font-display font-bold text-lg text-white">Associations Missions ↔ Projets Réels</h3>
-                    <p className="text-xs text-slate-400">
+                    <p className="text-xs text-ballet/75">
                       Définissez quels projets authentiques de votre portfolio s’affichent dans chaque mission de « A Day With Douae ».
                     </p>
                   </div>
                   <div className="space-y-3">
                     {store.data.missionProjects.map((mp) => (
-                      <div key={mp.missionId} className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 space-y-2.5">
+                      <div key={mp.missionId} className="rounded-xl border border-midnight-700 bg-midnight-900/60 p-4 space-y-2.5">
                         <p className="text-sm font-semibold text-white">{mp.missionTitle.fr}</p>
                         <div className="flex flex-wrap gap-2">
                           {store.publishedProjects.map((proj) => {
@@ -1262,8 +1364,8 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({ open, lang, onClose, o
                                 className={
                                   'px-2.5 py-1 rounded-lg text-xs border transition ' +
                                   (linked
-                                    ? 'border-cyan-400/60 bg-cyan-500/15 text-cyan-200'
-                                    : 'border-slate-700 bg-slate-950 text-slate-400 hover:text-slate-200')
+                                    ? 'border-ballet/60 bg-sigpink/15 text-pearl'
+                                    : 'border-ballet/25 bg-midnight-950 text-ballet/75 hover:text-pearl')
                                 }
                               >
                                 {linked ? '✓ ' : '+ '}
@@ -1284,7 +1386,7 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({ open, lang, onClose, o
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <h3 className="font-display font-bold text-lg text-white">Analytics Réels (Respect de la vie privée)</h3>
-                      <p className="text-xs text-slate-400">
+                      <p className="text-xs text-ballet/75">
                         Compteurs strictement réels (aucune donnée inventée).{' '}
                         {store.syncMode === 'local'
                           ? 'Stockage local sur ce navigateur jusqu’à connexion Supabase.'
@@ -1298,7 +1400,7 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({ open, lang, onClose, o
                         setAnalytics(loadAnalytics());
                         showMsg('Compteurs locaux réinitialisés.');
                       }}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-700 text-xs text-slate-300 hover:text-white"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-ballet/25 text-xs text-ballet hover:text-white"
                     >
                       <RotateCcw className="w-3.5 h-3.5" />
                       Réinitialiser
@@ -1317,39 +1419,39 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({ open, lang, onClose, o
                         val: Object.values(analytics.officeInteractions).reduce((a, b) => a + b, 0),
                       },
                     ].map((kpi) => (
-                      <div key={kpi.label} className="rounded-xl border border-slate-800 bg-slate-900/70 p-3">
-                        <p className="text-[11px] text-slate-400">{kpi.label}</p>
+                      <div key={kpi.label} className="rounded-xl border border-midnight-700 bg-midnight-900/70 p-3">
+                        <p className="text-[11px] text-ballet/75">{kpi.label}</p>
                         <p className="mt-1 font-display text-xl font-bold text-white">{kpi.val}</p>
                       </div>
                     ))}
                   </div>
 
                   <div className="grid md:grid-cols-2 gap-4">
-                    <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 space-y-2">
-                      <h4 className="text-xs font-mono uppercase text-slate-400">Projets les plus consultés</h4>
+                    <div className="rounded-xl border border-midnight-700 bg-midnight-900/60 p-4 space-y-2">
+                      <h4 className="text-xs font-mono uppercase text-ballet/75">Projets les plus consultés</h4>
                       {Object.keys(analytics.projectViews).length === 0 ? (
-                        <p className="text-xs text-slate-500">Aucune consultation enregistrée pour le moment.</p>
+                        <p className="text-xs text-ballet/55">Aucune consultation enregistrée pour le moment.</p>
                       ) : (
                         Object.entries(analytics.projectViews)
                           .sort((a, b) => b[1] - a[1])
                           .map(([pid, count]) => (
                             <div key={pid} className="flex justify-between text-xs">
-                              <span className="text-slate-200">{pid}</span>
-                              <span className="font-mono text-cyan-300">{count}</span>
+                              <span className="text-pearl">{pid}</span>
+                              <span className="font-mono text-sigpink">{count}</span>
                             </div>
                           ))
                       )}
                     </div>
-                    <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 space-y-2">
-                      <h4 className="text-xs font-mono uppercase text-slate-400">Interactions Bureau Virtuel 3D</h4>
+                    <div className="rounded-xl border border-midnight-700 bg-midnight-900/60 p-4 space-y-2">
+                      <h4 className="text-xs font-mono uppercase text-ballet/75">Interactions Bureau Virtuel 3D</h4>
                       {Object.keys(analytics.officeInteractions).length === 0 ? (
-                        <p className="text-xs text-slate-500">Aucune interaction enregistrée pour le moment.</p>
+                        <p className="text-xs text-ballet/55">Aucune interaction enregistrée pour le moment.</p>
                       ) : (
                         Object.entries(analytics.officeInteractions)
                           .sort((a, b) => b[1] - a[1])
                           .map(([station, count]) => (
                             <div key={station} className="flex justify-between text-xs">
-                              <span className="text-slate-200">{station}</span>
+                              <span className="text-pearl">{station}</span>
                               <span className="font-mono text-emerald-300">{count}</span>
                             </div>
                           ))
@@ -1368,7 +1470,7 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({ open, lang, onClose, o
                       <h3 className="font-display text-2xl font-semibold text-white">
                         Apparence, Identité &amp; Tour 3D — The Pink Intelligence Empire
                       </h3>
-                      <p className="text-xs text-slate-400">
+                      <p className="text-xs text-ballet/75">
                         Personnalisez le thème, l’accent rose gold, les animations et les textes signature en temps réel.
                       </p>
                     </div>
@@ -1396,7 +1498,7 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({ open, lang, onClose, o
                               'text-left rounded-xl p-3.5 border transition ' +
                               (selected
                                 ? 'border-champagne bg-burgundy/30'
-                                : 'border-slate-800 bg-slate-950/60 hover:border-rosegold/40')
+                                : 'border-midnight-700 bg-midnight-950/60 hover:border-rosegold/40')
                             }
                           >
                             <div className="flex items-center gap-2 mb-1.5">
@@ -1410,7 +1512,7 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({ open, lang, onClose, o
                               />
                               <span className="text-xs font-semibold text-white">{t.name}</span>
                             </div>
-                            <p className="text-[11px] text-slate-400">{t.desc}</p>
+                            <p className="text-[11px] text-ballet/75">{t.desc}</p>
                           </button>
                         );
                       })}
@@ -1419,8 +1521,8 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({ open, lang, onClose, o
 
                   {/* Custom Accent & Animations */}
                   <div className="grid sm:grid-cols-2 gap-4">
-                    <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 space-y-2.5">
-                      <label className="text-xs font-mono uppercase text-slate-400 block">
+                    <div className="rounded-xl border border-midnight-700 bg-midnight-900/60 p-4 space-y-2.5">
+                      <label className="text-xs font-mono uppercase text-ballet/75 block">
                         Couleur d’accent personnalisée (optionnel)
                       </label>
                       <div className="flex items-center gap-2.5">
@@ -1428,29 +1530,29 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({ open, lang, onClose, o
                           type="color"
                           value={/^#[0-9a-fA-F]{6}$/.test(appearanceDraft.customAccentHex) ? appearanceDraft.customAccentHex : '#B76E79'}
                           onChange={(e) => setAppearanceDraft((d) => ({ ...d, customAccentHex: e.target.value }))}
-                          className="w-10 h-9 rounded-lg border border-slate-700 bg-transparent cursor-pointer"
+                          className="w-10 h-9 rounded-lg border border-ballet/25 bg-transparent cursor-pointer"
                         />
                         <input
                           type="text"
                           value={appearanceDraft.customAccentHex}
                           onChange={(e) => setAppearanceDraft((d) => ({ ...d, customAccentHex: e.target.value }))}
                           placeholder="#B76E79 (vide = défaut du thème)"
-                          className="flex-1 px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs font-mono text-white"
+                          className="flex-1 px-3 py-2 rounded-lg bg-midnight-950 border border-ballet/25 text-xs font-mono text-white"
                         />
                         <button
                           type="button"
                           onClick={() => setAppearanceDraft((d) => ({ ...d, customAccentHex: '' }))}
-                          className="px-2.5 py-2 rounded-lg border border-slate-700 text-[11px] text-slate-300 hover:border-rosegold"
+                          className="px-2.5 py-2 rounded-lg border border-ballet/25 text-[11px] text-ballet hover:border-rosegold"
                         >
                           Reset
                         </button>
                       </div>
                     </div>
 
-                    <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 flex items-center justify-between gap-3">
+                    <div className="rounded-xl border border-midnight-700 bg-midnight-900/60 p-4 flex items-center justify-between gap-3">
                       <div>
                         <p className="text-xs font-semibold text-white">Animations ambiantes (soie &amp; signature)</p>
-                        <p className="text-[11px] text-slate-400 mt-0.5">
+                        <p className="text-[11px] text-ballet/75 mt-0.5">
                           Active ou désactive les rubans nacrés et micro-animations en temps réel.
                         </p>
                       </div>
@@ -1464,43 +1566,43 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({ open, lang, onClose, o
                   </div>
 
                   {/* Editorial Hero Signature Copy */}
-                  <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 space-y-3">
-                    <p className="text-xs font-mono uppercase text-slate-400">Textes Signature du Hero (FR / EN)</p>
+                  <div className="rounded-xl border border-midnight-700 bg-midnight-900/60 p-4 space-y-3">
+                    <p className="text-xs font-mono uppercase text-ballet/75">Textes Signature du Hero (FR / EN)</p>
                     <div className="grid sm:grid-cols-2 gap-3">
                       <div>
-                        <label className="text-[11px] text-slate-400 block mb-1">Slogan (FR)</label>
+                        <label className="text-[11px] text-ballet/75 block mb-1">Slogan (FR)</label>
                         <input
                           type="text"
                           value={appearanceDraft.heroSloganFr}
                           onChange={(e) => setAppearanceDraft((d) => ({ ...d, heroSloganFr: e.target.value }))}
-                          className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white"
+                          className="w-full px-3 py-2 rounded-lg bg-midnight-950 border border-ballet/25 text-xs text-white"
                         />
                       </div>
                       <div>
-                        <label className="text-[11px] text-slate-400 block mb-1">Slogan (EN)</label>
+                        <label className="text-[11px] text-ballet/75 block mb-1">Slogan (EN)</label>
                         <input
                           type="text"
                           value={appearanceDraft.heroSloganEn}
                           onChange={(e) => setAppearanceDraft((d) => ({ ...d, heroSloganEn: e.target.value }))}
-                          className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white"
+                          className="w-full px-3 py-2 rounded-lg bg-midnight-950 border border-ballet/25 text-xs text-white"
                         />
                       </div>
                       <div>
-                        <label className="text-[11px] text-slate-400 block mb-1">Phrase signature (FR)</label>
+                        <label className="text-[11px] text-ballet/75 block mb-1">Phrase signature (FR)</label>
                         <input
                           type="text"
                           value={appearanceDraft.heroSignatureFr}
                           onChange={(e) => setAppearanceDraft((d) => ({ ...d, heroSignatureFr: e.target.value }))}
-                          className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white"
+                          className="w-full px-3 py-2 rounded-lg bg-midnight-950 border border-ballet/25 text-xs text-white"
                         />
                       </div>
                       <div>
-                        <label className="text-[11px] text-slate-400 block mb-1">Signature phrase (EN)</label>
+                        <label className="text-[11px] text-ballet/75 block mb-1">Signature phrase (EN)</label>
                         <input
                           type="text"
                           value={appearanceDraft.heroSignatureEn}
                           onChange={(e) => setAppearanceDraft((d) => ({ ...d, heroSignatureEn: e.target.value }))}
-                          className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white"
+                          className="w-full px-3 py-2 rounded-lg bg-midnight-950 border border-ballet/25 text-xs text-white"
                         />
                       </div>
                     </div>
@@ -1512,14 +1614,14 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({ open, lang, onClose, o
                       <p className="text-[11px] font-mono uppercase tracking-widest text-champagne">
                         Digital Twin · DR HEADQUARTERS (The Pink Financial Tower 3D)
                       </p>
-                      <p className="text-xs text-slate-300 mt-0.5">
+                      <p className="text-xs text-ballet mt-0.5">
                         Configure l’ambiance lumineuse par défaut, la salle d’arrivée et le bandeau des écrans 3D.
                       </p>
                     </div>
 
                     <div className="grid sm:grid-cols-2 gap-3">
                       <div>
-                        <label className="text-[11px] text-slate-300 block mb-1.5">
+                        <label className="text-[11px] text-ballet block mb-1.5">
                           Ambiance temporelle par défaut de la Tour 3D
                         </label>
                         <div className="grid grid-cols-3 gap-1.5">
@@ -1540,7 +1642,7 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({ open, lang, onClose, o
                               className={`px-2 py-2 rounded-lg border text-[11px] font-medium transition ${
                                 appearanceDraft.towerAmbiance === amb.id
                                   ? 'border-champagne bg-burgundy/60 text-ivory'
-                                  : 'border-slate-700 bg-slate-950 text-slate-300 hover:border-sigpink/50'
+                                  : 'border-ballet/25 bg-midnight-950 text-ballet hover:border-sigpink/50'
                               }`}
                             >
                               {amb.label}
@@ -1550,7 +1652,7 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({ open, lang, onClose, o
                       </div>
 
                       <div>
-                        <label className="text-[11px] text-slate-300 block mb-1.5">
+                        <label className="text-[11px] text-ballet block mb-1.5">
                           Espace d’arrivée par défaut (8 salles)
                         </label>
                         <select
@@ -1562,7 +1664,7 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({ open, lang, onClose, o
                               towerDefaultSpace: e.target.value as TowerSpaceId,
                             }))
                           }
-                          className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-ivory"
+                          className="w-full px-3 py-2 rounded-lg bg-midnight-950 border border-ballet/25 text-xs text-ivory"
                         >
                           <option value="lobby">RDC — Grand Entrance Lobby</option>
                           <option value="command">F12 — Financial Command Center</option>
@@ -1578,7 +1680,7 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({ open, lang, onClose, o
 
                     <div className="grid sm:grid-cols-2 gap-3">
                       <div>
-                        <label className="text-[11px] text-slate-300 block mb-1">
+                        <label className="text-[11px] text-ballet block mb-1">
                           Bandeau écrans 3D (FR)
                         </label>
                         <input
@@ -1588,11 +1690,11 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({ open, lang, onClose, o
                           onChange={(e) =>
                             setAppearanceDraft((d) => ({ ...d, towerTickerFr: e.target.value }))
                           }
-                          className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-ivory"
+                          className="w-full px-3 py-2 rounded-lg bg-midnight-950 border border-ballet/25 text-xs text-ivory"
                         />
                       </div>
                       <div>
-                        <label className="text-[11px] text-slate-300 block mb-1">
+                        <label className="text-[11px] text-ballet block mb-1">
                           3D Screens Ticker (EN)
                         </label>
                         <input
@@ -1601,7 +1703,7 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({ open, lang, onClose, o
                           onChange={(e) =>
                             setAppearanceDraft((d) => ({ ...d, towerTickerEn: e.target.value }))
                           }
-                          className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-ivory"
+                          className="w-full px-3 py-2 rounded-lg bg-midnight-950 border border-ballet/25 text-xs text-ivory"
                         />
                       </div>
                     </div>
@@ -1664,7 +1766,7 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({ open, lang, onClose, o
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
                       <h3 className="font-display font-bold text-lg text-white">Sauvegarde, Restauration & Paramètres</h3>
-                      <p className="text-xs text-slate-400">
+                      <p className="text-xs text-ballet/75">
                         Exportez toutes vos données au format JSON ou restaurez le socle CV authentique.
                       </p>
                     </div>
@@ -1672,7 +1774,7 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({ open, lang, onClose, o
                       <button
                         type="button"
                         onClick={handleDownloadBackup}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-cyan-500 text-slate-950 font-semibold text-xs"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sigpink text-midnight-950 font-semibold text-xs"
                       >
                         <Download className="w-3.5 h-3.5" />
                         Exporter JSON
@@ -1689,13 +1791,13 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({ open, lang, onClose, o
                   </div>
 
                   {/* Site Settings */}
-                  <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 space-y-3">
-                    <h4 className="text-xs font-mono uppercase text-slate-400 flex items-center gap-1.5">
+                  <div className="rounded-xl border border-midnight-700 bg-midnight-900/60 p-4 space-y-3">
+                    <h4 className="text-xs font-mono uppercase text-ballet/75 flex items-center gap-1.5">
                       <Settings className="w-3.5 h-3.5" />
                       Paramètres du portfolio
                     </h4>
                     <div className="flex flex-wrap gap-4 text-xs">
-                      <label className="inline-flex items-center gap-2 text-slate-200 cursor-pointer">
+                      <label className="inline-flex items-center gap-2 text-pearl cursor-pointer">
                         <input
                           type="checkbox"
                           checked={store.data.siteSettings.showVirtualOffice}
@@ -1703,7 +1805,7 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({ open, lang, onClose, o
                         />
                         Afficher le Bureau Virtuel 3D
                       </label>
-                      <label className="inline-flex items-center gap-2 text-slate-200 cursor-pointer">
+                      <label className="inline-flex items-center gap-2 text-pearl cursor-pointer">
                         <input
                           type="checkbox"
                           checked={store.data.siteSettings.showGame}
@@ -1715,8 +1817,8 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({ open, lang, onClose, o
                   </div>
 
                   {/* JSON Import */}
-                  <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 space-y-2.5">
-                    <h4 className="text-xs font-mono uppercase text-slate-400 flex items-center gap-1.5">
+                  <div className="rounded-xl border border-midnight-700 bg-midnight-900/60 p-4 space-y-2.5">
+                    <h4 className="text-xs font-mono uppercase text-ballet/75 flex items-center gap-1.5">
                       <FileJson className="w-3.5 h-3.5" />
                       Restaurer depuis un JSON
                     </h4>
@@ -1725,7 +1827,7 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({ open, lang, onClose, o
                       placeholder="Collez ici un export JSON DR Admin Studio..."
                       value={importText}
                       onChange={(e) => setImportText(e.target.value)}
-                      className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs font-mono text-slate-200"
+                      className="w-full rounded-xl border border-ballet/25 bg-midnight-950 px-3 py-2 text-xs font-mono text-pearl"
                     />
                     <button
                       type="button"
@@ -1738,7 +1840,7 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({ open, lang, onClose, o
                           showMsg(res.error);
                         }
                       }}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-slate-700 hover:border-cyan-400/50 text-xs text-slate-200"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-ballet/25 hover:border-ballet/50 text-xs text-pearl"
                     >
                       <Upload className="w-3.5 h-3.5" />
                       Importer et appliquer
@@ -1746,21 +1848,33 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({ open, lang, onClose, o
                   </div>
 
                   {/* Full History */}
-                  <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 space-y-2">
-                    <h4 className="text-xs font-mono uppercase text-slate-400 flex items-center gap-1.5">
+                  <div className="rounded-xl border border-midnight-700 bg-midnight-900/60 p-4 space-y-2">
+                    <h4 className="text-xs font-mono uppercase text-ballet/75 flex items-center gap-1.5">
                       <Database className="w-3.5 h-3.5" />
                       Historique complet ({store.data.versions.length})
                     </h4>
-                    <div className="max-h-52 overflow-y-auto divide-y divide-slate-800/70">
+                    <div className="max-h-52 overflow-y-auto divide-y divide-midnight-700/70">
                       {store.data.versions.map((v) => (
                         <div key={v.id} className="py-2 flex items-center justify-between gap-2 text-xs">
-                          <span className="text-slate-300">
-                            <strong className="text-cyan-300 font-mono uppercase mr-1.5">{v.action}</strong>
+                          <span className="text-pearl/90 min-w-0 truncate">
+                            <strong className="text-sigpink font-mono uppercase mr-1.5">{v.action}</strong>
                             {v.summary}
                           </span>
-                          <span className="text-[10px] font-mono text-slate-500 shrink-0">
-                            {new Date(v.timestamp).toLocaleString()}
-                          </span>
+                          <div className="flex items-center gap-2 shrink-0">
+                            {v.snapshot && (
+                              <button
+                                type="button"
+                                onClick={() => void store.restoreVersion(v.id).then((r) => showMsg(r.ok ? 'Version antérieure restaurée en direct.' : (r.error || 'Erreur')))}
+                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-champagne/40 bg-champagne/10 text-champagne hover:bg-champagne/20 text-[10px] font-semibold transition"
+                              >
+                                <RotateCcw className="w-2.5 h-2.5" />
+                                Restaurer
+                              </button>
+                            )}
+                            <span className="text-[10px] font-mono text-ballet/60">
+                              {new Date(v.timestamp).toLocaleString()}
+                            </span>
+                          </div>
                         </div>
                       ))}
                     </div>

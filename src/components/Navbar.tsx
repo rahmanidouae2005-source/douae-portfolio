@@ -106,7 +106,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <a
                 key={l.href}
                 href={l.href}
-                className="hover:text-cyan-600 dark:hover:text-cyan-300 transition-colors"
+                className="hover:text-deeprose dark:hover:text-ballet transition-colors"
               >
                 {l.label}
               </a>
@@ -123,7 +123,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             className="hidden 2xl:inline-flex items-center gap-1 px-2 py-1.5 rounded-full border border-rosegold/25 text-[11px] font-medium hover:border-rosegold transition"
             title={lang === 'fr' ? 'Parcours visiteur' : 'Visitor Journey'}
           >
-            <UserCheck className="w-3.5 h-3.5 text-cyan-400" />
+            <UserCheck className="w-3.5 h-3.5 text-sigpink" />
             <span>{activeProfileLabel}</span>
           </button>
 
@@ -182,8 +182,8 @@ export const Navbar: React.FC<NavbarProps> = ({
             onClick={onToggleViewMode}
             className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border transition ${
               viewMode === 'recruiter'
-                ? 'border-cyan-400 bg-cyan-500 text-slate-950'
-                : 'border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:border-cyan-400'
+                ? 'border-deeprose bg-burgundy text-ivory'
+                : 'border-ballet/70 dark:border-midnight-700 text-burgundy dark:text-ballet hover:border-sigpink'
             }`}
           >
             {viewMode === 'recruiter' ? (
@@ -193,7 +193,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               </>
             ) : (
               <>
-                <Briefcase className="w-3.5 h-3.5 text-indigo-400" />
+                <Briefcase className="w-3.5 h-3.5 text-champagne" />
                 <span className="hidden sm:inline">{lang === 'fr' ? 'Recruteur' : 'Recruiter'}</span>
               </>
             )}
@@ -280,7 +280,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             type="button"
             onClick={() => setMobileOpen((o) => !o)}
-            className="xl:hidden p-1.5 rounded-lg border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200"
+            className="xl:hidden p-1.5 rounded-lg border border-ballet/70 dark:border-midnight-700 text-burgundy dark:text-ballet"
             aria-label="Menu"
           >
             {mobileOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
@@ -290,14 +290,14 @@ export const Navbar: React.FC<NavbarProps> = ({
 
       {/* Mobile Nav Drawer */}
       {mobileOpen && (
-        <div className="xl:hidden px-4 pb-4 pt-2 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-midnight-950 space-y-2">
+        <div className="xl:hidden px-4 pb-4 pt-2 border-t border-ballet/70 dark:border-midnight-700 bg-white dark:bg-midnight-950 space-y-2">
           <div className="grid grid-cols-3 gap-2">
             {navLinks.map((l) => (
               <a
                 key={l.href}
                 href={l.href}
                 onClick={() => setMobileOpen(false)}
-                className="px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-900 text-xs font-medium text-slate-800 dark:text-slate-200 text-center"
+                className="px-3 py-2 rounded-lg bg-pearl dark:bg-midnight-800 text-xs font-medium text-burgundy dark:text-pearl text-center"
               >
                 {l.label}
               </a>
@@ -310,7 +310,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 setMobileOpen(false);
                 onOpenJourney();
               }}
-              className="flex-1 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200"
+              className="flex-1 px-3 py-2 rounded-lg border border-ballet/70 dark:border-midnight-700 text-xs font-semibold text-burgundy dark:text-ballet"
             >
               {lang === 'fr' ? 'Profil Visiteur' : 'Visitor Profile'}
             </button>
@@ -320,7 +320,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 setMobileOpen(false);
                 onOpenLive();
               }}
-              className="flex-1 px-3 py-2 rounded-lg bg-indigo-500/15 border border-indigo-500/30 text-xs font-semibold text-indigo-600 dark:text-indigo-300"
+              className="flex-1 px-3 py-2 rounded-lg bg-burgundy/12 border border-deeprose/30 text-xs font-semibold text-burgundy dark:text-ballet"
             >
               Live Mode
             </button>
@@ -331,7 +331,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       {/* Scroll Progress Bar */}
       <div className="h-[2px] w-full bg-transparent">
         <div
-          className="h-full bg-gradient-to-r from-cyan-400 via-sky-400 to-indigo-500 transition-all duration-150"
+          className="h-full bg-gradient-to-r from-sigpink via-deeprose to-champagne transition-all duration-150"
           style={{ width: `${Math.min(100, Math.max(0, progress))}%` }}
         />
       </div>

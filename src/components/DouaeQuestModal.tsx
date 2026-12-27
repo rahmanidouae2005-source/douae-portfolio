@@ -30,7 +30,7 @@ import {
   VolumeX,
   X,
 } from 'lucide-react';
-import { CASE_STUDIES } from '../data/portfolioData';
+import { usePortfolioStore } from '../store/PortfolioStore';
 import { Lang } from '../data/types';
 import { DouaeQuestEngine } from '../game/engine';
 import {
@@ -68,6 +68,7 @@ export default function DouaeQuestModal({
   onSelectProject,
   onNavigate,
 }: DouaeQuestModalProps) {
+  const { publishedProjects } = usePortfolioStore();
   const [screen, setScreen] = useState<Screen>(initialScreen);
   const [activeWorldId, setActiveWorldId] = useState<WorldId>(1);
   const [hud, setHud] = useState<HudSnapshot | null>(null);
@@ -415,7 +416,7 @@ export default function DouaeQuestModal({
       <div className="flex-1 flex flex-col items-center justify-center p-4 sm:p-6">
         {/* ================= TITLE SCREEN ================= */}
         {screen === 'title' && (
-          <div className="w-full max-w-4xl rounded-3xl border border-indigo-500/35 bg-gradient-to-b from-slate-900/95 via-[#0b132b] to-slate-950 p-6 sm:p-10 shadow-2xl text-center space-y-6">
+          <div className="w-full max-w-4xl rounded-3xl border border-indigo-500/35 bg-gradient-to-b from-slate-900/95 via-[#291827] to-slate-950 p-6 sm:p-10 shadow-2xl text-center space-y-6">
             <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-cyan-400/35 bg-cyan-500/10 text-cyan-300 text-xs font-mono">
               <Sparkles className="w-3.5 h-3.5" />
               <span>6 WORLDS · 6 SKILL POWERS · 6 BOSS CHALLENGES</span>
@@ -803,7 +804,7 @@ export default function DouaeQuestModal({
                   </div>
                   <div className="flex flex-wrap gap-1.5 pt-1">
                     {POWER_MAP[skillCardPower].projectIds.map((pid) => {
-                      const cs = CASE_STUDIES.find((c) => c.id === pid);
+                      const cs = publishedProjects.find((c) => c.id === pid);
                       if (!cs) return null;
                       return (
                         <button

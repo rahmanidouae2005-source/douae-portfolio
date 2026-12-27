@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Terminal, X } from 'lucide-react';
-import { CASE_STUDIES, PROFILE, SKILL_DOMAINS } from '../data/portfolioData';
+import { usePortfolioStore } from '../store/PortfolioStore';
 import { Lang, PassportMilestoneId } from '../data/types';
 
 interface AnalystTerminalProps {
@@ -27,6 +27,9 @@ export const AnalystTerminal: React.FC<AnalystTerminalProps> = ({
   onOpenLive,
   onSelectProject,
 }) => {
+  const { data, publishedProjects: CASE_STUDIES } = usePortfolioStore();
+  const PROFILE = data.profile;
+  const SKILL_DOMAINS = data.domains;
   const [input, setInput] = useState('');
   const [lines, setLines] = useState<Line[]>([
     {

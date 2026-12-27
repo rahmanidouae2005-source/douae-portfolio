@@ -308,6 +308,10 @@ export const Hero: React.FC<HeroProps> = ({
                   <picture>
                     <source srcSet={`${baseUrl}portrait-douae.webp`} type="image/webp" />
                     <img
+                      width={480}
+                      height={522}
+                      decoding="async"
+                      fetchPriority="high"
                       src={`${baseUrl}portrait-douae.jpg`}
                       alt="Douae Rahmani — Élève-ingénieure en Génie Financier"
                       className="w-full h-full object-cover object-top"

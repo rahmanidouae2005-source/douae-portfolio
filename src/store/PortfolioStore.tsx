@@ -19,7 +19,7 @@ import {
   Theme,
   TimelineStep,
 } from '../data/types';
-import { getSupabaseClient, isSupabaseConfigured } from '../services/supabaseClient';
+import { getSupabaseClientAsync, isSupabaseConfigured } from '../services/supabaseClient';
 
 export type ContentStatus = 'published' | 'draft' | 'archived';
 
@@ -141,6 +141,8 @@ export interface SiteSettings {
   updatedAt: string;
 }
 
+export type PortfolioSnapshot = Omit<PortfolioDataState, 'versions'>;
+
 export interface ContentVersionEntry {
   id: string;
   entityType: string;
@@ -149,6 +151,7 @@ export interface ContentVersionEntry {
   summary: string;
   timestamp: string;
   author: string;
+  snapshot?: PortfolioSnapshot;
 }
 
 export interface PortfolioDataState {
@@ -391,6 +394,15 @@ export interface PortfolioStoreContextValue {
   deleteAchievement: (id: string) => Promise<MutationResult>;
   updateMissionProjects: (missionId: string, projectIds: string[]) => Promise<MutationResult>;
   updateSiteSettings: (patch: Partial<SiteSettings>) => Promise<MutationResult>;
+  reorderProjects: (id: string, direction: 'up' | 'down') => Promise<MutationResult>;
+  toggleArchiveProject: (id: string) => Promise<MutationResult>;
+  reorderCertifications: (id: string, direction: 'up' | 'down') => Promise<MutationResult>;
+  toggleArchiveCertification: (id: string) => Promise<MutationResult>;
+  reorderSkills: (id: string, direction: 'up' | 'down') => Promise<MutationResult>;
+  toggleArchiveSkill: (id: string) => Promise<MutationResult>;
+  reorderTimeline: (id: string, direction: 'up' | 'down') => Promise<MutationResult>;
+  toggleArchiveTimeline: (id: string) => Promise<MutationResult>;
+  restoreVersion: (versionId: string) => Promise<MutationResult>;
   exportJsonBackup: () => string;
   importJsonBackup: (json: string) => Promise<MutationResult>;
   resetToSeed: () => Promise<MutationResult>;
@@ -496,7 +508,7 @@ export const PortfolioStoreProvider: React.FC<{ children: React.ReactNode }> = (
   }, [notifySync]);
 
   const fetchFromSupabase = useCallback(async () => {
-    const sb = getSupabaseClient();
+    const sb = await getSupabaseClientAsync();
     if (!sb) return;
     try {
       const [certsRes, projsRes, skillsRes] = await Promise.all([
@@ -576,8 +588,13 @@ export const PortfolioStoreProvider: React.FC<{ children: React.ReactNode }> = (
   }, []);
 
   useEffect(() => {
-    const sb = getSupabaseClient();
-    if (!sb) return;
+    if (!isSupabaseConfigured) return;
+    let active = true;
+    let cleanup: (() => void) | undefined;
+
+    void (async () => {
+      const sb = await getSupabaseClientAsync();
+      if (!sb || !active) return;
 
     void fetchFromSupabase();
 
@@ -627,9 +644,15 @@ export const PortfolioStoreProvider: React.FC<{ children: React.ReactNode }> = (
         else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') setConnectionStatus('reconnecting');
       });
 
+      cleanup = () => {
+        authListener.subscription.unsubscribe();
+        void sb.removeChannel(rtChannel);
+      };
+    })();
+
     return () => {
-      authListener.subscription.unsubscribe();
-      void sb.removeChannel(rtChannel);
+      active = false;
+      cleanup?.();
     };
   }, [fetchFromSupabase, notifySync]);
 
@@ -646,7 +669,7 @@ export const PortfolioStoreProvider: React.FC<{ children: React.ReactNode }> = (
 
   const loginAdmin = useCallback(async (email: string, password: string): Promise<MutationResult> => {
     setAuthError(null);
-    const sb = getSupabaseClient();
+    const sb = await getSupabaseClientAsync();
     if (!sb) {
       return { ok: false, error: 'Supabase non configuré. Utilisez le mode démo local ou configurez .env.local.' };
     }
@@ -688,7 +711,7 @@ export const PortfolioStoreProvider: React.FC<{ children: React.ReactNode }> = (
   }, []);
 
   const logoutAdmin = useCallback(async () => {
-    const sb = getSupabaseClient();
+    const sb = await getSupabaseClientAsync();
     if (sb) {
       await sb.auth.signOut();
     }
@@ -715,18 +738,23 @@ export const PortfolioStoreProvider: React.FC<{ children: React.ReactNode }> = (
       entityId: string,
       action: ContentVersionEntry['action'],
       summary: string
-    ): ContentVersionEntry[] => [
-      {
-        id: 'ver-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-        entityType,
-        entityId,
-        action,
-        summary,
-        timestamp: new Date().toISOString(),
-        author: adminEmail || 'admin',
-      },
-      ...prev.versions.slice(0, 79),
-    ],
+    ): ContentVersionEntry[] => {
+      const { versions: _omit, ...snap } = prev;
+      const nextList: ContentVersionEntry[] = [
+        {
+          id: 'ver-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          entityType,
+          entityId,
+          action,
+          summary,
+          timestamp: new Date().toISOString(),
+          author: adminEmail || 'admin',
+          snapshot: snap,
+        },
+        ...prev.versions.slice(0, 79),
+      ];
+      return nextList.map((entry, idx) => (idx < 10 ? entry : { ...entry, snapshot: undefined }));
+    },
     [adminEmail]
   );
 
@@ -757,7 +785,7 @@ export const PortfolioStoreProvider: React.FC<{ children: React.ReactNode }> = (
         : [...data.projects, stamped];
       projects.sort((a, b) => a.displayOrder - b.displayOrder);
 
-      const sb = getSupabaseClient();
+      const sb = await getSupabaseClientAsync();
       if (sb) {
         const { error } = await sb.from('projects').upsert({
           id: stamped.id,
@@ -820,7 +848,7 @@ export const PortfolioStoreProvider: React.FC<{ children: React.ReactNode }> = (
       const guard = requireAdmin();
       if (guard) return guard;
       const target = data.projects.find((p) => p.id === id);
-      const sb = getSupabaseClient();
+      const sb = await getSupabaseClientAsync();
       if (sb) {
         const { error } = await sb.from('projects').delete().eq('id', id);
         if (error) return { ok: false, error: error.message };
@@ -851,7 +879,7 @@ export const PortfolioStoreProvider: React.FC<{ children: React.ReactNode }> = (
         : [...data.certifications, stamped];
       certifications.sort((a, b) => a.displayOrder - b.displayOrder);
 
-      const sb = getSupabaseClient();
+      const sb = await getSupabaseClientAsync();
       if (sb) {
         const { error } = await sb.from('certifications').upsert({
           id: stamped.id,
@@ -893,7 +921,7 @@ export const PortfolioStoreProvider: React.FC<{ children: React.ReactNode }> = (
       const guard = requireAdmin();
       if (guard) return guard;
       const target = data.certifications.find((c) => c.id === id);
-      const sb = getSupabaseClient();
+      const sb = await getSupabaseClientAsync();
       if (sb) {
         const { error } = await sb.from('certifications').delete().eq('id', id);
         if (error) return { ok: false, error: error.message };
@@ -1068,6 +1096,212 @@ export const PortfolioStoreProvider: React.FC<{ children: React.ReactNode }> = (
     [appendVersion, data, persistAndBroadcast, requireAdmin]
   );
 
+  const reorderItems = <T extends { id: string; displayOrder: number; updatedAt: string }>(
+    list: T[],
+    id: string,
+    direction: 'up' | 'down'
+  ): T[] | null => {
+    const sorted = [...list].sort((a, b) => a.displayOrder - b.displayOrder);
+    const idx = sorted.findIndex((item) => item.id === id);
+    if (idx < 0) return null;
+    const swapIdx = direction === 'up' ? idx - 1 : idx + 1;
+    if (swapIdx < 0 || swapIdx >= sorted.length) return null;
+    const copy = [...sorted];
+    [copy[idx], copy[swapIdx]] = [copy[swapIdx], copy[idx]];
+    const now = new Date().toISOString();
+    return copy.map((item, i) => ({ ...item, displayOrder: i + 1, updatedAt: now }));
+  };
+
+  const reorderProjects = useCallback(
+    async (id: string, direction: 'up' | 'down'): Promise<MutationResult> => {
+      const guard = requireAdmin();
+      if (guard) return guard;
+      const reordered = reorderItems(data.projects, id, direction);
+      if (!reordered) return { ok: true };
+      const next: PortfolioDataState = {
+        ...data,
+        projects: reordered,
+        versions: appendVersion(data, 'project', id, 'update', 'Réorganisation des projets'),
+      };
+      persistAndBroadcast(next, 'Ordre des projets synchronisé');
+      return { ok: true };
+    },
+    [appendVersion, data, persistAndBroadcast, requireAdmin]
+  );
+
+  const toggleArchiveProject = useCallback(
+    async (id: string): Promise<MutationResult> => {
+      const guard = requireAdmin();
+      if (guard) return guard;
+      const target = data.projects.find((p) => p.id === id);
+      if (!target) return { ok: false, error: 'Projet introuvable.' };
+      const nextStatus: ContentStatus = target.status === 'archived' ? 'published' : 'archived';
+      const now = new Date().toISOString();
+      const projects = data.projects.map((p) => (p.id === id ? { ...p, status: nextStatus, updatedAt: now } : p));
+      const next: PortfolioDataState = {
+        ...data,
+        projects,
+        versions: appendVersion(
+          data,
+          'project',
+          id,
+          nextStatus === 'archived' ? 'archive' : 'publish',
+          (nextStatus === 'archived' ? 'Archivage' : 'Restauration') + ' projet : ' + target.title.fr
+        ),
+      };
+      persistAndBroadcast(next, nextStatus === 'archived' ? 'Projet archivé' : 'Projet republié');
+      return { ok: true };
+    },
+    [appendVersion, data, persistAndBroadcast, requireAdmin]
+  );
+
+  const reorderCertifications = useCallback(
+    async (id: string, direction: 'up' | 'down'): Promise<MutationResult> => {
+      const guard = requireAdmin();
+      if (guard) return guard;
+      const reordered = reorderItems(data.certifications, id, direction);
+      if (!reordered) return { ok: true };
+      const next: PortfolioDataState = {
+        ...data,
+        certifications: reordered,
+        versions: appendVersion(data, 'certification', id, 'update', 'Réorganisation des certifications'),
+      };
+      persistAndBroadcast(next, 'Ordre des certifications synchronisé');
+      return { ok: true };
+    },
+    [appendVersion, data, persistAndBroadcast, requireAdmin]
+  );
+
+  const toggleArchiveCertification = useCallback(
+    async (id: string): Promise<MutationResult> => {
+      const guard = requireAdmin();
+      if (guard) return guard;
+      const target = data.certifications.find((c) => c.id === id);
+      if (!target) return { ok: false, error: 'Certification introuvable.' };
+      const nextStatus: ContentStatus = target.status === 'archived' ? 'published' : 'archived';
+      const now = new Date().toISOString();
+      const certifications = data.certifications.map((c) => (c.id === id ? { ...c, status: nextStatus, updatedAt: now } : c));
+      const next: PortfolioDataState = {
+        ...data,
+        certifications,
+        versions: appendVersion(
+          data,
+          'certification',
+          id,
+          nextStatus === 'archived' ? 'archive' : 'publish',
+          (nextStatus === 'archived' ? 'Archivage' : 'Restauration') + ' certification : ' + target.title.fr
+        ),
+      };
+      persistAndBroadcast(next, nextStatus === 'archived' ? 'Certification archivée' : 'Certification republiée');
+      return { ok: true };
+    },
+    [appendVersion, data, persistAndBroadcast, requireAdmin]
+  );
+
+  const reorderSkills = useCallback(
+    async (id: string, direction: 'up' | 'down'): Promise<MutationResult> => {
+      const guard = requireAdmin();
+      if (guard) return guard;
+      const reordered = reorderItems(data.skills, id, direction);
+      if (!reordered) return { ok: true };
+      const next: PortfolioDataState = {
+        ...data,
+        skills: reordered,
+        versions: appendVersion(data, 'skill', id, 'update', 'Réorganisation des compétences'),
+      };
+      persistAndBroadcast(next, 'Ordre des compétences synchronisé');
+      return { ok: true };
+    },
+    [appendVersion, data, persistAndBroadcast, requireAdmin]
+  );
+
+  const toggleArchiveSkill = useCallback(
+    async (id: string): Promise<MutationResult> => {
+      const guard = requireAdmin();
+      if (guard) return guard;
+      const target = data.skills.find((s) => s.id === id);
+      if (!target) return { ok: false, error: 'Compétence introuvable.' };
+      const nextStatus: ContentStatus = target.status === 'archived' ? 'published' : 'archived';
+      const now = new Date().toISOString();
+      const skills = data.skills.map((s) => (s.id === id ? { ...s, status: nextStatus, updatedAt: now } : s));
+      const next: PortfolioDataState = {
+        ...data,
+        skills,
+        versions: appendVersion(
+          data,
+          'skill',
+          id,
+          nextStatus === 'archived' ? 'archive' : 'publish',
+          (nextStatus === 'archived' ? 'Archivage' : 'Restauration') + ' compétence : ' + target.name.fr
+        ),
+      };
+      persistAndBroadcast(next, nextStatus === 'archived' ? 'Compétence archivée' : 'Compétence republiée');
+      return { ok: true };
+    },
+    [appendVersion, data, persistAndBroadcast, requireAdmin]
+  );
+
+  const reorderTimeline = useCallback(
+    async (id: string, direction: 'up' | 'down'): Promise<MutationResult> => {
+      const guard = requireAdmin();
+      if (guard) return guard;
+      const reordered = reorderItems(data.timeline, id, direction);
+      if (!reordered) return { ok: true };
+      const next: PortfolioDataState = {
+        ...data,
+        timeline: reordered,
+        versions: appendVersion(data, 'timeline', id, 'update', 'Réorganisation du parcours'),
+      };
+      persistAndBroadcast(next, 'Ordre du parcours synchronisé');
+      return { ok: true };
+    },
+    [appendVersion, data, persistAndBroadcast, requireAdmin]
+  );
+
+  const toggleArchiveTimeline = useCallback(
+    async (id: string): Promise<MutationResult> => {
+      const guard = requireAdmin();
+      if (guard) return guard;
+      const target = data.timeline.find((t) => t.id === id);
+      if (!target) return { ok: false, error: 'Étape introuvable.' };
+      const nextStatus: ContentStatus = target.status === 'archived' ? 'published' : 'archived';
+      const now = new Date().toISOString();
+      const timeline = data.timeline.map((t) => (t.id === id ? { ...t, status: nextStatus, updatedAt: now } : t));
+      const next: PortfolioDataState = {
+        ...data,
+        timeline,
+        versions: appendVersion(
+          data,
+          'timeline',
+          id,
+          nextStatus === 'archived' ? 'archive' : 'publish',
+          (nextStatus === 'archived' ? 'Archivage' : 'Restauration') + ' parcours : ' + target.title.fr
+        ),
+      };
+      persistAndBroadcast(next, nextStatus === 'archived' ? 'Étape archivée' : 'Étape republiée');
+      return { ok: true };
+    },
+    [appendVersion, data, persistAndBroadcast, requireAdmin]
+  );
+
+  const restoreVersion = useCallback(
+    async (versionId: string): Promise<MutationResult> => {
+      const guard = requireAdmin();
+      if (guard) return guard;
+      const entry = data.versions.find((v) => v.id === versionId);
+      if (!entry || !entry.snapshot) {
+        return { ok: false, error: 'Aucun instantané disponible pour cette entrée.' };
+      }
+      const restored: PortfolioDataState = {
+        ...entry.snapshot,
+        versions: appendVersion(data, 'system', versionId, 'restore', 'Restauration avant : ' + entry.summary),
+      };
+      persistAndBroadcast(restored, 'Version antérieure restaurée en direct');
+      return { ok: true };
+    },
+    [appendVersion, data, persistAndBroadcast, requireAdmin]
+  );
+
   const exportJsonBackup = useCallback(() => JSON.stringify(data, null, 2), [data]);
 
   const importJsonBackup = useCallback(
@@ -1173,6 +1407,15 @@ export const PortfolioStoreProvider: React.FC<{ children: React.ReactNode }> = (
     deleteAchievement,
     updateMissionProjects,
     updateSiteSettings,
+    reorderProjects,
+    toggleArchiveProject,
+    reorderCertifications,
+    toggleArchiveCertification,
+    reorderSkills,
+    toggleArchiveSkill,
+    reorderTimeline,
+    toggleArchiveTimeline,
+    restoreVersion,
     exportJsonBackup,
     importJsonBackup,
     resetToSeed,

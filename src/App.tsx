@@ -549,6 +549,12 @@ export default function App() {
 
   return (
     <div className="min-h-screen luxury-shell selection:bg-rosegold/25">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[200] focus:px-4 focus:py-2 focus:rounded-xl focus:bg-burgundy focus:text-ivory focus:text-xs focus:font-semibold focus:shadow-lg"
+      >
+        {lang === 'fr' ? 'Aller au contenu principal' : 'Skip to main content'}
+      </a>
       <Navbar
         lang={lang}
         theme={theme}
@@ -585,7 +591,7 @@ export default function App() {
           }}
         />
       ) : (
-        <main>
+        <main id="main-content">
           <Hero
             lang={lang}
             theme={theme}

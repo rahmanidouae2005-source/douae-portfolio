@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ArrowUpRight, Bookmark, CheckCircle2, MessageSquareHeart, Send, Star } from 'lucide-react';
-import { CASE_STUDIES, PROFILE } from '../data/portfolioData';
+import { usePortfolioStore } from '../store/PortfolioStore';
 import { Lang } from '../data/types';
 
 interface FeedbackPanelProps {
@@ -21,6 +21,8 @@ export const FeedbackPanel: React.FC<FeedbackPanelProps> = ({
   favoriteIds,
   onSelectProject,
 }) => {
+  const { data, publishedProjects: CASE_STUDIES } = usePortfolioStore();
+  const PROFILE = data.profile;
   const [ratings, setRatings] = useState<Record<string, number>>(() => {
     try {
       const raw = localStorage.getItem('dr-feedback-ratings');

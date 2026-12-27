@@ -1,21 +1,22 @@
-# Guide d'utilisation — DR Admin Studio
+# Guide d'Administration — DR Admin Studio (v9.0.0 RC)
 
-**DR Admin Studio** vous permet d'actualiser votre portfolio sans jamais modifier le code source.
+## Accès à l'espace administrateur
+- Ouvrir `https://rahmanidouae2005-source.github.io/douae-portfolio/#admin` (ou cliquer sur le bouton cadenas **Admin** dans la barre de navigation).
+- Dès l'ouverture, la page injecte automatiquement `<meta name="robots" content="noindex, nofollow">` afin que l'interface d'administration ne soit jamais indexée.
 
-## Accéder à l'administration
-- Cliquez sur **Admin** dans la barre de navigation, ou sur **DR Admin Studio** dans la section *DOUAE DIGITAL TWIN*, ou ouvrez directement l'URL avec `#admin`.
-- **Avec Supabase configuré** : connectez-vous avec votre email et mot de passe Supabase Auth.
-- **Sans Supabase (Mode local)** : le mode démo local permet de tester la synchronisation temps réel entre onglets de votre navigateur via `BroadcastChannel + localStorage`.
+## Deux modes de fonctionnement (clairement distingués)
+1. **Mode Local Sandbox (par défaut sans Supabase)** :
+   - Connexion en 1 clic sur le navigateur courant (`sessionStorage`).
+   - Sauvegarde dans `localStorage` et **synchronisation temps réel entre onglets** du même navigateur via `BroadcastChannel`.
+   - Aucun visiteur externe ne voit vos brouillons locaux.
+2. **Mode Supabase Cloud (lorsque `VITE_SUPABASE_URL` + `VITE_SUPABASE_ANON_KEY` sont configurés)** :
+   - Authentification email/mot de passe vérifiée par `public.admin_users` + politiques RLS strictes (`status = 'published'` seul visible au public).
+   - Synchronisation **multi-appareils temps réel** via Supabase Realtime.
 
-## Propagation simultanée (Single Source of Truth)
-Lorsque vous ajoutez, modifiez, publiez ou supprimez une **certification**, un **projet**, une **compétence** ou une information du **profil** :
-1. Les **compteurs** du Dashboard et de la carte *Digital Twin* s'actualisent immédiatement.
-2. La **timeline** et les sections dédiées se mettent à jour.
-3. Le **Mur des Certifications du Bureau Virtuel 3D** affiche la mise à jour en direct.
-4. Le **CV Dynamique ATS** intègre instantanément la modification (exportable en PDF via *Générer / Imprimer PDF*).
-5. **Ask Douae** répond immédiatement avec les nouvelles informations.
-6. Les visiteurs déjà connectés reçoivent les changements sans recharger la page.
-
-## Sauvegarde & Historique
-- L'onglet **Historique & Backup** conserve l'audit trail des modifications (`content_versions`).
-- Utilisez **Exporter JSON** pour conserver une sauvegarde complète ou **Importer et appliquer** pour restaurer un instantané.
+## Actions disponibles dans DR Admin Studio
+- **Ajouter / Modifier / Supprimer** : Projets, Certifications, Compétences, Parcours (Expériences & Formations), Profil, Distinctions, Liens Missions ↔ Projets.
+- **Archiver / Désarchiver en 1 clic** : Icône archive sur chaque projet, certification ou compétence — masque immédiatement l'élément du site public sans le supprimer.
+- **Réorganiser (Monter / Descendre)** : Flèches ↑ / ↓ pour ajuster l'ordre d'affichage en temps réel dans la galerie, le CV dynamique et le Digital Twin.
+- **Prévisualiser & Publier** : Contrôle du statut (`published`, `draft`, `archived`) et aperçu direct de l'apparence (3 thèmes + ambiance par défaut de la Tour 3D).
+- **Historique & Restauration en 1 clic** : Les 10 dernières modifications conservent un instantané complet restaurable en un clic dans l'onglet **Sauvegarde**.
+- **Exporter / Importer JSON & Réinitialiser** : Téléchargement d'une archive JSON complète de vos données et restauration possible à tout moment.

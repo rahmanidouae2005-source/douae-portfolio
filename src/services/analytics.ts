@@ -1,4 +1,4 @@
-import { getSupabaseClient } from './supabaseClient';
+import { getSupabaseClientAsync } from './supabaseClient';
 
 export type AnalyticsEventType =
   | 'visit'
@@ -72,7 +72,7 @@ function saveAndBroadcast(snapshot: AnalyticsSnapshot) {
   }
 }
 
-export function trackEvent(type: AnalyticsEventType, targetId?: string, meta?: Record<string, unknown>) {
+export async function trackEvent(type: AnalyticsEventType, targetId?: string, meta?: Record<string, unknown>) {
   const current = loadAnalytics();
   switch (type) {
     case 'visit':
@@ -103,7 +103,7 @@ export function trackEvent(type: AnalyticsEventType, targetId?: string, meta?: R
   current.lastUpdated = new Date().toISOString();
   saveAndBroadcast(current);
 
-  const sb = getSupabaseClient();
+  const sb = await getSupabaseClientAsync();
   if (sb) {
     void sb.from('analytics_events').insert({
       event_type: type,
@@ -113,7 +113,7 @@ export function trackEvent(type: AnalyticsEventType, targetId?: string, meta?: R
   }
 }
 
-export function recordFeedbackMessage(message: string, role?: string) {
+export async function recordFeedbackMessage(message: string, role?: string) {
   const current = loadAnalytics();
   current.feedbackMessages = [
     { id: 'fb-' + Date.now(), message, role, createdAt: new Date().toISOString() },
@@ -123,7 +123,7 @@ export function recordFeedbackMessage(message: string, role?: string) {
   current.lastUpdated = new Date().toISOString();
   saveAndBroadcast(current);
 
-  const sb = getSupabaseClient();
+  const sb = await getSupabaseClientAsync();
   if (sb) {
     void sb.from('visitor_feedback').insert({ message, visitor_role: role || null });
   }

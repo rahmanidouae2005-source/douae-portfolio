@@ -16,7 +16,7 @@ import {
   FINANCIAL_QUIZ,
   RISK_CASE_ITEMS,
 } from '../data/v2Data';
-import { CASE_STUDIES } from '../data/portfolioData';
+import { usePortfolioStore } from '../store/PortfolioStore';
 import { Lang } from '../data/types';
 
 type ChallengeTab = 'portfolio' | 'crisis' | 'risk' | 'quiz';
@@ -38,8 +38,8 @@ interface AssetClass {
 }
 
 const ASSETS: AssetClass[] = [
-  { id: 'bdt', name: { fr: 'Bons du Trésor (BDT)', en: 'Treasury Bonds (BDT)' }, expectedReturn: 0.036, volatility: 0.032, color: '#22D3EE' },
-  { id: 'masi', name: { fr: 'Actions MASI', en: 'MASI Equities' }, expectedReturn: 0.088, volatility: 0.145, color: '#818CF8' },
+  { id: 'bdt', name: { fr: 'Bons du Trésor (BDT)', en: 'Treasury Bonds (BDT)' }, expectedReturn: 0.036, volatility: 0.032, color: '#E88DB2' },
+  { id: 'masi', name: { fr: 'Actions MASI', en: 'MASI Equities' }, expectedReturn: 0.088, volatility: 0.145, color: '#D9B78C' },
   { id: 'intl', name: { fr: 'Actions Internationales', en: 'Global Equities' }, expectedReturn: 0.105, volatility: 0.185, color: '#38BDF8' },
   { id: 'mon', name: { fr: 'OPCVM Monétaire', en: 'Money Market Fund' }, expectedReturn: 0.028, volatility: 0.009, color: '#34D399' },
   { id: 'opci', name: { fr: 'Immobilier / OPCI', en: 'Real Estate / OPCI' }, expectedReturn: 0.064, volatility: 0.085, color: '#F59E0B' },
@@ -64,6 +64,7 @@ export const FinancialChallenge: React.FC<FinancialChallengeProps> = ({
   onCompleteChallenge,
   onCompleteQuiz,
 }) => {
+  const { publishedProjects: CASE_STUDIES } = usePortfolioStore();
   const [tab, setTab] = useState<ChallengeTab>(initialTab);
   const [completedTabs, setCompletedTabs] = useState<Record<ChallengeTab, boolean>>({
     portfolio: false,
@@ -429,10 +430,10 @@ export const FinancialChallenge: React.FC<FinancialChallengeProps> = ({
                     <line x1="36" y1="156" x2="376" y2="156" stroke="currentColor" className="text-slate-300 dark:text-slate-700" strokeWidth="1" />
                     <path d={linePath(portfolioStats.bull)} fill="none" stroke="#34D399" strokeWidth="1.5" strokeDasharray="4 4" />
                     <path d={linePath(portfolioStats.bear)} fill="none" stroke="#F87171" strokeWidth="1.5" strokeDasharray="4 4" />
-                    <path d={linePath(portfolioStats.median)} fill="none" stroke="#22D3EE" strokeWidth="2.8" />
+                    <path d={linePath(portfolioStats.median)} fill="none" stroke="#E88DB2" strokeWidth="2.8" />
                     {portfolioStats.median.map((v, i) => (
                       <g key={i}>
-                        <circle cx={toX(i)} cy={toY(v)} r="3.5" fill="#22D3EE" />
+                        <circle cx={toX(i)} cy={toY(v)} r="3.5" fill="#E88DB2" />
                         <text x={toX(i)} y="172" textAnchor="middle" className="fill-slate-500 text-[9px] font-mono">
                           A{i}
                         </text>
