@@ -24,7 +24,23 @@ import { RecruiterMode } from './components/RecruiterMode';
 import { CommandPalette } from './components/CommandPalette';
 import { LocalAssistant } from './components/LocalAssistant';
 import { PortfolioPassport } from './components/PortfolioPassport';
+import { XpHud } from './components/XpHud';
+import {
+  ArcadeSettings,
+  BadgeId,
+  GameId,
+  GamificationState,
+  VAULT_FRAGMENTS,
+  VaultFragmentId,
+  getLevelInfo,
+  loadGamificationState,
+  resetGamificationState,
+  saveGamificationState,
+} from './utils/gamification';
+import { playSuccess, playVaultUnlock, triggerHaptic } from './utils/soundFx';
 
+const FinancialArcade = lazy(() => import('./components/FinancialArcade'));
+const SecretVault = lazy(() => import('./components/SecretVault'));
 const FinancialChallenge = lazy(() => import('./components/FinancialChallenge'));
 const FinancialLab = lazy(() =>
   import('./components/FinancialLab').then((m) => ({ default: m.FinancialLab }))
@@ -36,6 +52,7 @@ gsap.registerPlugin(ScrollTrigger);
 
 const DEFAULT_ORDER: SectionKey[] = [
   'dashboard',
+  'arcade',
   'challenge',
   'projects',
   'skills',
@@ -61,6 +78,118 @@ export default function App() {
   const [commandOpen, setCommandOpen] = useState(false);
   const [passportOpen, setPassportOpen] = useState(false);
   const [terminalOpen, setTerminalOpen] = useState(false);
+  const [xpHudOpen, setXpHudOpen] = useState(false);
+  const [vaultOpen, setVaultOpen] = useState(false);
+  const [gamification, setGamification] = useState<GamificationState>(() => loadGamificationState());
+  const [xpToast, setXpToast] = useState<string | null>(null);
+
+  const showToast = useCallback((msg: string) => {
+    setXpToast(msg);
+    window.setTimeout(() => setXpToast((cur) => (cur === msg ? null : cur)), 3200);
+  }, []);
+
+  const updateGamification = useCallback((updater: (prev: GamificationState) => GamificationState) => {
+    setGamification((prev) => {
+      const next = updater(prev);
+      saveGamificationState(next);
+      return next;
+    });
+  }, []);
+
+  const awardOnce = useCallback(
+    (key: string, amount: number, label: string, badge?: BadgeId) => {
+      updateGamification((prev) => {
+        if (prev.awardedKeys.includes(key)) return prev;
+        const badges = badge && !prev.badges.includes(badge) ? [...prev.badges, badge] : prev.badges;
+        showToast(`+${amount} XP · ${label}`);
+        return {
+          ...prev,
+          xp: prev.xp + amount,
+          awardedKeys: [...prev.awardedKeys, key],
+          badges,
+        };
+      });
+    },
+    [updateGamification, showToast]
+  );
+
+  const handleUpdateArcadeSettings = useCallback(
+    (patch: Partial<ArcadeSettings>) => {
+      updateGamification((prev) => ({
+        ...prev,
+        settings: { ...prev.settings, ...patch },
+      }));
+    },
+    [updateGamification]
+  );
+
+  const handleCollectFragment = useCallback(
+    (id: VaultFragmentId) => {
+      updateGamification((prev) => {
+        if (prev.vaultFragments.includes(id)) {
+          setVaultOpen(true);
+          return prev;
+        }
+        const nextFrags = [...prev.vaultFragments, id];
+        const allDone = nextFrags.length >= VAULT_FRAGMENTS.length;
+        const bonus = allDone ? 125 : 25;
+        const badges = allDone && !prev.badges.includes('vault-breaker') ? [...prev.badges, 'vault-breaker' as BadgeId] : prev.badges;
+        if (allDone) {
+          playVaultUnlock(prev.settings.soundEnabled);
+          triggerHaptic(prev.settings.hapticEnabled, [30, 40, 60]);
+          showToast(lang === 'fr' ? '+125 XP · Coffre Numérique 3D déverrouillé !' : '+125 XP · 3D Secret Vault Unlocked!');
+          setTimeout(() => setVaultOpen(true), 250);
+        } else {
+          playSuccess(prev.settings.soundEnabled);
+          triggerHaptic(prev.settings.hapticEnabled, 18);
+          showToast(`+25 XP · Fragment ${id} (${nextFrags.length}/${VAULT_FRAGMENTS.length})`);
+        }
+        return {
+          ...prev,
+          xp: prev.xp + bonus,
+          vaultFragments: nextFrags,
+          badges,
+        };
+      });
+    },
+    [updateGamification, showToast, lang]
+  );
+
+  const handleGameComplete = useCallback(
+    (gameId: GameId, result: { score: number; xp: number; won: boolean }) => {
+      const badgeMap: Record<GameId, BadgeId> = {
+        'escape-room': 'escape-survivor',
+        'fraud-detective': 'fraud-hunter',
+        'trading-battle': 'risk-trader',
+        'financial-genius': 'financial-genius',
+      };
+      updateGamification((prev) => {
+        const prevBest = prev.bestScores[gameId] || 0;
+        const completedGames = prev.completedGames.includes(gameId)
+          ? prev.completedGames
+          : [...prev.completedGames, gameId];
+        const b = badgeMap[gameId];
+        const badges = result.won && !prev.badges.includes(b) ? [...prev.badges, b] : prev.badges;
+        showToast(`+${result.xp} XP · ${gameId} (${result.score}/100)`);
+        return {
+          ...prev,
+          xp: prev.xp + result.xp,
+          completedGames,
+          bestScores: { ...prev.bestScores, [gameId]: Math.max(prevBest, result.score) },
+          badges,
+        };
+      });
+    },
+    [updateGamification, showToast]
+  );
+
+  const handleResetGamification = useCallback(() => {
+    const fresh = resetGamificationState();
+    setGamification(fresh);
+    showToast(lang === 'fr' ? 'Progression XP réinitialisée' : 'XP progress reset');
+  }, [showToast, lang]);
+
+  const levelInfo = useMemo(() => getLevelInfo(gamification.xp), [gamification.xp]);
   const [progress, setProgress] = useState(0);
 
   // Detect ?session=XXXX#live on load
@@ -223,6 +352,7 @@ export default function App() {
       setSelectedProjectId(projectId);
       if (projectId) {
         unlockMilestone('project');
+        awardOnce(`proj-${projectId}`, 15, lang === 'fr' ? 'Étude de cas explorée' : 'Case study explored', 'portfolio-scout');
         if (viewMode === 'recruiter') setViewMode('immersive');
       }
     },
@@ -239,7 +369,32 @@ export default function App() {
   const renderSection = (key: SectionKey) => {
     switch (key) {
       case 'dashboard':
-        return <IntelligenceDashboard key="dashboard" lang={lang} onSelectProject={(id) => openProject(id)} />;
+        return (
+          <IntelligenceDashboard
+            key="dashboard"
+            lang={lang}
+            onSelectProject={(id) => openProject(id)}
+            collectedFragments={gamification.vaultFragments}
+            onCollectFragment={handleCollectFragment}
+          />
+        );
+      case 'arcade':
+        return (
+          <Suspense
+            key="arcade"
+            fallback={<div className="py-20 text-center text-xs text-slate-500">Loading DR — Financial Arcade...</div>}
+          >
+            <FinancialArcade
+              lang={lang}
+              gamification={gamification}
+              onUpdateSettings={handleUpdateArcadeSettings}
+              onGameComplete={handleGameComplete}
+              onCollectFragment={handleCollectFragment}
+              onOpenVault={() => setVaultOpen(true)}
+              onSelectProject={(id) => openProject(id)}
+            />
+          </Suspense>
+        );
       case 'challenge':
         return (
           <Suspense
@@ -265,7 +420,12 @@ export default function App() {
             recommendedProjectIds={activeProfileConfig?.recommendedProjects || []}
             favoriteIds={favoriteIds}
             onToggleFavorite={toggleFavorite}
-            onSandboxInteract={() => unlockMilestone('sandbox')}
+            onSandboxInteract={() => {
+              unlockMilestone('sandbox');
+              awardOnce('sandbox-any', 20, lang === 'fr' ? 'Sandbox projet testé' : 'Project sandbox tested');
+            }}
+            collectedFragments={gamification.vaultFragments}
+            onCollectFragment={handleCollectFragment}
           />
         );
       case 'skills':
@@ -274,7 +434,12 @@ export default function App() {
             key="skills"
             lang={lang}
             onSelectProject={(id) => openProject(id)}
-            onExploreSkill={() => unlockMilestone('skill')}
+            onExploreSkill={() => {
+              unlockMilestone('skill');
+              awardOnce('skill-any', 15, lang === 'fr' ? 'Compétence explorée' : 'Skill explored');
+            }}
+            collectedFragments={gamification.vaultFragments}
+            onCollectFragment={handleCollectFragment}
           />
         );
       case 'lab':
@@ -297,6 +462,8 @@ export default function App() {
             key="timeline"
             lang={lang}
             onSelectProject={(id) => openProject(id)}
+            collectedFragments={gamification.vaultFragments}
+            onCollectFragment={handleCollectFragment}
           />
         );
       case 'feedback':
@@ -334,6 +501,12 @@ export default function App() {
         onOpenJourney={() => setJourneyOpen(true)}
         onOpenPassport={() => setPassportOpen(true)}
         onOpenLive={() => setLiveOpen(true)}
+        xp={gamification.xp}
+        levelRank={levelInfo.current.rank}
+        vaultCount={gamification.vaultFragments.length}
+        vaultTotal={VAULT_FRAGMENTS.length}
+        onOpenXp={() => setXpHudOpen(true)}
+        onOpenVault={() => setVaultOpen(true)}
       />
 
       {viewMode === 'recruiter' ? (
@@ -405,7 +578,41 @@ export default function App() {
           setTerminalOpen(true);
           unlockMilestone('assistant');
         }}
+        onOpenVault={() => setVaultOpen(true)}
+        onOpenXp={() => setXpHudOpen(true)}
       />
+
+      <XpHud
+        open={xpHudOpen}
+        onClose={() => setXpHudOpen(false)}
+        lang={lang}
+        state={gamification}
+        onUpdateSettings={handleUpdateArcadeSettings}
+        onReset={handleResetGamification}
+        onOpenVault={() => setVaultOpen(true)}
+        onNavigate={navigateTo}
+      />
+
+      {vaultOpen && (
+        <Suspense fallback={null}>
+          <SecretVault
+            open={vaultOpen}
+            onClose={() => setVaultOpen(false)}
+            lang={lang}
+            collectedFragments={gamification.vaultFragments}
+            onNavigate={navigateTo}
+          />
+        </Suspense>
+      )}
+
+      {xpToast && (
+        <div
+          role="status"
+          className="fixed bottom-5 left-5 z-[85] px-4 py-2.5 rounded-xl border border-cyan-500/40 bg-slate-950/95 text-cyan-300 text-xs font-mono shadow-xl backdrop-blur-md"
+        >
+          {xpToast}
+        </div>
+      )}
 
       <LocalAssistant
         lang={lang}

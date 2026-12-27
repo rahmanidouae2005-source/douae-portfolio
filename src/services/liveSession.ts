@@ -9,6 +9,12 @@ export interface LiveQuestion {
   createdAt: number;
 }
 
+export interface LiveParticipant {
+  name: string;
+  score: number;
+  votes: number;
+}
+
 export interface LiveSessionState {
   code: string;
   slideIndex: number;
@@ -16,6 +22,8 @@ export interface LiveSessionState {
   revealed: boolean;
   qaEnabled: boolean;
   votes: Record<string, Record<string, number>>; // slideId -> optionId -> count
+  participants?: Record<string, LiveParticipant>;
+  timerEndsAt?: number | null;
   questions: LiveQuestion[];
   updatedAt: number;
 }
@@ -55,6 +63,8 @@ export function createInitialSessionState(code: string): LiveSessionState {
     revealed: false,
     qaEnabled: true,
     votes: {},
+    participants: {},
+    timerEndsAt: null,
     questions: [],
     updatedAt: Date.now(),
   };
@@ -118,15 +128,29 @@ export async function saveSessionState(state: LiveSessionState): Promise<LiveSes
 export async function recordVote(
   code: string,
   slideId: string,
-  optionId: string
+  optionId: string,
+  pseudonym?: string,
+  pointsDelta = 0
 ): Promise<LiveSessionState> {
   const current = await fetchSessionState(code);
   if (current.locked) return current;
   const slideVotes = { ...(current.votes[slideId] || {}) };
   slideVotes[optionId] = (slideVotes[optionId] || 0) + 1;
+  const participants = { ...(current.participants || {}) };
+  const cleanName = (pseudonym || '').trim().slice(0, 28);
+  if (cleanName) {
+    const key = cleanName.toLowerCase();
+    const prev = participants[key] || { name: cleanName, score: 0, votes: 0 };
+    participants[key] = {
+      name: cleanName,
+      score: prev.score + pointsDelta,
+      votes: prev.votes + 1,
+    };
+  }
   return saveSessionState({
     ...current,
     votes: { ...current.votes, [slideId]: slideVotes },
+    participants,
   });
 }
 

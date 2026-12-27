@@ -3,6 +3,8 @@ import {
   Briefcase,
   Command,
   Compass,
+  Gamepad2,
+  KeyRound,
   Menu,
   Moon,
   Radio,
@@ -22,6 +24,10 @@ interface NavbarProps {
   visitorProfile: VisitorProfileId | null;
   passportCount: number;
   passportTotal: number;
+  xp: number;
+  levelRank: number;
+  vaultCount: number;
+  vaultTotal: number;
   onToggleLang: () => void;
   onToggleTheme: () => void;
   onToggleViewMode: () => void;
@@ -29,6 +35,8 @@ interface NavbarProps {
   onOpenJourney: () => void;
   onOpenPassport: () => void;
   onOpenLive: () => void;
+  onOpenXp: () => void;
+  onOpenVault: () => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -39,6 +47,10 @@ export const Navbar: React.FC<NavbarProps> = ({
   visitorProfile,
   passportCount,
   passportTotal,
+  xp,
+  levelRank,
+  vaultCount,
+  vaultTotal,
   onToggleLang,
   onToggleTheme,
   onToggleViewMode,
@@ -46,10 +58,13 @@ export const Navbar: React.FC<NavbarProps> = ({
   onOpenJourney,
   onOpenPassport,
   onOpenLive,
+  onOpenXp,
+  onOpenVault,
 }) => {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const navLinks = [
+    { href: '#arcade', label: 'Arcade' },
     { href: '#challenge', label: lang === 'fr' ? 'Défis' : 'Challenge' },
     { href: '#projects', label: lang === 'fr' ? 'Projets' : 'Projects' },
     { href: '#skills', label: lang === 'fr' ? 'Compétences' : 'Skills' },
@@ -103,6 +118,31 @@ export const Navbar: React.FC<NavbarProps> = ({
           >
             <UserCheck className="w-3.5 h-3.5 text-cyan-400" />
             <span>{activeProfileLabel}</span>
+          </button>
+
+          {/* XP Level Pill */}
+          <button
+            type="button"
+            data-testid="navbar-xp-btn"
+            onClick={onOpenXp}
+            className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg border border-amber-500/35 bg-amber-500/10 text-[11px] font-mono font-semibold text-amber-700 dark:text-amber-300 hover:bg-amber-500/20 transition"
+            title={lang === 'fr' ? 'Progression XP & Badges' : 'XP Progression & Badges'}
+          >
+            <Gamepad2 className="w-3.5 h-3.5" />
+            <span>L{levelRank}</span>
+            <span className="hidden md:inline">· {xp} XP</span>
+          </button>
+
+          {/* Secret Vault Pill */}
+          <button
+            type="button"
+            data-testid="navbar-vault-btn"
+            onClick={onOpenVault}
+            className="hidden sm:inline-flex items-center gap-1 px-2 py-1.5 rounded-lg border border-fuchsia-500/35 bg-fuchsia-500/10 text-[11px] font-mono font-semibold text-fuchsia-700 dark:text-fuchsia-300 hover:bg-fuchsia-500/20 transition"
+            title="Unlock My Portfolio — Secret Vault"
+          >
+            <KeyRound className="w-3.5 h-3.5" />
+            <span>{vaultCount}/{vaultTotal}</span>
           </button>
 
           {/* Portfolio Passport Pill */}

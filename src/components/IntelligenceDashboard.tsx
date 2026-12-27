@@ -7,15 +7,21 @@ import {
   SKILL_DOMAINS,
 } from '../data/portfolioData';
 import { DomainId, Lang } from '../data/types';
+import { VaultFragmentId } from '../utils/gamification';
+import { VaultFragmentTrigger } from './VaultFragmentTrigger';
 
 interface IntelligenceDashboardProps {
   lang: Lang;
   onSelectProject: (id: string) => void;
+  collectedFragments?: VaultFragmentId[];
+  onCollectFragment?: (id: VaultFragmentId) => void;
 }
 
 export const IntelligenceDashboard: React.FC<IntelligenceDashboardProps> = ({
   lang,
   onSelectProject,
+  collectedFragments = [],
+  onCollectFragment,
 }) => {
   const [activeDomain, setActiveDomain] = useState<DomainId | 'all'>('all');
 
@@ -64,6 +70,7 @@ export const IntelligenceDashboard: React.FC<IntelligenceDashboardProps> = ({
             <p className="font-mono text-xs uppercase tracking-[0.2em] text-cyan-600 dark:text-cyan-400">
               {lang === 'fr' ? '01 · Tableau de bord analytique' : '01 · Analytical Overview'}
             </p>
+            {onCollectFragment && <div className="mt-2"><VaultFragmentTrigger fragmentId="SIGMA-01" code="Σ-01" collected={collectedFragments.includes('SIGMA-01')} lang={lang} onCollect={onCollectFragment} /></div>}
             <h2 className="font-display text-3xl sm:text-4xl font-bold text-slate-950 dark:text-white mt-1">
               {lang === 'fr' ? 'Professional Intelligence Dashboard' : 'Professional Intelligence Dashboard'}
             </h2>

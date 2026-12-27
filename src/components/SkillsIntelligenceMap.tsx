@@ -7,11 +7,15 @@ import {
   SKILL_NODES,
 } from '../data/portfolioData';
 import { DomainId, Lang } from '../data/types';
+import { VaultFragmentId } from '../utils/gamification';
+import { VaultFragmentTrigger } from './VaultFragmentTrigger';
 
 interface SkillsIntelligenceMapProps {
   lang: Lang;
   onSelectProject: (id: string) => void;
   onExploreSkill?: () => void;
+  collectedFragments?: VaultFragmentId[];
+  onCollectFragment?: (id: VaultFragmentId) => void;
 }
 
 // Fixed constellation coordinates for the 8 authentic skill nodes
@@ -46,6 +50,8 @@ export const SkillsIntelligenceMap: React.FC<SkillsIntelligenceMapProps> = ({
   lang,
   onSelectProject,
   onExploreSkill,
+  collectedFragments = [],
+  onCollectFragment,
 }) => {
   const [activeDomain, setActiveDomain] = useState<DomainId | 'all'>('all');
   const [search, setSearch] = useState('');
@@ -110,6 +116,7 @@ export const SkillsIntelligenceMap: React.FC<SkillsIntelligenceMapProps> = ({
             <h2 className="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white">
               {lang === 'fr' ? 'Constellation des Compétences & Preuves' : 'Skills Constellation & Verified Evidence'}
             </h2>
+            {onCollectFragment && <div className="mt-2"><VaultFragmentTrigger fragmentId="GLM-03" code="λ-03" collected={collectedFragments.includes('GLM-03')} lang={lang} onCollect={onCollectFragment} /></div>}
             <p className="mt-2 text-sm sm:text-base text-slate-600 dark:text-slate-400 max-w-2xl">
               {lang === 'fr'
                 ? 'Cliquez sur un nœud du réseau pour éclairer les compétences liées, les outils mobilisés, les certifications et les études de cas associées.'

@@ -7,15 +7,21 @@ import {
   TIMELINE_STEPS,
 } from '../data/portfolioData';
 import { Lang } from '../data/types';
+import { VaultFragmentId } from '../utils/gamification';
+import { VaultFragmentTrigger } from './VaultFragmentTrigger';
 
 interface AcademicTimelineProps {
   lang: Lang;
   onSelectProject: (id: string) => void;
+  collectedFragments?: VaultFragmentId[];
+  onCollectFragment?: (id: VaultFragmentId) => void;
 }
 
 export const AcademicTimeline: React.FC<AcademicTimelineProps> = ({
   lang,
   onSelectProject,
+  collectedFragments = [],
+  onCollectFragment,
 }) => {
   const [catFilter, setCatFilter] = useState<'all' | 'education' | 'internship' | 'distinction'>('all');
 
@@ -35,6 +41,7 @@ export const AcademicTimeline: React.FC<AcademicTimelineProps> = ({
             <h2 className="font-display text-3xl sm:text-4xl font-bold text-slate-950 dark:text-white mt-1">
               {lang === 'fr' ? 'Parcours Académique & Professionnel' : 'Academic & Career Timeline'}
             </h2>
+            {onCollectFragment && <div className="mt-2"><VaultFragmentTrigger fragmentId="FMA-04" code="★-04" collected={collectedFragments.includes('FMA-04')} lang={lang} onCollect={onCollectFragment} /></div>}
           </div>
 
           <div className="flex flex-wrap gap-1.5">

@@ -12,6 +12,8 @@ import {
 } from 'lucide-react';
 import { CASE_STUDIES, SKILL_DOMAINS } from '../data/portfolioData';
 import { CaseStudy, DomainId, Lang } from '../data/types';
+import { VaultFragmentId } from '../utils/gamification';
+import { VaultFragmentTrigger } from './VaultFragmentTrigger';
 
 interface ProjectIntelligenceCenterProps {
   lang: Lang;
@@ -21,6 +23,8 @@ interface ProjectIntelligenceCenterProps {
   favoriteIds: string[];
   onToggleFavorite: (id: string) => void;
   onSandboxInteract?: () => void;
+  collectedFragments?: VaultFragmentId[];
+  onCollectFragment?: (id: VaultFragmentId) => void;
 }
 
 const ProjectSandbox: React.FC<{
@@ -185,6 +189,8 @@ export const ProjectIntelligenceCenter: React.FC<ProjectIntelligenceCenterProps>
   favoriteIds,
   onToggleFavorite,
   onSandboxInteract,
+  collectedFragments = [],
+  onCollectFragment,
 }) => {
   const [query, setQuery] = useState('');
   const [kindFilter, setKindFilter] = useState<'all' | 'internship' | 'project' | 'favorites'>('all');
@@ -254,6 +260,7 @@ export const ProjectIntelligenceCenter: React.FC<ProjectIntelligenceCenterProps>
             <h2 className="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white">
               {lang === 'fr' ? 'Stages & Projets — Études de cas & Sandboxes' : 'Internships & Projects — Case Studies & Sandboxes'}
             </h2>
+            {onCollectFragment && <div className="mt-2"><VaultFragmentTrigger fragmentId="CAPM-02" code="β-02" collected={collectedFragments.includes('CAPM-02')} lang={lang} onCollect={onCollectFragment} /></div>}
             <p className="mt-2 text-sm sm:text-base text-slate-600 dark:text-slate-400 max-w-2xl">
               {lang === 'fr'
                 ? 'Chaque réalisation inclut une étude de cas structurée en 10 sections et un mode « Explore the Project Yourself » pour manipuler les concepts.'

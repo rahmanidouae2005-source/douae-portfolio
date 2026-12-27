@@ -6,6 +6,8 @@ import {
   Download,
   FlaskConical,
   FolderKanban,
+  Gamepad2,
+  KeyRound,
   Languages,
   Layers,
   Moon,
@@ -35,6 +37,8 @@ interface CommandPaletteProps {
   onOpenPassport: () => void;
   onOpenLive: () => void;
   onOpenTerminal: () => void;
+  onOpenVault: () => void;
+  onOpenXp: () => void;
 }
 
 export const CommandPalette: React.FC<CommandPaletteProps> = ({
@@ -52,6 +56,8 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   onOpenPassport,
   onOpenLive,
   onOpenTerminal,
+  onOpenVault,
+  onOpenXp,
 }) => {
   const [query, setQuery] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
@@ -70,6 +76,36 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
 
   const allItems = useMemo(() => {
     const nav = [
+      {
+        id: 'nav-arcade',
+        group: 'Arcade V3',
+        label: lang === 'fr' ? 'DR — Financial Arcade (4 Jeux Interactifs)' : 'DR — Financial Arcade (4 Playable Games)',
+        icon: <Gamepad2 className="w-4 h-4 text-cyan-400" />,
+        run: () => {
+          onNavigate('arcade');
+          onClose();
+        },
+      },
+      {
+        id: 'nav-vault',
+        group: 'Arcade V3',
+        label: lang === 'fr' ? 'Unlock My Portfolio — Coffre Numérique 3D' : 'Unlock My Portfolio — 3D Secret Vault',
+        icon: <KeyRound className="w-4 h-4 text-fuchsia-400" />,
+        run: () => {
+          onClose();
+          onOpenVault();
+        },
+      },
+      {
+        id: 'nav-xp',
+        group: 'Arcade V3',
+        label: lang === 'fr' ? 'Tableau XP, Niveaux & Badges' : 'XP Progression, Levels & Badges',
+        icon: <Sparkles className="w-4 h-4 text-amber-400" />,
+        run: () => {
+          onClose();
+          onOpenXp();
+        },
+      },
       {
         id: 'nav-challenge',
         group: 'Navigation',

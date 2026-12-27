@@ -61,6 +61,19 @@ export const LocalAssistant: React.FC<LocalAssistantProps> = ({
   const answerQuestion = (qRaw: string): ChatMsg => {
     const q = qRaw.toLowerCase();
 
+    if (q.includes('arcade') || q.includes('jeu') || q.includes('game') || q.includes('escape') || q.includes('fraud') || q.includes('trading') || q.includes('genius') || q.includes('coffre') || q.includes('vault') || q.includes('secret')) {
+      return {
+        role: 'assistant',
+        text:
+          lang === 'fr'
+            ? 'DR — Financial Arcade propose 4 expériences jouables (Financial Escape Room, The Fraud Detective, Trading Battle 100 000 MAD, Financial Genius) ainsi que le jeu secret Unlock My Portfolio (5 fragments cachés ouvrant la Surface de Risque Actuariel 3D) et un système XP à 5 niveaux.'
+            : 'DR — Financial Arcade features 4 playable financial games (Financial Escape Room, The Fraud Detective, 100,000 MAD Trading Battle, Financial Genius), the hidden Unlock My Portfolio vault (5 fragments unlocking a 3D Actuarial Risk Surface), and a 5-level XP progression system.',
+        actions: [
+          { label: 'DR — Financial Arcade', run: () => onNavigate('arcade') },
+        ],
+      };
+    }
+
     if (q.includes('quant') || q.includes('ipo') || q.includes('cash') || q.includes('capm') || q.includes('modèl') || q.includes('model')) {
       return {
         role: 'assistant',

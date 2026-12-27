@@ -41,6 +41,7 @@ interface LiveSlide {
   title: { fr: string; en: string };
   prompt: { fr: string; en: string };
   options?: { id: string; label: { fr: string; en: string } }[];
+  correctOptionId?: string;
   analysis: { fr: string; en: string };
 }
 
@@ -95,6 +96,46 @@ const SLIDES: LiveSlide[] = [
     },
   },
   {
+    id: 'slide-arcade-crisis',
+    kind: 'poll',
+    badge: { fr: 'Arcade Live · Vote de Crise CFO', en: 'Arcade Live · CFO Crisis Vote' },
+    title: { fr: 'Atlas Industries SA : crise de liquidité à J-30', en: 'Atlas Industries SA: D-30 Liquidity Squeeze' },
+    prompt: {
+      fr: 'Vote collectif chronométré : 310 k MAD sont bloqués en créances >90j et une échéance de 180 k MAD arrive. Quel levier activez-vous en priorité ?',
+      en: 'Timed collective vote: 310k MAD is trapped in >90d receivables with 180k MAD due soon. Which lever do you trigger first?',
+    },
+    correctOptionId: 'factoring-bfr',
+    options: [
+      { id: 'factoring-bfr', label: { fr: 'Affacturage partiel des créances + gel du CapEx non critique', en: 'Partial receivables factoring + freeze non-core CapEx' } },
+      { id: 'special-div', label: { fr: 'Verser un dividende exceptionnel pour rassurer les actionnaires', en: 'Pay a special dividend to reassure shareholders' } },
+      { id: 'wait-cash', label: { fr: 'Attendre le trimestre suivant sans ajuster le BFR', en: 'Wait until next quarter without touching working capital' } },
+    ],
+    analysis: {
+      fr: 'Réponse optimale (Mission: Survival) : l’affacturage partiel + gel CapEx libère rapidement le cash sans dégrader durablement la solvabilité.',
+      en: 'Optimal response (Mission: Survival): partial factoring + CapEx freeze unlocks fast liquidity without hurting long-term solvency.',
+    },
+  },
+  {
+    id: 'slide-arcade-genius',
+    kind: 'quiz',
+    badge: { fr: 'Arcade Live · Collective Financial Genius', en: 'Arcade Live · Collective Financial Genius' },
+    title: { fr: 'Défi Collectif : Contrôle Interne & Fraude', en: 'Collective Challenge: Internal Control & Fraud' },
+    prompt: {
+      fr: 'Entrez votre pseudonyme (facultatif) et votez : quel contrôle bloque le plus efficacement une fraude au faux changement de RIB ?',
+      en: 'Enter your pseudonym (optional) and vote: which control best blocks a spoofed vendor IBAN-change fraud?',
+    },
+    correctOptionId: 'callback-sod',
+    options: [
+      { id: 'callback-sod', label: { fr: 'Contre-appel indépendant sur numéro certifié + séparation des tâches', en: 'Independent callback on verified number + segregation of duties' } },
+      { id: 'reply-email', label: { fr: 'Répondre au même e-mail pour demander confirmation', en: 'Reply to the same email asking for confirmation' } },
+      { id: 'raise-limit', label: { fr: 'Augmenter le plafond de virement automatique', en: 'Increase the automatic wire transfer limit' } },
+    ],
+    analysis: {
+      fr: 'Réponse exacte (The Fraud Detective) : un contre-appel hors-bande sur un numéro pré-certifié + validation indépendante DAF neutralise l’usurpation.',
+      en: 'Correct answer (The Fraud Detective): out-of-band callback on a pre-verified number + independent CFO approval neutralizes spoofing.',
+    },
+  },
+  {
     id: 'slide-qa',
     kind: 'qa',
     badge: { fr: 'Questions Anonymes & Conclusion', en: 'Anonymous Q&A & Closing' },
@@ -117,6 +158,14 @@ export const LivePresentationMode: React.FC<LivePresentationModeProps> = ({
   const [state, setState] = useState<LiveSessionState>(() => createInitialSessionState(sessionCode));
   const [role, setRole] = useState<'presenter' | 'audience'>(initialSessionCode ? 'audience' : 'presenter');
   const [questionDraft, setQuestionDraft] = useState('');
+  const [pseudonym, setPseudonym] = useState('');
+  const [nowTs, setNowTs] = useState(() => Date.now());
+
+  useEffect(() => {
+    if (!open || !state.timerEndsAt) return;
+    const id = window.setInterval(() => setNowTs(Date.now()), 500);
+    return () => window.clearInterval(id);
+  }, [open, state.timerEndsAt]);
 
   const backendReady = isLiveBackendConfigured();
   const sessionUrl = buildLiveSessionUrl(sessionCode);
@@ -157,9 +206,13 @@ export const LivePresentationMode: React.FC<LivePresentationModeProps> = ({
   };
 
   const castVote = async (optionId: string) => {
-    const next = await recordVote(sessionCode, slide.id, optionId);
+    const pts = slide.correctOptionId ? (optionId === slide.correctOptionId ? 100 : 20) : 50;
+    const next = await recordVote(sessionCode, slide.id, optionId, pseudonym, pts);
     setState(next);
   };
+
+  const remainingSec = state.timerEndsAt ? Math.max(0, Math.ceil((state.timerEndsAt - nowTs) / 1000)) : null;
+  const leaderboard = Object.values(state.participants || {}).sort((a, b) => b.score - a.score).slice(0, 8);
 
   const submitQuestion = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -246,6 +299,38 @@ export const LivePresentationMode: React.FC<LivePresentationModeProps> = ({
           </h2>
           <p className="text-sm sm:text-base text-slate-300">{slide.prompt[lang]}</p>
 
+          {/* Synchronized Timer & Pseudonym Bar */}
+          {slide.options && (
+            <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl border border-slate-800 bg-slate-900/60">
+              <div className="flex items-center gap-2 flex-1 min-w-[200px]">
+                <input
+                  type="text"
+                  value={pseudonym}
+                  onChange={(e) => setPseudonym(e.target.value)}
+                  maxLength={28}
+                  placeholder={lang === 'fr' ? 'Votre pseudonyme (optionnel, pour le classement réel)' : 'Your pseudonym (optional, for real leaderboard)'}
+                  className="w-full px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white placeholder:text-slate-500"
+                />
+              </div>
+              <div className="flex items-center gap-2">
+                {remainingSec !== null && (
+                  <span className="px-2.5 py-1 rounded-lg bg-cyan-500/15 border border-cyan-500/35 font-mono text-xs text-cyan-300">
+                    {remainingSec}s
+                  </span>
+                )}
+                {role === 'presenter' && (
+                  <button
+                    type="button"
+                    onClick={() => updatePresenter({ timerEndsAt: Date.now() + 30000 })}
+                    className="px-3 py-1.5 rounded-lg border border-amber-500/40 bg-amber-500/10 text-amber-300 text-xs font-mono hover:bg-amber-500/20"
+                  >
+                    {lang === 'fr' ? 'Chrono 30s' : '30s Timer'}
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
+
           {/* Interactive Voting Options */}
           {slide.options && (
             <div className="space-y-3">
@@ -296,6 +381,24 @@ export const LivePresentationMode: React.FC<LivePresentationModeProps> = ({
           )}
 
           {/* Anonymous Q&A */}
+          {leaderboard.length > 0 && (
+            <div className="p-4 rounded-2xl border border-slate-800 bg-slate-900/60 space-y-2">
+              <div className="text-xs font-mono uppercase text-amber-300">
+                {lang === 'fr' ? 'Classement réel des participants' : 'Real Participant Leaderboard'} ({leaderboard.length})
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {leaderboard.map((p, idx) => (
+                  <div key={p.name} className="flex items-center justify-between px-3 py-1.5 rounded-lg bg-slate-950/70 border border-slate-800 text-xs">
+                    <span className="font-medium text-slate-200">
+                      #{idx + 1} {p.name}
+                    </span>
+                    <span className="font-mono text-cyan-300">{p.score} pts</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
           {slide.kind === 'qa' && (
             <div className="space-y-4">
               {state.qaEnabled ? (

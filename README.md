@@ -42,3 +42,20 @@ npm run build
 ```
 
 Le fichier `vite.config.ts` est configuré avec `base: '/douae-portfolio/'`. Le bundle `dist/` est publié sur la branche `gh-pages` (GitHub Pages configuré sur `gh-pages /`).
+
+---
+
+## Upgrade V3 — DR · FINANCIAL ARCADE (*Play. Think. Decide. Discover.*)
+
+La V3 enrichit le portfolio V2 (100 % préservé, sans jamais bloquer l'accès au CV ni au contenu professionnel) avec un centre de jeux financiers interactifs chargés à la demande (`React.lazy` + `Suspense`) :
+
+- **Global XP & Gamification Engine** (`src/utils/gamification.ts`, `src/components/XpHud.tsx`) : 5 niveaux symboliques (*Curious Explorer* → *Junior Analyst* → *Risk Investigator* → *Financial Strategist* → *Financial Intelligence Master*), badges ludiques, persistance `localStorage` et bouton de réinitialisation.
+- **Accessibilité & Paramètres Arcade** : 3 niveaux de difficulté (**Discovery**, **Analyst**, **Expert**), mode **Sans chrono / No Timer**, synthèse audio Web Audio API **désactivée par défaut**, retour haptique optionnel, navigation clavier et support `prefers-reduced-motion`.
+- **MISSION: SURVIVAL — THE LAST 5 MINUTES** (`src/components/arcade/EscapeRoomGame.tsx`) : Financial Escape Room en 6 missions interactives et irréversibles (crise de liquidité BFR, anomalie comptable, priorisation contrôle interne COSO, choc de marché aléatoire, comparaison de montages WACC/DSCR, plan de redressement au Conseil) avec 4 KPIs couplés en temps réel, graphique de trajectoire SVG et 4 fins possibles.
+- **THE FRAUD DETECTIVE** (`src/components/arcade/FraudDetectiveGame.tsx`) : enquête forensic fictive (*Atlas Négoce SARL*) sur 6 pièces, comparateur côte à côte, loupe interactive, chronologie, tableau d'enquête (drag-and-drop & clic), correction argumentée et cartographie des risques 5×5.
+- **TRADING BATTLE (100 000 MAD)** (`src/components/arcade/TradingBattleGame.tsx`) : simulation multi-actifs en 5 tours face à 5 chocs économiques, comparée en temps réel à un benchmark équilibré (VaR 95 %, Max Drawdown, Diversification HHI, Ratio de Sharpe).
+- **WHO WANTS TO BE A FINANCIAL GENIUS?** (`src/components/arcade/FinancialGeniusGame.tsx`) : arène de 24 questions (Discovery / Analyst / Expert), 3 jokers fonctionnels (`50:50`, `Indice analytique`, `Avis de l'actuaire`), échelle de 8 paliers et partage du résumé.
+- **UNLOCK MY PORTFOLIO** (`src/components/SecretVault.tsx`) : 5 fragments discrets cachés dans les sections clés du portfolio (`Σ-01`, `β-02`, `λ-03`, `★-04`, `α-05`) déverrouillant le **Coffre Numérique** avec une **Surface de Risque Actuariel 3D interactive** sur Canvas + accès rapide recruteur.
+- **Live Audience V3** (`src/components/LivePresentationMode.tsx`) : ajout des slides *Vote de Crise CFO* et *Collective Financial Genius* avec chronomètre synchronisé, pseudonyme optionnel et classement réel des participants (zéro participant ni vote simulé).
+
+> Toutes les entreprises, dossiers, scénarios et données de marché utilisés dans l'Arcade sont explicitement fictifs et pédagogiques. Les titres XP sont des récompenses ludiques locales et non des certifications professionnelles.

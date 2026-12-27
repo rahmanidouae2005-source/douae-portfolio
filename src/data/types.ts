@@ -6,6 +6,7 @@ export type VisitorProfileId = 'recruiter' | 'finance-pro' | 'student' | 'explor
 
 export type SectionKey =
   | 'dashboard'
+  | 'arcade'
   | 'challenge'
   | 'projects'
   | 'skills'
