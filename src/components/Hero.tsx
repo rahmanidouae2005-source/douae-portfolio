@@ -1,5 +1,15 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowRight, Award, Download, FlaskConical, Mail, ShieldCheck } from 'lucide-react';
+import {
+  ArrowRight,
+  Award,
+  Download,
+  FlaskConical,
+  Mail,
+  Radio,
+  ShieldCheck,
+  Sparkles,
+  Terminal,
+} from 'lucide-react';
 import { PROFILE } from '../data/portfolioData';
 import { Lang, Theme } from '../data/types';
 import { HeroCanvas } from './HeroCanvas';
@@ -8,10 +18,21 @@ interface HeroProps {
   lang: Lang;
   theme: Theme;
   onOpenRecruiter: () => void;
+  onOpenJourney: () => void;
+  onOpenLive: () => void;
+  onOpenTerminal: () => void;
 }
 
-export const Hero: React.FC<HeroProps> = ({ lang, theme, onOpenRecruiter }) => {
+export const Hero: React.FC<HeroProps> = ({
+  lang,
+  theme,
+  onOpenRecruiter,
+  onOpenJourney,
+  onOpenLive,
+  onOpenTerminal,
+}) => {
   const [roleIdx, setRoleIdx] = useState(0);
+  const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
   const roles = PROFILE.rotatingExpertise[lang];
   const baseUrl = import.meta.env.BASE_URL;
 
@@ -21,6 +42,13 @@ export const Hero: React.FC<HeroProps> = ({ lang, theme, onOpenRecruiter }) => {
     }, 3200);
     return () => window.clearInterval(id);
   }, [roles.length]);
+
+  const handleCardMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width - 0.5;
+    const y = (e.clientY - rect.top) / rect.height - 0.5;
+    setTilt({ rx: -y * 7, ry: x * 7 });
+  };
 
   return (
     <section
@@ -46,10 +74,10 @@ export const Hero: React.FC<HeroProps> = ({ lang, theme, onOpenRecruiter }) => {
               </a>
             </div>
 
-            {/* Progressive Name + Tagline */}
+            {/* V2 Branding + Signature */}
             <div className="space-y-3">
               <p className="font-mono text-xs sm:text-sm uppercase tracking-[0.2em] text-cyan-600 dark:text-cyan-400">
-                {PROFILE.school[lang]}
+                DOUAE RAHMANI — BEYOND THE PORTFOLIO
               </p>
               <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-slate-950 dark:text-white leading-[1.05]">
                 Douae{' '}
@@ -57,8 +85,10 @@ export const Hero: React.FC<HeroProps> = ({ lang, theme, onOpenRecruiter }) => {
                   Rahmani
                 </span>
               </h1>
-              <p className="text-xl sm:text-2xl font-display font-medium text-slate-800 dark:text-slate-100">
-                « {PROFILE.tagline[lang]} »
+              <p className="text-lg sm:text-2xl font-display font-medium text-slate-800 dark:text-slate-100">
+                {lang === 'fr'
+                  ? '« N’explorez pas seulement mon profil. Expérimentez mon expertise. »'
+                  : '“Don’t just explore my profile. Experience my expertise.”'}
               </p>
             </div>
 
@@ -74,22 +104,23 @@ export const Hero: React.FC<HeroProps> = ({ lang, theme, onOpenRecruiter }) => {
               {PROFILE.summary[lang]}
             </p>
 
-            {/* Magnetic CTAs */}
+            {/* Interactive CTAs */}
             <div className="flex flex-wrap items-center gap-3 pt-2">
               <a
-                href="#projects"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl font-medium text-sm bg-slate-950 dark:bg-cyan-400 text-white dark:text-midnight-950 hover:scale-[1.02] active:scale-[0.99] transition-transform shadow-lg shadow-cyan-500/15"
+                href="#challenge"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl font-medium text-sm bg-slate-950 dark:bg-cyan-400 text-white dark:text-midnight-950 hover:scale-[1.03] active:scale-[0.99] transition-transform shadow-lg shadow-cyan-500/15"
               >
-                {lang === 'fr' ? 'Explorer les projets' : 'Explore Projects'}
+                <Sparkles className="w-4 h-4" />
+                {lang === 'fr' ? 'Défis Analyste' : 'Analyst Challenges'}
                 <ArrowRight className="w-4 h-4" />
               </a>
 
               <a
-                href="#lab"
+                href="#projects"
                 className="inline-flex items-center gap-2 px-5 py-3 rounded-xl font-medium text-sm border border-cyan-500/40 bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 hover:bg-cyan-500/20 hover:scale-[1.02] transition-all"
               >
                 <FlaskConical className="w-4 h-4" />
-                Financial Lab
+                {lang === 'fr' ? 'Explorer les projets' : 'Explore Projects'}
               </a>
 
               <a
@@ -110,26 +141,56 @@ export const Hero: React.FC<HeroProps> = ({ lang, theme, onOpenRecruiter }) => {
               </a>
             </div>
 
-            {/* Quick Recruiter Mode Callout */}
-            <div className="pt-1">
+            {/* Quick Interactive Launchers */}
+            <div className="pt-1 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-mono">
+              <button
+                type="button"
+                onClick={onOpenJourney}
+                className="text-cyan-600 dark:text-cyan-300 hover:underline underline-offset-4"
+              >
+                {lang === 'fr' ? 'Personnaliser mon parcours →' : 'Personalize my journey →'}
+              </button>
               <button
                 type="button"
                 onClick={onOpenRecruiter}
-                className="text-xs font-mono text-slate-500 dark:text-slate-400 hover:text-cyan-600 dark:hover:text-cyan-300 underline underline-offset-4 transition-colors"
+                className="text-slate-500 dark:text-slate-400 hover:text-cyan-500 underline underline-offset-4"
               >
-                {lang === 'fr'
-                  ? 'Recruteur ou jury M2 ? Activer le Recruiter Mode (synthèse en 10 secondes) →'
-                  : 'Recruiter or M2 Admissions? Switch to Recruiter Mode (10-second brief) →'}
+                {lang === 'fr' ? 'Recruiter Mode (10s)' : 'Recruiter Mode (10s)'}
+              </button>
+              <button
+                type="button"
+                onClick={onOpenLive}
+                className="inline-flex items-center gap-1 text-indigo-600 dark:text-indigo-300 hover:underline underline-offset-4"
+              >
+                <Radio className="w-3.5 h-3.5" />
+                Live Mode
+              </button>
+              <button
+                type="button"
+                onClick={onOpenTerminal}
+                className="inline-flex items-center gap-1 text-slate-500 dark:text-slate-400 hover:text-cyan-400"
+                title="Ctrl+Shift+T"
+              >
+                <Terminal className="w-3.5 h-3.5" />
+                Terminal
               </button>
             </div>
           </div>
 
-          {/* Right: 3D Financial Intelligence Sphere + Portrait Identity Card */}
-          <div className="lg:col-span-5 relative">
-            <div className="bento-card p-5 sm:p-6">
+          {/* Right: 3D Financial Intelligence Sphere + Portrait Identity Card with 3D tilt */}
+          <div className="lg:col-span-5 relative" style={{ perspective: '1000px' }}>
+            <div
+              onMouseMove={handleCardMove}
+              onMouseLeave={() => setTilt({ rx: 0, ry: 0 })}
+              style={{
+                transform: `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
+                transition: 'transform 0.2s ease-out',
+              }}
+              className="bento-card p-5 sm:p-6"
+            >
               <div className="flex items-center justify-between text-xs font-mono text-slate-500 dark:text-slate-400 mb-3">
-                <span>FINANCIAL INTELLIGENCE NODE</span>
-                <span className="text-cyan-600 dark:text-cyan-400">LIVE · 3D</span>
+                <span>BEYOND THE PORTFOLIO · 3D NODE</span>
+                <span className="text-cyan-600 dark:text-cyan-400">LIVE · INTERACTIVE</span>
               </div>
 
               <div className="relative h-64 sm:h-72 w-full rounded-xl overflow-hidden bg-slate-100/70 dark:bg-midnight-950/70 border border-slate-200/70 dark:border-slate-800/80">

@@ -1,18 +1,23 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Briefcase,
+  Compass,
   Copy,
   Download,
   FlaskConical,
   FolderKanban,
   Languages,
+  Layers,
   Moon,
+  Radio,
   Search,
   Sparkles,
   Sun,
+  Terminal,
+  UserCheck,
   X,
 } from 'lucide-react';
-import { CASE_STUDIES, PROFILE, SKILL_NODES } from '../data/portfolioData';
+import { CASE_STUDIES, PROFILE } from '../data/portfolioData';
 import { Lang, Theme, ViewMode } from '../data/types';
 
 interface CommandPaletteProps {
@@ -26,6 +31,10 @@ interface CommandPaletteProps {
   onToggleTheme: () => void;
   onToggleLang: () => void;
   onToggleViewMode: () => void;
+  onOpenJourney: () => void;
+  onOpenPassport: () => void;
+  onOpenLive: () => void;
+  onOpenTerminal: () => void;
 }
 
 export const CommandPalette: React.FC<CommandPaletteProps> = ({
@@ -39,15 +48,19 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   onToggleTheme,
   onToggleLang,
   onToggleViewMode,
+  onOpenJourney,
+  onOpenPassport,
+  onOpenLive,
+  onOpenTerminal,
 }) => {
   const [query, setQuery] = useState('');
+  const inputRef = useRef<HTMLInputElement>(null);
   const baseUrl = import.meta.env.BASE_URL;
 
   useEffect(() => {
-    if (!open) {
-      setQuery('');
-      return;
-    }
+    if (!open) return;
+    setQuery('');
+    setTimeout(() => inputRef.current?.focus(), 40);
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
@@ -55,10 +68,96 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     return () => window.removeEventListener('keydown', onKey);
   }, [open, onClose]);
 
-  const items = useMemo(() => {
-    const actions = [
+  const allItems = useMemo(() => {
+    const nav = [
       {
-        id: 'act-recruiter',
+        id: 'nav-challenge',
+        group: 'Navigation',
+        label: lang === 'fr' ? 'Think Like a Financial Analyst (4 Défis)' : 'Think Like a Financial Analyst (4 Challenges)',
+        icon: <Sparkles className="w-4 h-4 text-cyan-400" />,
+        run: () => {
+          onNavigate('challenge');
+          onClose();
+        },
+      },
+      {
+        id: 'nav-projects',
+        group: 'Navigation',
+        label: lang === 'fr' ? 'Interactive Project Explorer & Sandboxes' : 'Interactive Project Explorer & Sandboxes',
+        icon: <FolderKanban className="w-4 h-4 text-cyan-400" />,
+        run: () => {
+          onNavigate('projects');
+          onClose();
+        },
+      },
+      {
+        id: 'nav-skills',
+        group: 'Navigation',
+        label: lang === 'fr' ? 'Interactive Skills Universe (Constellation)' : 'Interactive Skills Universe (Constellation)',
+        icon: <Layers className="w-4 h-4 text-indigo-400" />,
+        run: () => {
+          onNavigate('skills');
+          onClose();
+        },
+      },
+      {
+        id: 'nav-lab',
+        group: 'Navigation',
+        label: 'Financial Interactive Lab (Markowitz, VaR, VAN/TRI)',
+        icon: <FlaskConical className="w-4 h-4 text-emerald-400" />,
+        run: () => {
+          onNavigate('lab');
+          onClose();
+        },
+      },
+    ];
+
+    const v2Modes = [
+      {
+        id: 'v2-journey',
+        group: 'Experience V2',
+        label: lang === 'fr' ? 'Changer de profil visiteur (Visitor Journey)' : 'Switch Visitor Profile (Visitor Journey)',
+        icon: <UserCheck className="w-4 h-4 text-cyan-400" />,
+        run: () => {
+          onClose();
+          onOpenJourney();
+        },
+      },
+      {
+        id: 'v2-passport',
+        group: 'Experience V2',
+        label: lang === 'fr' ? 'Ouvrir mon Portfolio Passport' : 'Open Portfolio Passport',
+        icon: <Compass className="w-4 h-4 text-cyan-400" />,
+        run: () => {
+          onClose();
+          onOpenPassport();
+        },
+      },
+      {
+        id: 'v2-live',
+        group: 'Experience V2',
+        label: lang === 'fr' ? 'Lancer Live Presentation Mode (QR + Votes)' : 'Launch Live Presentation Mode (QR + Polls)',
+        icon: <Radio className="w-4 h-4 text-indigo-400" />,
+        run: () => {
+          onClose();
+          onOpenLive();
+        },
+      },
+      {
+        id: 'v2-terminal',
+        group: 'Easter Egg',
+        label: 'Analyst Terminal Mode (Ctrl+Shift+T)',
+        icon: <Terminal className="w-4 h-4 text-emerald-400" />,
+        run: () => {
+          onClose();
+          onOpenTerminal();
+        },
+      },
+    ];
+
+    const quick = [
+      {
+        id: 'act-mode',
         group: lang === 'fr' ? 'Actions rapides' : 'Quick Actions',
         label:
           viewMode === 'immersive'
@@ -77,14 +176,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       {
         id: 'act-theme',
         group: lang === 'fr' ? 'Actions rapides' : 'Quick Actions',
-        label:
-          theme === 'dark'
-            ? lang === 'fr'
-              ? 'Passer en mode clair'
-              : 'Switch to Light Mode'
-            : lang === 'fr'
-            ? 'Passer en mode sombre'
-            : 'Switch to Dark Mode',
+        label: theme === 'dark' ? (lang === 'fr' ? 'Passer en mode clair' : 'Switch to Light Mode') : lang === 'fr' ? 'Passer en mode sombre' : 'Switch to Dark Mode',
         icon: theme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-indigo-400" />,
         run: () => {
           onToggleTheme();
@@ -126,85 +218,76 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       },
     ];
 
-    const sections = [
-      { id: 'dashboard', label: 'Professional Intelligence Dashboard' },
-      { id: 'skills', label: 'Skills Intelligence Map' },
-      { id: 'projects', label: 'Project Intelligence Center' },
-      { id: 'lab', label: 'Financial Interactive Lab (Markowitz, VaR, VAN/TRI, Risques 5×5)' },
-      { id: 'timeline', label: lang === 'fr' ? 'Parcours, 3e place Assur’Carrière & Certifications' : 'Timeline, 3rd Place Assur’Carrière & Certifications' },
-      { id: 'contact', label: 'Contact & CV' },
-    ].map((s) => ({
-      id: `sec-${s.id}`,
-      group: lang === 'fr' ? 'Sections' : 'Sections',
-      label: s.label,
-      icon: <FlaskConical className="w-4 h-4 text-cyan-400" />,
+    const projects = CASE_STUDIES.map((c) => ({
+      id: `proj-${c.id}`,
+      group: lang === 'fr' ? 'Études de cas' : 'Case Studies',
+      label: c.title[lang],
+      icon: <FolderKanban className="w-4 h-4 text-cyan-400" />,
       run: () => {
-        onNavigate(s.id);
+        onSelectProject(c.id);
         onClose();
       },
     }));
 
-    const projects = CASE_STUDIES.map((p) => ({
-      id: `proj-${p.id}`,
-      group: lang === 'fr' ? 'Études de cas & Stages' : 'Case Studies & Internships',
-      label: `${p.title[lang]} — ${p.organization[lang]}`,
-      icon: <FolderKanban className="w-4 h-4 text-indigo-400" />,
-      run: () => {
-        onSelectProject(p.id);
-        onClose();
-      },
-    }));
+    return [...v2Modes, ...nav, ...quick, ...projects];
+  }, [
+    lang,
+    theme,
+    viewMode,
+    baseUrl,
+    onClose,
+    onNavigate,
+    onSelectProject,
+    onToggleLang,
+    onToggleTheme,
+    onToggleViewMode,
+    onOpenJourney,
+    onOpenPassport,
+    onOpenLive,
+    onOpenTerminal,
+  ]);
 
-    const skills = SKILL_NODES.map((sk) => ({
-      id: `sk-${sk.id}`,
-      group: lang === 'fr' ? 'Compétences' : 'Skills',
-      label: `${sk.name[lang]} (${sk.tools.join(', ')})`,
-      icon: <Sparkles className="w-4 h-4 text-sky-400" />,
-      run: () => {
-        onNavigate('skills');
-        onClose();
-      },
-    }));
-
-    const all = [...actions, ...sections, ...projects, ...skills];
+  const items = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return all.slice(0, 12);
-    return all.filter((item) => item.label.toLowerCase().includes(q) || item.group.toLowerCase().includes(q));
-  }, [query, lang, theme, viewMode, baseUrl, onClose, onNavigate, onSelectProject, onToggleLang, onToggleTheme, onToggleViewMode]);
+    if (!q) return allItems;
+    return allItems.filter(
+      (it) => it.label.toLowerCase().includes(q) || it.group.toLowerCase().includes(q)
+    );
+  }, [allItems, query]);
 
   if (!open) return null;
 
   return (
     <div
+      className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-start justify-center pt-20 px-4"
+      onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label="Command Palette"
-      className="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 px-4 bg-slate-950/75 backdrop-blur-md"
-      onClick={onClose}
     >
       <div
-        className="w-full max-w-2xl rounded-2xl bg-white dark:bg-midnight-900 border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden"
+        className="bento-card w-full max-w-xl overflow-hidden shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center gap-3 px-4 py-3.5 border-b border-slate-200 dark:border-slate-800">
-          <Search className="w-4 h-4 text-cyan-500 shrink-0" />
+        <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center gap-2.5">
+          <Search className="w-4 h-4 text-slate-400" />
           <input
-            autoFocus
+            ref={inputRef}
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={
               lang === 'fr'
-                ? 'Rechercher une section, un projet, une compétence ou une action...'
-                : 'Search a section, project, skill, or quick action...'
+                ? 'Rechercher une commande, un projet, Analyst Terminal, Live Mode...'
+                : 'Search a command, project, Analyst Terminal, Live Mode...'
             }
-            className="w-full bg-transparent text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none"
+            className="flex-1 bg-transparent text-sm text-slate-900 dark:text-white focus:outline-none placeholder:text-slate-400"
           />
           <button
             type="button"
             onClick={onClose}
+            className="p-1 rounded-md text-slate-400 hover:text-slate-900 dark:hover:text-white"
             aria-label="Close"
-            className="p-1 rounded-lg text-slate-500 hover:text-slate-900 dark:hover:text-white"
           >
             <X className="w-4 h-4" />
           </button>
@@ -212,8 +295,8 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
 
         <div className="max-h-96 overflow-y-auto p-2 space-y-1">
           {items.length === 0 ? (
-            <div className="p-6 text-center text-xs text-slate-500">
-              {lang === 'fr' ? 'Aucun résultat trouvé.' : 'No matching commands.'}
+            <div className="py-8 text-center text-xs text-slate-500">
+              {lang === 'fr' ? 'Aucun résultat.' : 'No matching commands.'}
             </div>
           ) : (
             items.map((item) => (

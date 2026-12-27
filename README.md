@@ -1,42 +1,44 @@
-# Douae Rahmani — Next-Generation Financial Intelligence Portfolio
+# DOUAE RAHMANI — BEYOND THE PORTFOLIO (V2)
 
-Portfolio interactif nouvelle génération conçu pour **Douae Rahmani**, élève-ingénieure en 5e année de Génie Financier (Option Actuariat & Finance, EMSI Tanger), disponible pour un **stage PFE de 4 mois dès le 1er février 2027**.
+> *« Don't just explore my profile. Experience my expertise. »*  
+> *« N'explorez pas seulement mon profil. Expérimentez mon expertise. »*
 
-**Site en ligne :** [https://rahmanidouae2005-source.github.io/douae-portfolio/](https://rahmanidouae2005-source.github.io/douae-portfolio/)
+Plateforme digitale interactive de **Douae Rahmani**, élève-ingénieure en 5e année de Génie Financier (option Actuariat & Finance, EMSI Tanger), disponible pour un **stage PFE de 4 mois dès le 1er février 2027**.
 
-## Architecture technique
+- **URL en ligne (GitHub Pages)** : https://rahmanidouae2005-source.github.io/douae-portfolio/
+- **Dépôt GitHub** : https://github.com/rahmanidouae2005-source/douae-portfolio
 
-- **React 19 + TypeScript + Vite** (`base: '/douae-portfolio/'`)
-- **Tailwind CSS** (système de design Dark/Light, Bento Grid, glassmorphism maîtrisé, spotlight dynamique)
-- **GSAP (ScrollTrigger) + Lenis** (animations fluides respectant `prefers-reduced-motion`)
-- **Lucide React** (iconographie vectorielle)
-- **Moteur mathématique pur (`src/utils/financeMath.ts`)** : Markowitz, Box-Muller GBM Monte-Carlo VaR/CVaR, VAN/TRI Newton-Raphson & sensibilité WACC, Matrice des risques 5×5
+## Fonctionnalités V2
 
-## Modules interactifs
+### Priorité 1 — Expérience interactive centrale
+- **Personalized Visitor Journey** : sélection du profil visiteur (*Recruiter*, *Finance Professional*, *Student*, *Curious Explorer*, ou *Ignorer*) mémorisée localement, réordonnant dynamiquement les sections, recommandations de projets et appels à l'action.
+- **Think Like a Financial Analyst (4 défis mathématiques réels)** :
+  1. *Build Your Portfolio (100 000 MAD)* — matrice de covariance 5×5, rendement espéré, volatilité, Sharpe, diversification HHI et projection 5 ans SVG.
+  2. *Survive the Financial Crisis* — 5 scénarios de stress (taux, inflation, krach, liquidité, volatilité) avec modèle d'impact pédagogique transparent.
+  3. *Detect the Risk* — cas d'entreprise interactif avec correction argumentée et cartographie dynamique 5×5.
+  4. *Financial Intelligence Quiz* — 9 questions sur 3 niveaux avec explications et liens directs vers les études de cas de Douae.
+- **Interactive Project Explorer + « Explore the Project Yourself »** : recherche, filtres multi-critères, favoris persistés, études de cas en 10 sections et sandboxes pédagogiques interactifs par projet.
+- **Interactive Skills Universe** : constellation SVG interactive avec recherche, filtres par domaine et panneau de preuves CV (outils, projets cliquables, certifications).
+- **Interactive Contact Experience + Digital Business Card** : parcours conversationnel en 3 étapes (`mailto:` pré-rempli + copie 1-clic), QR code SVG scannable et téléchargement **vCard (.vcf)** (uniquement coordonnées publiques vérifiées).
 
-1. **Hero 3D Financial Intelligence** : sphère de nœuds 3D interactive réagissant à la souris, disponibilité PFE, distinction 3e place Forum Assur'Carrière, CTAs rapides.
-2. **Immersive Experience | Recruiter Mode** : bascule instantanée vers une synthèse exécutive lisible en 10 secondes.
-3. **Professional Intelligence Dashboard** : compteurs réels calculés sur les données du CV, répartition par domaine filtrable et progression chronologique.
-4. **Skills Intelligence Map** : cartographie cliquable par domaine reliant chaque compétence aux outils, stages, projets, certifications et preuves CV.
-5. **Project Intelligence Center** : recherche instantanée, filtres multicritères (type, domaine, outil) et modale d'étude de cas structurée en 10 sections.
-6. **Financial Interactive Lab** : 4 simulateurs temps réel (Frontière Efficiente Markowitz, VaR/CVaR & Monte-Carlo, VAN/TRI & sensibilité WACC, Matrice Risques 5×5), clairement identifiés comme données pédagogiques simulées.
-7. **Parcours Académique & Certifications** : timeline animée, mise en avant de la 3e place aux Olympiades Forum Assur'Carrière (FMA, nov. 2026), 5 certifications et engagements.
-8. **Command Palette (`Ctrl+K` / `Cmd+K`) & Assistant Local** : navigation globale instantanée et assistant Q&R 100 % local basé sur les données réelles du CV (aucune clé API externe).
+### Priorité 2 & 3 — Participation, Découverte & Easter Eggs
+- **Ask Douae** : assistant local vérifié (données authentiques du CV, sans IA générative externe) avec boutons d'action intégrés.
+- **Live Presentation Mode** : plein écran pour soutenance/présentation, QR code de session, contrôles présentateur (*Verrouiller*, *Révéler*, *Q&A anonyme*), prêt pour Firebase Realtime Database (voir `docs/live-backend-setup.md`) et fonctionnel immédiatement en *Mode démonstration local*.
+- **Portfolio Passport** : suivi d'exploration exécutif sur 8 étapes symboliques (mémorisé localement).
+- **Feedback & Favoris** : évaluation sur 4 dimensions + liste des projets favoris (0 faux témoignage, 0 faux compteur).
+- **Analyst Terminal Mode (`Ctrl+Shift+T` ou via `Ctrl+K`)** : terminal financier CLI interactif interrogeant les données vérifiées du portfolio.
 
-## Lancement en local
+## Lancement local
 
 ```bash
 npm install
 npm run dev
 ```
 
-## Compilation & prévisualisation
+## Build & Déploiement GitHub Pages
 
 ```bash
 npm run build
-npm run preview
 ```
 
-## Déploiement GitHub Pages
-
-Le dépôt inclut le workflow `.github/workflows/deploy.yml` configuré avec `base: '/douae-portfolio/'`. À chaque `git push` sur `main`, GitHub Actions compile automatiquement `dist/` et déploie le site sur GitHub Pages.
+Le fichier `vite.config.ts` est configuré avec `base: '/douae-portfolio/'`. Le bundle `dist/` est publié sur la branche `gh-pages` (GitHub Pages configuré sur `gh-pages /`).

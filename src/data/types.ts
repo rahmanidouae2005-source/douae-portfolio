@@ -2,6 +2,28 @@ export type Lang = 'fr' | 'en';
 export type Theme = 'dark' | 'light';
 export type ViewMode = 'immersive' | 'recruiter';
 
+export type VisitorProfileId = 'recruiter' | 'finance-pro' | 'student' | 'explorer';
+
+export type SectionKey =
+  | 'dashboard'
+  | 'challenge'
+  | 'projects'
+  | 'skills'
+  | 'lab'
+  | 'timeline'
+  | 'feedback'
+  | 'contact';
+
+export type PassportMilestoneId =
+  | 'profile'
+  | 'project'
+  | 'sandbox'
+  | 'skill'
+  | 'lab'
+  | 'challenge'
+  | 'quiz'
+  | 'assistant';
+
 export interface BiText {
   fr: string;
   en: string;
@@ -52,7 +74,6 @@ export interface CaseStudy {
   domains: DomainId[];
   tools: string[];
   tagline: BiText;
-  // 10 structured case study sections
   context: BiText;
   objectives: BiList;
   methodology: BiList;
@@ -60,7 +81,15 @@ export interface CaseStudy {
   modelsAndAnalyses: BiList;
   results: BiText;
   resultsNote: BiText;
-  vizType: 'tmsa-pipeline' | 'ipo-event' | 'montage-structure' | 'ocp-diagnostic' | 'dri-control' | 'stm-accounting' | 'entrepreneuriat-bp' | 'akdital-ratios';
+  vizType:
+    | 'tmsa-pipeline'
+    | 'ipo-event'
+    | 'montage-structure'
+    | 'ocp-diagnostic'
+    | 'dri-control'
+    | 'stm-accounting'
+    | 'entrepreneuriat-bp'
+    | 'akdital-ratios';
   skillsDemonstrated: BiList;
   limitsAndPerspectives: BiText;
 }
@@ -85,4 +114,29 @@ export interface TimelineStep {
   description: BiText;
   linkedProjectId?: string;
   highlight?: boolean;
+}
+
+export interface VisitorProfileConfig {
+  id: VisitorProfileId;
+  label: BiText;
+  shortLabel: BiText;
+  tagline: BiText;
+  sectionOrder: SectionKey[];
+  recommendedProjects: string[];
+  recommendedDomains: DomainId[];
+  recommendedChallenge: 'portfolio' | 'crisis' | 'risk' | 'quiz';
+  bannerTitle: BiText;
+  bannerSubtitle: BiText;
+  primaryCta: {
+    label: BiText;
+    target: string;
+  };
+}
+
+export interface PassportMilestone {
+  id: PassportMilestoneId;
+  title: BiText;
+  description: BiText;
+  targetSection: string;
+  actionLabel: BiText;
 }

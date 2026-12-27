@@ -1,21 +1,49 @@
-import { useCallback, useEffect, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
-import { Lang, Theme, ViewMode } from './data/types';
+import {
+  Lang,
+  PassportMilestoneId,
+  SectionKey,
+  Theme,
+  ViewMode,
+  VisitorProfileId,
+} from './data/types';
+import { PASSPORT_MILESTONES, VISITOR_PROFILES } from './data/v2Data';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
+import { VisitorJourneyModal, VisitorProfileBanner } from './components/VisitorJourney';
 import { IntelligenceDashboard } from './components/IntelligenceDashboard';
 import { SkillsIntelligenceMap } from './components/SkillsIntelligenceMap';
 import { ProjectIntelligenceCenter } from './components/ProjectIntelligenceCenter';
-import { FinancialLab } from './components/FinancialLab';
 import { AcademicTimeline } from './components/AcademicTimeline';
+import { FeedbackPanel } from './components/FeedbackPanel';
 import { FooterContact } from './components/FooterContact';
 import { RecruiterMode } from './components/RecruiterMode';
 import { CommandPalette } from './components/CommandPalette';
 import { LocalAssistant } from './components/LocalAssistant';
+import { PortfolioPassport } from './components/PortfolioPassport';
+
+const FinancialChallenge = lazy(() => import('./components/FinancialChallenge'));
+const FinancialLab = lazy(() =>
+  import('./components/FinancialLab').then((m) => ({ default: m.FinancialLab }))
+);
+const LivePresentationMode = lazy(() => import('./components/LivePresentationMode'));
+const AnalystTerminal = lazy(() => import('./components/AnalystTerminal'));
 
 gsap.registerPlugin(ScrollTrigger);
+
+const DEFAULT_ORDER: SectionKey[] = [
+  'dashboard',
+  'challenge',
+  'projects',
+  'skills',
+  'lab',
+  'timeline',
+  'feedback',
+  'contact',
+];
 
 export default function App() {
   const [lang, setLang] = useState<Lang>(() => {
@@ -31,9 +59,102 @@ export default function App() {
   const [viewMode, setViewMode] = useState<ViewMode>('immersive');
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
   const [commandOpen, setCommandOpen] = useState(false);
+  const [passportOpen, setPassportOpen] = useState(false);
+  const [terminalOpen, setTerminalOpen] = useState(false);
   const [progress, setProgress] = useState(0);
 
-  // Sync theme & lang to DOM + localStorage
+  // Detect ?session=XXXX#live on load
+  const [initialLiveCode] = useState<string | null>(() => {
+    if (typeof window === 'undefined') return null;
+    const params = new URLSearchParams(window.location.search);
+    return params.get('session');
+  });
+  const [liveOpen, setLiveOpen] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    const params = new URLSearchParams(window.location.search);
+    return Boolean(params.get('session')) || window.location.hash === '#live';
+  });
+
+  // Visitor Journey Profile (persisted locally)
+  const [visitorProfile, setVisitorProfile] = useState<VisitorProfileId | null>(() => {
+    const saved = localStorage.getItem('dr-visitor-profile');
+    if (saved === 'recruiter' || saved === 'finance-pro' || saved === 'student' || saved === 'explorer') {
+      return saved;
+    }
+    return null;
+  });
+
+  const [journeyOpen, setJourneyOpen] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    const hasSession = Boolean(new URLSearchParams(window.location.search).get('session'));
+    if (hasSession) return false;
+    const saved = localStorage.getItem('dr-visitor-profile');
+    const dismissed = localStorage.getItem('dr-visitor-dismissed');
+    return !saved && !dismissed;
+  });
+
+  // Favorites (persisted locally)
+  const [favoriteIds, setFavoriteIds] = useState<string[]>(() => {
+    try {
+      const raw = localStorage.getItem('dr-favorites');
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  // Portfolio Passport milestones (persisted locally)
+  const [unlockedPassport, setUnlockedPassport] = useState<PassportMilestoneId[]>(() => {
+    try {
+      const raw = localStorage.getItem('dr-passport');
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const unlockMilestone = useCallback((id: PassportMilestoneId) => {
+    setUnlockedPassport((prev) => {
+      if (prev.includes(id)) return prev;
+      const next = [...prev, id];
+      try {
+        localStorage.setItem('dr-passport', JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  }, []);
+
+  const toggleFavorite = useCallback((id: string) => {
+    setFavoriteIds((prev) => {
+      const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id];
+      try {
+        localStorage.setItem('dr-favorites', JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  }, []);
+
+  const handleSelectProfile = useCallback(
+    (profile: VisitorProfileId) => {
+      setVisitorProfile(profile);
+      localStorage.setItem('dr-visitor-profile', profile);
+      localStorage.setItem('dr-visitor-dismissed', '1');
+      setJourneyOpen(false);
+      unlockMilestone('profile');
+    },
+    [unlockMilestone]
+  );
+
+  const handleSkipJourney = useCallback(() => {
+    localStorage.setItem('dr-visitor-dismissed', '1');
+    setJourneyOpen(false);
+  }, []);
+
+  // Sync theme & lang
   useEffect(() => {
     const root = document.documentElement;
     if (theme === 'dark') root.classList.add('dark');
@@ -46,78 +167,50 @@ export default function App() {
     localStorage.setItem('dr-lang', lang);
   }, [lang]);
 
-  // Global Ctrl+K / Cmd+K Command Palette shortcut
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault();
-        setCommandOpen((v) => !v);
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
-
-  // Reading progress bar
-  useEffect(() => {
-    const onScroll = () => {
-      const h = document.documentElement.scrollHeight - window.innerHeight;
-      if (h <= 0) {
-        setProgress(0);
-        return;
-      }
-      setProgress((window.scrollY / h) * 100);
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
-    return () => window.removeEventListener('scroll', onScroll);
-  }, [viewMode]);
-
-  // Lenis smooth scroll + GSAP ScrollTrigger subtle reveals (respecting prefers-reduced-motion)
+  // Lenis smooth scroll
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced || viewMode !== 'immersive') return;
-
-    const lenis = new Lenis({
-      duration: 1.05,
-      smoothWheel: true,
-    });
-
+    if (reduced) return;
+    const lenis = new Lenis({ duration: 1.05, smoothWheel: true });
     let rafId = 0;
     const raf = (time: number) => {
       lenis.raf(time);
       rafId = requestAnimationFrame(raf);
     };
     rafId = requestAnimationFrame(raf);
-
-    const ctx = gsap.context(() => {
-      gsap.utils.toArray<HTMLElement>('.reveal-step').forEach((el) => {
-        gsap.fromTo(
-          el,
-          { y: 18, opacity: 0.85 },
-          {
-            y: 0,
-            opacity: 1,
-            duration: 0.55,
-            ease: 'power2.out',
-            scrollTrigger: {
-              trigger: el,
-              start: 'top 88%',
-              once: true,
-            },
-          }
-        );
-      });
-    });
-
     return () => {
       cancelAnimationFrame(rafId);
       lenis.destroy();
-      ctx.revert();
     };
-  }, [viewMode]);
+  }, []);
 
-  const navigateToSection = useCallback((sectionId: string) => {
+  // Scroll progress
+  useEffect(() => {
+    const onScroll = () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      setProgress(max > 0 ? (window.scrollY / max) * 100 : 0);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  // Keyboard shortcuts: Ctrl+K (Command Palette) & Ctrl+Shift+T (Analyst Terminal)
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setCommandOpen((o) => !o);
+      } else if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === 't') {
+        e.preventDefault();
+        setTerminalOpen((o) => !o);
+        unlockMilestone('assistant');
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [unlockMilestone]);
+
+  const navigateTo = useCallback((sectionId: string) => {
     setViewMode('immersive');
     setTimeout(() => {
       const el = document.getElementById(sectionId);
@@ -125,66 +218,172 @@ export default function App() {
     }, 60);
   }, []);
 
-  const openProject = useCallback((projectId: string | null) => {
-    if (projectId) {
-      setViewMode('immersive');
+  const openProject = useCallback(
+    (projectId: string | null) => {
+      setSelectedProjectId(projectId);
+      if (projectId) {
+        unlockMilestone('project');
+        if (viewMode === 'recruiter') setViewMode('immersive');
+      }
+    },
+    [unlockMilestone, viewMode]
+  );
+
+  const activeProfileConfig = useMemo(
+    () => VISITOR_PROFILES.find((p) => p.id === visitorProfile) || null,
+    [visitorProfile]
+  );
+
+  const sectionOrder = activeProfileConfig?.sectionOrder || DEFAULT_ORDER;
+
+  const renderSection = (key: SectionKey) => {
+    switch (key) {
+      case 'dashboard':
+        return <IntelligenceDashboard key="dashboard" lang={lang} onSelectProject={(id) => openProject(id)} />;
+      case 'challenge':
+        return (
+          <Suspense
+            key="challenge"
+            fallback={<div className="py-20 text-center text-xs text-slate-500">Loading Challenge...</div>}
+          >
+            <FinancialChallenge
+              lang={lang}
+              initialTab={activeProfileConfig?.recommendedChallenge || 'portfolio'}
+              onSelectProject={(id) => openProject(id)}
+              onCompleteChallenge={() => unlockMilestone('challenge')}
+              onCompleteQuiz={() => unlockMilestone('quiz')}
+            />
+          </Suspense>
+        );
+      case 'projects':
+        return (
+          <ProjectIntelligenceCenter
+            key="projects"
+            lang={lang}
+            selectedProjectId={selectedProjectId}
+            onSelectProject={openProject}
+            recommendedProjectIds={activeProfileConfig?.recommendedProjects || []}
+            favoriteIds={favoriteIds}
+            onToggleFavorite={toggleFavorite}
+            onSandboxInteract={() => unlockMilestone('sandbox')}
+          />
+        );
+      case 'skills':
+        return (
+          <SkillsIntelligenceMap
+            key="skills"
+            lang={lang}
+            onSelectProject={(id) => openProject(id)}
+            onExploreSkill={() => unlockMilestone('skill')}
+          />
+        );
+      case 'lab':
+        return (
+          <div
+            key="lab"
+            onClick={() => unlockMilestone('lab')}
+            onInput={() => unlockMilestone('lab')}
+          >
+            <Suspense
+              fallback={<div className="py-20 text-center text-xs text-slate-500">Loading Financial Lab...</div>}
+            >
+              <FinancialLab lang={lang} />
+            </Suspense>
+          </div>
+        );
+      case 'timeline':
+        return (
+          <AcademicTimeline
+            key="timeline"
+            lang={lang}
+            onSelectProject={(id) => openProject(id)}
+          />
+        );
+      case 'feedback':
+        return (
+          <FeedbackPanel
+            key="feedback"
+            lang={lang}
+            favoriteIds={favoriteIds}
+            onSelectProject={(id) => openProject(id)}
+          />
+        );
+      case 'contact':
+        return <FooterContact key="contact" lang={lang} />;
+      default:
+        return null;
     }
-    setSelectedProjectId(projectId);
-  }, []);
+  };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-midnight-950 dark:text-slate-100 transition-colors">
+    <div className="min-h-screen bg-slate-50 dark:bg-midnight-950 text-slate-900 dark:text-slate-100 selection:bg-cyan-500/30">
       <Navbar
         lang={lang}
         theme={theme}
         viewMode={viewMode}
         progress={progress}
+        visitorProfile={visitorProfile}
+        passportCount={unlockedPassport.length}
+        passportTotal={PASSPORT_MILESTONES.length}
         onToggleLang={() => setLang((l) => (l === 'fr' ? 'en' : 'fr'))}
         onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
-        onChangeViewMode={(m) => {
-          setViewMode(m);
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }}
+        onToggleViewMode={() =>
+          setViewMode((m) => (m === 'immersive' ? 'recruiter' : 'immersive'))
+        }
         onOpenCommand={() => setCommandOpen(true)}
+        onOpenJourney={() => setJourneyOpen(true)}
+        onOpenPassport={() => setPassportOpen(true)}
+        onOpenLive={() => setLiveOpen(true)}
       />
 
       {viewMode === 'recruiter' ? (
         <RecruiterMode
           lang={lang}
           onExitRecruiter={() => setViewMode('immersive')}
-          onSelectProject={(id) => openProject(id)}
+          onSelectProject={(id) => {
+            setViewMode('immersive');
+            openProject(id);
+          }}
         />
       ) : (
         <main>
           <Hero
             lang={lang}
             theme={theme}
-            onOpenRecruiter={() => {
-              setViewMode('recruiter');
-              window.scrollTo({ top: 0, behavior: 'smooth' });
+            onOpenRecruiter={() => setViewMode('recruiter')}
+            onOpenJourney={() => setJourneyOpen(true)}
+            onOpenLive={() => setLiveOpen(true)}
+            onOpenTerminal={() => {
+              setTerminalOpen(true);
+              unlockMilestone('assistant');
             }}
           />
-          <IntelligenceDashboard
+          <VisitorProfileBanner
             lang={lang}
-            onSelectProject={(id) => openProject(id)}
+            profileId={visitorProfile}
+            onChangeProfile={() => setJourneyOpen(true)}
+            onNavigate={navigateTo}
           />
-          <SkillsIntelligenceMap
-            lang={lang}
-            onSelectProject={(id) => openProject(id)}
-          />
-          <ProjectIntelligenceCenter
-            lang={lang}
-            selectedProjectId={selectedProjectId}
-            onSelectProject={openProject}
-          />
-          <FinancialLab lang={lang} />
-          <AcademicTimeline
-            lang={lang}
-            onSelectProject={(id) => openProject(id)}
-          />
-          <FooterContact lang={lang} />
+          {sectionOrder.map(renderSection)}
         </main>
       )}
+
+      {/* Overlays & Assistants */}
+      <VisitorJourneyModal
+        open={journeyOpen}
+        lang={lang}
+        currentProfile={visitorProfile}
+        onSelect={handleSelectProfile}
+        onSkip={handleSkipJourney}
+      />
+
+      <PortfolioPassport
+        open={passportOpen}
+        lang={lang}
+        unlocked={unlockedPassport}
+        onClose={() => setPassportOpen(false)}
+        onNavigate={navigateTo}
+      />
 
       <CommandPalette
         open={commandOpen}
@@ -192,20 +391,53 @@ export default function App() {
         theme={theme}
         viewMode={viewMode}
         onClose={() => setCommandOpen(false)}
-        onNavigate={navigateToSection}
+        onNavigate={navigateTo}
         onSelectProject={(id) => openProject(id)}
         onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
         onToggleLang={() => setLang((l) => (l === 'fr' ? 'en' : 'fr'))}
         onToggleViewMode={() =>
           setViewMode((m) => (m === 'immersive' ? 'recruiter' : 'immersive'))
         }
+        onOpenJourney={() => setJourneyOpen(true)}
+        onOpenPassport={() => setPassportOpen(true)}
+        onOpenLive={() => setLiveOpen(true)}
+        onOpenTerminal={() => {
+          setTerminalOpen(true);
+          unlockMilestone('assistant');
+        }}
       />
 
       <LocalAssistant
         lang={lang}
-        onNavigate={navigateToSection}
+        onNavigate={navigateTo}
         onSelectProject={(id) => openProject(id)}
+        onInteract={() => unlockMilestone('assistant')}
       />
+
+      {liveOpen && (
+        <Suspense fallback={null}>
+          <LivePresentationMode
+            open={liveOpen}
+            lang={lang}
+            initialSessionCode={initialLiveCode}
+            onClose={() => setLiveOpen(false)}
+          />
+        </Suspense>
+      )}
+
+      {terminalOpen && (
+        <Suspense fallback={null}>
+          <AnalystTerminal
+            open={terminalOpen}
+            lang={lang}
+            unlockedPassport={unlockedPassport}
+            onClose={() => setTerminalOpen(false)}
+            onNavigate={navigateTo}
+            onOpenLive={() => setLiveOpen(true)}
+            onSelectProject={(id) => openProject(id)}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

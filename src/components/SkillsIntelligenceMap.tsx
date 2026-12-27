@@ -1,9 +1,8 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowUpRight, Award, CheckCircle2, Layers, Wrench } from 'lucide-react';
+import { ArrowUpRight, Award, CheckCircle2, Layers, Search, Wrench } from 'lucide-react';
 import {
   CASE_STUDIES,
   CERTIFICATIONS,
-  PROFILE,
   SKILL_DOMAINS,
   SKILL_NODES,
 } from '../data/portfolioData';
@@ -12,231 +11,318 @@ import { DomainId, Lang } from '../data/types';
 interface SkillsIntelligenceMapProps {
   lang: Lang;
   onSelectProject: (id: string) => void;
+  onExploreSkill?: () => void;
 }
+
+// Fixed constellation coordinates for the 8 authentic skill nodes
+const NODE_POS: Record<string, { x: number; y: number }> = {
+  'sk-actuariat-math': { x: 115, y: 78 },
+  'sk-glm-risques': { x: 240, y: 54 },
+  'sk-quant-event': { x: 375, y: 88 },
+  'sk-montage-van': { x: 430, y: 195 },
+  'sk-diagnostic-corp': { x: 335, y: 270 },
+  'sk-controle-budget': { x: 185, y: 268 },
+  'sk-compta-fisc': { x: 82, y: 195 },
+  'sk-python-data': { x: 255, y: 165 },
+};
+
+// Edges connecting skills that share projects or analytical pipelines
+const EDGES: [string, string][] = [
+  ['sk-python-data', 'sk-actuariat-math'],
+  ['sk-python-data', 'sk-glm-risques'],
+  ['sk-python-data', 'sk-quant-event'],
+  ['sk-python-data', 'sk-diagnostic-corp'],
+  ['sk-python-data', 'sk-controle-budget'],
+  ['sk-actuariat-math', 'sk-glm-risques'],
+  ['sk-glm-risques', 'sk-quant-event'],
+  ['sk-quant-event', 'sk-montage-van'],
+  ['sk-montage-van', 'sk-diagnostic-corp'],
+  ['sk-diagnostic-corp', 'sk-controle-budget'],
+  ['sk-controle-budget', 'sk-compta-fisc'],
+  ['sk-compta-fisc', 'sk-actuariat-math'],
+];
 
 export const SkillsIntelligenceMap: React.FC<SkillsIntelligenceMapProps> = ({
   lang,
   onSelectProject,
+  onExploreSkill,
 }) => {
-  const [selectedDomain, setSelectedDomain] = useState<DomainId | 'all'>('all');
+  const [activeDomain, setActiveDomain] = useState<DomainId | 'all'>('all');
+  const [search, setSearch] = useState('');
   const [selectedSkillId, setSelectedSkillId] = useState<string>(SKILL_NODES[0].id);
 
   const visibleNodes = useMemo(() => {
-    if (selectedDomain === 'all') return SKILL_NODES;
-    return SKILL_NODES.filter((s) => s.domainId === selectedDomain);
-  }, [selectedDomain]);
+    const q = search.trim().toLowerCase();
+    return SKILL_NODES.filter((node) => {
+      if (activeDomain !== 'all' && node.domainId !== activeDomain) return false;
+      if (!q) return true;
+      return [node.name.fr, node.name.en, node.description.fr, node.description.en, ...node.tools]
+        .join(' ')
+        .toLowerCase()
+        .includes(q);
+    });
+  }, [activeDomain, search]);
 
-  const activeSkill =
-    SKILL_NODES.find((s) => s.id === selectedSkillId) || visibleNodes[0] || SKILL_NODES[0];
+  const activeNode = useMemo(() => {
+    return (
+      visibleNodes.find((n) => n.id === selectedSkillId) ||
+      visibleNodes[0] ||
+      SKILL_NODES[0]
+    );
+  }, [visibleNodes, selectedSkillId]);
 
-  const activeDomain = SKILL_DOMAINS.find((d) => d.id === activeSkill.domainId);
-  const linkedProjects = CASE_STUDIES.filter((c) => activeSkill.projectIds.includes(c.id));
-  const linkedCerts = CERTIFICATIONS.filter((c) => activeSkill.certificationIds.includes(c.id));
+  const connectedIds = useMemo(() => {
+    const set = new Set<string>([activeNode.id]);
+    for (const [a, b] of EDGES) {
+      if (a === activeNode.id) set.add(b);
+      if (b === activeNode.id) set.add(a);
+    }
+    return set;
+  }, [activeNode.id]);
+
+  const linkedProjects = useMemo(
+    () => CASE_STUDIES.filter((c) => activeNode.projectIds.includes(c.id)),
+    [activeNode]
+  );
+
+  const linkedCerts = useMemo(
+    () => CERTIFICATIONS.filter((c) => activeNode.certificationIds.includes(c.id)),
+    [activeNode]
+  );
+
+  const getAccent = (domainId: DomainId) =>
+    SKILL_DOMAINS.find((d) => d.id === domainId)?.accent || '#22D3EE';
+
+  const pickNode = (id: string) => {
+    setSelectedSkillId(id);
+    onExploreSkill?.();
+  };
 
   return (
-    <section id="skills" className="py-16 lg:py-24 border-t border-slate-200/70 dark:border-slate-800/70">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+    <section id="skills" className="py-20 relative">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-8">
           <div>
-            <p className="font-mono text-xs uppercase tracking-[0.2em] text-cyan-600 dark:text-cyan-400">
-              {lang === 'fr' ? '02 · Cartographie interactive' : '02 · Interactive Mapping'}
-            </p>
-            <h2 className="font-display text-3xl sm:text-4xl font-bold text-slate-950 dark:text-white mt-1">
-              Skills Intelligence Map
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-600 dark:text-cyan-300 text-xs font-semibold mb-3">
+              <Layers className="w-3.5 h-3.5" />
+              <span>Interactive Skills Universe</span>
+            </div>
+            <h2 className="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white">
+              {lang === 'fr' ? 'Constellation des Compétences & Preuves' : 'Skills Constellation & Verified Evidence'}
             </h2>
+            <p className="mt-2 text-sm sm:text-base text-slate-600 dark:text-slate-400 max-w-2xl">
+              {lang === 'fr'
+                ? 'Cliquez sur un nœud du réseau pour éclairer les compétences liées, les outils mobilisés, les certifications et les études de cas associées.'
+                : 'Click any constellation node to highlight connected skills, tools, certifications, and linked CV case studies.'}
+            </p>
           </div>
-          <p className="text-sm text-slate-600 dark:text-slate-400 max-w-lg">
-            {lang === 'fr'
-              ? 'Sélectionnez une compétence pour inspecter ses outils associés, les stages et projets où elle a été mobilisée et ses preuves concrètes.'
-              : 'Select any skill node to inspect its associated tools, CV projects/internships, certifications, and concrete proof.'}
-          </p>
         </div>
 
-        {/* Ordered Tools Ribbon (exact CV order) */}
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-mono text-slate-500 dark:text-slate-400 mr-1">
-            {lang === 'fr' ? 'STACK OUTILS :' : 'CORE STACK:'}
-          </span>
-          {PROFILE.toolsOrdered.map((tool) => (
-            <span
-              key={tool.name}
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono border border-slate-200 dark:border-slate-800 bg-white/70 dark:bg-midnight-900/70 text-slate-800 dark:text-slate-200"
-            >
-              <span className="font-semibold text-cyan-600 dark:text-cyan-300">{tool.name}</span>
-              <span className="text-slate-500 dark:text-slate-400">· {tool.detail}</span>
-            </span>
-          ))}
-        </div>
-
-        {/* Domain Filter Pills */}
-        <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => setSelectedDomain('all')}
-            className={`px-3.5 py-1.5 rounded-full text-xs font-medium border transition-all ${
-              selectedDomain === 'all'
-                ? 'bg-slate-950 dark:bg-cyan-400 text-white dark:text-midnight-950 border-transparent'
-                : 'border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-cyan-400/60'
-            }`}
-          >
-            {lang === 'fr' ? 'Tous les domaines' : 'All domains'}
-          </button>
-          {SKILL_DOMAINS.map((d) => (
+        {/* Search & Domain Filter Bar */}
+        <div className="bento-card p-4 mb-6 flex flex-col md:flex-row gap-3 md:items-center justify-between">
+          <div className="relative md:w-72">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder={lang === 'fr' ? 'Filtrer une compétence ou un outil...' : 'Search a skill or tool...'}
+              className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-none focus:border-cyan-400"
+            />
+          </div>
+          <div className="flex flex-wrap gap-1.5">
             <button
-              key={d.id}
               type="button"
-              onClick={() => {
-                setSelectedDomain(d.id);
-                const first = SKILL_NODES.find((s) => s.domainId === d.id);
-                if (first) setSelectedSkillId(first.id);
-              }}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-medium border transition-all ${
-                selectedDomain === d.id
-                  ? 'bg-cyan-500/15 text-cyan-700 dark:text-cyan-200 border-cyan-400'
-                  : 'border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-cyan-400/60'
+              onClick={() => setActiveDomain('all')}
+              className={`px-2.5 py-1 rounded-full text-xs font-medium border transition ${
+                activeDomain === 'all'
+                  ? 'border-cyan-400 bg-cyan-500/15 text-cyan-600 dark:text-cyan-300'
+                  : 'border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400'
               }`}
             >
-              {d.shortLabel[lang]}
+              {lang === 'fr' ? 'Tous (8)' : 'All (8)'}
             </button>
-          ))}
+            {SKILL_DOMAINS.map((d) => (
+              <button
+                key={d.id}
+                type="button"
+                onClick={() => setActiveDomain(d.id)}
+                className={`px-2.5 py-1 rounded-full text-xs font-medium border transition ${
+                  activeDomain === d.id
+                    ? 'border-cyan-400 bg-cyan-500/15 text-cyan-600 dark:text-cyan-300'
+                    : 'border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400'
+                }`}
+              >
+                {d.shortLabel[lang]}
+              </button>
+            ))}
+          </div>
         </div>
 
-        {/* Interactive Network + Proof Panel */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* Left: Clickable Skill Nodes */}
-          <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-            {visibleNodes.map((node) => {
-              const dom = SKILL_DOMAINS.find((d) => d.id === node.domainId);
-              const isSelected = node.id === activeSkill.id;
-              return (
+        {/* Constellation + Proof Panel */}
+        <div className="grid lg:grid-cols-12 gap-6">
+          <div className="lg:col-span-7 bento-card p-4 sm:p-6">
+            <div className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2 flex items-center justify-between">
+              <span>{lang === 'fr' ? 'Réseau interactif (cliquez sur un nœud)' : 'Interactive Network (click a node)'}</span>
+              <span className="font-mono text-cyan-500">{visibleNodes.length} {lang === 'fr' ? 'nœuds actifs' : 'active nodes'}</span>
+            </div>
+            <svg viewBox="0 0 510 330" className="w-full h-72 sm:h-80 select-none">
+              {/* Edges */}
+              {EDGES.map(([a, b]) => {
+                const pa = NODE_POS[a];
+                const pb = NODE_POS[b];
+                if (!pa || !pb) return null;
+                const isLit = a === activeNode.id || b === activeNode.id;
+                return (
+                  <line
+                    key={`${a}-${b}`}
+                    x1={pa.x}
+                    y1={pa.y}
+                    x2={pb.x}
+                    y2={pb.y}
+                    stroke={isLit ? '#22D3EE' : '#64748B'}
+                    strokeOpacity={isLit ? 0.75 : 0.22}
+                    strokeWidth={isLit ? 2.2 : 1.1}
+                    strokeDasharray={isLit ? undefined : '3 4'}
+                  />
+                );
+              })}
+
+              {/* Nodes */}
+              {SKILL_NODES.map((node) => {
+                const pos = NODE_POS[node.id] || { x: 250, y: 160 };
+                const inFilter = visibleNodes.some((v) => v.id === node.id);
+                const isSelected = node.id === activeNode.id;
+                const isConnected = connectedIds.has(node.id);
+                const accent = getAccent(node.domainId);
+                return (
+                  <g
+                    key={node.id}
+                    onClick={() => pickNode(node.id)}
+                    className="cursor-pointer"
+                    opacity={inFilter ? (isConnected ? 1 : 0.55) : 0.18}
+                  >
+                    {isSelected && (
+                      <circle cx={pos.x} cy={pos.y} r="25" fill={accent} fillOpacity="0.18" />
+                    )}
+                    <circle
+                      cx={pos.x}
+                      cy={pos.y}
+                      r={isSelected ? 14 : 10}
+                      fill={isSelected ? accent : '#0F172A'}
+                      stroke={accent}
+                      strokeWidth={isSelected ? 3 : 2}
+                    />
+                    <text
+                      x={pos.x}
+                      y={pos.y + 26}
+                      textAnchor="middle"
+                      className="fill-slate-800 dark:fill-slate-200 text-[9.5px] font-semibold"
+                    >
+                      {node.name[lang].slice(0, 24)}
+                      {node.name[lang].length > 24 ? '…' : ''}
+                    </text>
+                  </g>
+                );
+              })}
+            </svg>
+
+            {/* Quick pill selectors for keyboard / mobile accessibility */}
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              {visibleNodes.map((n) => (
                 <button
-                  key={node.id}
+                  key={n.id}
                   type="button"
-                  onClick={() => setSelectedSkillId(node.id)}
-                  className={`bento-card p-4 text-left transition-all ${
-                    isSelected
-                      ? 'ring-2 ring-cyan-400 border-cyan-400/80'
-                      : 'hover:-translate-y-0.5'
+                  onClick={() => pickNode(n.id)}
+                  className={`px-2.5 py-1 rounded-lg text-[11px] font-medium border transition ${
+                    n.id === activeNode.id
+                      ? 'border-cyan-400 bg-cyan-500/15 text-cyan-600 dark:text-cyan-300'
+                      : 'border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400'
                   }`}
                 >
-                  <div className="flex items-center justify-between gap-2 mb-2">
-                    <span
-                      className="inline-block h-2.5 w-2.5 rounded-full shrink-0"
-                      style={{ backgroundColor: dom?.accent || '#22D3EE' }}
-                    />
-                    <span className="font-mono text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400 truncate">
-                      {dom?.shortLabel[lang]}
-                    </span>
-                  </div>
-                  <div className="font-display text-sm font-semibold text-slate-950 dark:text-white leading-snug">
-                    {node.name[lang]}
-                  </div>
-                  <div className="flex flex-wrap gap-1 mt-3">
-                    {node.tools.map((t) => (
-                      <span
-                        key={t}
-                        className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-300"
-                      >
-                        {t}
-                      </span>
-                    ))}
-                  </div>
+                  {n.name[lang]}
                 </button>
-              );
-            })}
+              ))}
+            </div>
           </div>
 
-          {/* Right: Detailed Skill Proof Panel */}
-          <div className="lg:col-span-6 bento-card p-6 sm:p-7 space-y-5">
-            <div className="flex items-center gap-2 text-xs font-mono text-cyan-600 dark:text-cyan-400">
-              <Layers className="w-4 h-4" />
-              <span>{activeDomain?.label[lang]}</span>
-            </div>
-
-            <div>
-              <h3 className="font-display text-2xl font-bold text-slate-950 dark:text-white">
-                {activeSkill.name[lang]}
-              </h3>
-              <p className="text-sm text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
-                {activeSkill.description[lang]}
-              </p>
-            </div>
-
-            {/* Proof */}
-            <div className="p-4 rounded-xl bg-cyan-500/8 border border-cyan-500/25">
-              <div className="flex items-center gap-2 text-xs font-mono font-semibold text-cyan-700 dark:text-cyan-300 mb-1">
+          {/* Right Evidence Card */}
+          <div className="lg:col-span-5 bento-card p-6 flex flex-col justify-between space-y-5">
+            <div className="space-y-4">
+              <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-cyan-500">
                 <CheckCircle2 className="w-4 h-4" />
-                {lang === 'fr' ? 'PREUVE CONCRÈTE (CV)' : 'CONCRETE PROOF (CV)'}
+                <span>
+                  {SKILL_DOMAINS.find((d) => d.id === activeNode.domainId)?.label[lang]}
+                </span>
               </div>
-              <p className="text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
-                {activeSkill.proof[lang]}
+              <h3 className="text-xl font-bold text-slate-900 dark:text-white">
+                {activeNode.name[lang]}
+              </h3>
+              <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                {activeNode.description[lang]}
               </p>
-            </div>
 
-            {/* Tools */}
-            <div>
-              <div className="flex items-center gap-1.5 text-xs font-mono text-slate-500 dark:text-slate-400 mb-2">
-                <Wrench className="w-3.5 h-3.5" />
-                {lang === 'fr' ? 'OUTILS ASSOCIÉS' : 'ASSOCIATED TOOLS'}
+              <div className="p-3.5 rounded-xl bg-slate-100/80 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 text-xs text-slate-700 dark:text-slate-300">
+                <strong className="text-cyan-600 dark:text-cyan-300 block mb-1">
+                  {lang === 'fr' ? 'Preuve concrète (CV) :' : 'Verified CV Evidence:'}
+                </strong>
+                {activeNode.proof[lang]}
               </div>
-              <div className="flex flex-wrap gap-2">
-                {activeSkill.tools.map((t) => (
-                  <span
-                    key={t}
-                    className="px-3 py-1 rounded-lg text-xs font-mono font-medium bg-slate-100 dark:bg-midnight-950 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-cyan-200"
-                  >
-                    {t}
-                  </span>
-                ))}
-              </div>
-            </div>
 
-            {/* Linked Projects */}
-            <div>
-              <div className="text-xs font-mono text-slate-500 dark:text-slate-400 mb-2">
-                {lang === 'fr' ? 'STAGES & PROJETS MOBILISÉS' : 'LINKED INTERNSHIPS & PROJECTS'}
-              </div>
-              <div className="space-y-2">
-                {linkedProjects.map((p) => (
-                  <button
-                    key={p.id}
-                    type="button"
-                    onClick={() => onSelectProject(p.id)}
-                    className="w-full text-left px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-cyan-400/60 bg-white/70 dark:bg-midnight-950/60 flex items-center justify-between gap-2 transition-colors"
-                  >
-                    <div>
-                      <div className="text-sm font-semibold text-slate-900 dark:text-white">
-                        {p.title[lang]}
-                      </div>
-                      <div className="text-xs text-slate-500 dark:text-slate-400">
-                        {p.organization[lang]} · {p.period[lang]}
-                      </div>
-                    </div>
-                    <ArrowUpRight className="w-4 h-4 text-cyan-500 shrink-0" />
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Linked Certifications */}
-            {linkedCerts.length > 0 && (
               <div>
-                <div className="flex items-center gap-1.5 text-xs font-mono text-slate-500 dark:text-slate-400 mb-2">
-                  <Award className="w-3.5 h-3.5" />
-                  {lang === 'fr' ? 'CERTIFICATIONS CORRESPONDANTES' : 'MATCHING CERTIFICATIONS'}
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">
+                  <Wrench className="w-3.5 h-3.5 text-cyan-400" />
+                  {lang === 'fr' ? 'Outils associés' : 'Associated Tools'}
                 </div>
-                <div className="space-y-1.5">
-                  {linkedCerts.map((c) => (
-                    <div
-                      key={c.id}
-                      className="text-xs px-3 py-2 rounded-lg bg-indigo-500/10 border border-indigo-500/20 text-indigo-800 dark:text-indigo-200"
+                <div className="flex flex-wrap gap-1.5">
+                  {activeNode.tools.map((t) => (
+                    <span
+                      key={t}
+                      className="px-2.5 py-1 rounded-md text-xs font-mono bg-cyan-500/10 border border-cyan-500/25 text-cyan-700 dark:text-cyan-300"
                     >
-                      <span className="font-semibold">{c.title[lang]}</span> — {c.issuer}
-                    </div>
+                      {t}
+                    </span>
                   ))}
                 </div>
               </div>
-            )}
+
+              {linkedProjects.length > 0 && (
+                <div>
+                  <div className="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">
+                    {lang === 'fr' ? 'Projets & stages liés :' : 'Linked Projects & Internships:'}
+                  </div>
+                  <div className="space-y-1.5">
+                    {linkedProjects.map((p) => (
+                      <button
+                        key={p.id}
+                        type="button"
+                        onClick={() => onSelectProject(p.id)}
+                        className="w-full flex items-center justify-between px-3 py-2 rounded-lg bg-slate-100/80 dark:bg-slate-900/70 hover:border-cyan-400 border border-slate-200 dark:border-slate-800 text-xs text-left text-slate-800 dark:text-slate-200 transition"
+                      >
+                        <span className="font-medium">{p.title[lang]}</span>
+                        <ArrowUpRight className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {linkedCerts.length > 0 && (
+                <div>
+                  <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                    <Award className="w-3.5 h-3.5 text-indigo-400" />
+                    {lang === 'fr' ? 'Certifications associées' : 'Linked Certifications'}
+                  </div>
+                  <ul className="space-y-1 text-xs text-slate-600 dark:text-slate-400">
+                    {linkedCerts.map((c) => (
+                      <li key={c.id}>
+                        • {c.title[lang]} ({c.issuer})
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </div>

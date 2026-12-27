@@ -1,10 +1,13 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowUpRight,
+  Bookmark,
   Briefcase,
+  FlaskConical,
   FolderKanban,
   Search,
   SlidersHorizontal,
+  Sparkles,
   X,
 } from 'lucide-react';
 import { CASE_STUDIES, SKILL_DOMAINS } from '../data/portfolioData';
@@ -14,89 +17,162 @@ interface ProjectIntelligenceCenterProps {
   lang: Lang;
   selectedProjectId: string | null;
   onSelectProject: (id: string | null) => void;
+  recommendedProjectIds?: string[];
+  favoriteIds: string[];
+  onToggleFavorite: (id: string) => void;
+  onSandboxInteract?: () => void;
 }
 
-const ALL_TOOLS = ['Python', 'Excel', 'SIMPL', 'Sage', 'PowerPoint', 'Word'];
+const ProjectSandbox: React.FC<{
+  project: CaseStudy;
+  lang: Lang;
+  onInteract: () => void;
+}> = ({ project, lang, onInteract }) => {
+  // Generic interactive sliders tailored per project vizType
+  const [p1, setP1] = useState(50);
+  const [p2, setP2] = useState(35);
+  const [p3, setP3] = useState(20);
 
-const CaseStudyViz: React.FC<{ vizType: CaseStudy['vizType']; lang: Lang }> = ({ vizType, lang }) => {
-  // Methodological / schematic SVG diagrams — never fake real company figures
-  if (vizType === 'ipo-event') {
-    return (
-      <svg viewBox="0 0 560 150" className="w-full h-36 rounded-xl bg-slate-100/80 dark:bg-midnight-950/80 border border-slate-200 dark:border-slate-800 p-2">
-        <text x="16" y="22" className="fill-slate-500 dark:fill-slate-400 text-[10px] font-mono">
-          {lang === 'fr' ? 'SCHÉMA MÉTHODOLOGIQUE — FENÊTRES D’ÉTUDE D’ÉVÉNEMENT (CAPM)' : 'METHODOLOGY DIAGRAM — EVENT STUDY WINDOWS (CAPM)'}
-        </text>
-        <line x1="28" y1="90" x2="532" y2="90" stroke="currentColor" className="text-slate-400" strokeWidth="1.5" />
-        {/* Estimation Window */}
-        <rect x="40" y="62" width="200" height="22" rx="6" fill="rgba(129,140,248,0.22)" stroke="#818CF8" />
-        <text x="140" y="77" textAnchor="middle" className="fill-indigo-700 dark:fill-indigo-200 text-[10px] font-mono">
-          {lang === 'fr' ? 'Fenêtre d’estimation (CAPM)' : 'Estimation Window (CAPM)'}
-        </text>
-        {/* Event Day */}
-        <line x1="310" y1="38" x2="310" y2="122" stroke="#22D3EE" strokeWidth="2" strokeDasharray="4 3" />
-        <circle cx="310" cy="90" r="5" fill="#22D3EE" />
-        <text x="310" y="138" textAnchor="middle" className="fill-cyan-600 dark:fill-cyan-300 text-[10px] font-mono font-semibold">
-          t = 0 (IPO Cash Plus)
-        </text>
-        {/* Short-term & Medium-term Windows */}
-        <rect x="275" y="62" width="75" height="22" rx="6" fill="rgba(34,211,238,0.22)" stroke="#22D3EE" />
-        <text x="312" y="54" textAnchor="middle" className="fill-cyan-700 dark:fill-cyan-300 text-[9px] font-mono">
-          {lang === 'fr' ? 'Court terme (modéré)' : 'Short-term (moderate)'}
-        </text>
-        <rect x="358" y="62" width="150" height="22" rx="6" fill="rgba(148,163,184,0.16)" stroke="#94A3B8" />
-        <text x="433" y="77" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[9px] font-mono">
-          {lang === 'fr' ? 'Moyen terme (non signif.)' : 'Medium-term (not signif.)'}
-        </text>
-      </svg>
-    );
-  }
-
-  const stepsByType: Record<CaseStudy['vizType'], string[]> = {
-    'tmsa-pipeline': lang === 'fr'
-      ? ['États financiers & Budgets', 'Modèles Python (Risques)', 'Analyse des écarts', 'Dashboards Excel KPI']
-      : ['Financials & Budgets', 'Python Risk Models', 'Variance Analysis', 'Excel KPI Dashboards'],
-    'ipo-event': [],
-    'montage-structure': lang === 'fr'
-      ? ['Besoins CapEx & BFR', 'Mix FP / Dette / Crédit-bail', 'Tableaux d’amortissement', 'VAN · TRI · Remboursement']
-      : ['CapEx & WCR Needs', 'Equity / Debt / Lease', 'Amortization Tables', 'NPV · IRR · Repayment'],
-    'ocp-diagnostic': lang === 'fr'
-      ? ['Bilan Fonctionnel', 'Rentabilité & SIG', 'Trésorerie & BFR', 'Plan Financement & Budget']
-      : ['Functional Balance Sheet', 'Profitability Ratios', 'Cash & WCR', 'Financing Plan & Budget'],
-    'dri-control': lang === 'fr'
-      ? ['Déclarations SIMPL / SIT', 'Contrôle IS · TVA · IR', 'Détection d’incohérences', 'Contrôle sur pièces']
-      : ['SIMPL / SIT Filings', 'CIT · VAT · PIT Checks', 'Anomaly Detection', 'Documentary Audit'],
-    'stm-accounting': lang === 'fr'
-      ? ['Pièces comptables', 'Saisie Sage (CGNC)', 'Déclarations mensuelles', 'États fiscaux']
-      : ['Accounting Vouchers', 'Sage Entries (CGNC)', 'Monthly Tax Returns', 'Fiscal Statements'],
-    'entrepreneuriat-bp': lang === 'fr'
-      ? ['Étude de marché', 'Business Model', 'Business Plan', 'Prévisions financières']
-      : ['Market Study', 'Business Model', 'Business Plan', 'Financial Forecasts'],
-    'akdital-ratios': lang === 'fr'
-      ? ['États financiers', 'Ratios financiers', 'Performance', 'Position concurrentielle']
-      : ['Financial Statements', 'Financial Ratios', 'Performance', 'Competitive Position'],
+  const handle = (setter: React.Dispatch<React.SetStateAction<number>>, val: number) => {
+    setter(val);
+    onInteract();
   };
 
-  const steps = stepsByType[vizType];
+  let title = '';
+  let controls: { label: string; value: number; min: number; max: number; unit: string; onChange: (v: number) => void }[] = [];
+  let metrics: { label: string; value: string; accent: string }[] = [];
+  let takeaway = '';
+
+  if (project.id === 'tmsa') {
+    const budget = 80 + p1 * 1.2; // M MAD
+    const overrunPct = (p2 - 25) * 0.4; // -10% to +30%
+    const rateStress = 3 + p3 * 0.08; // 3% to 11%
+    const realized = budget * (1 + overrunPct / 100);
+    const dscr = Math.max(0.6, 1.85 - (overrunPct * 0.02 + (rateStress - 4.5) * 0.08));
+    title = lang === 'fr' ? 'Sandbox : Écart budgétaire & stress-test financement portuaire' : 'Sandbox: Port Infrastructure Budget Variance & Stress Test';
+    controls = [
+      { label: lang === 'fr' ? 'CAPEX budgété (M MAD)' : 'Budgeted CAPEX (M MAD)', value: p1, min: 10, max: 100, unit: 'M', onChange: (v) => handle(setP1, v) },
+      { label: lang === 'fr' ? 'Glissement coût / aléas (%)' : 'Cost Variance / Shock (%)', value: p2, min: 0, max: 80, unit: '%', onChange: (v) => handle(setP2, v) },
+      { label: lang === 'fr' ? 'Stress taux de financement' : 'Financing Rate Stress', value: p3, min: 0, max: 100, unit: 'idx', onChange: (v) => handle(setP3, v) },
+    ];
+    metrics = [
+      { label: lang === 'fr' ? 'CAPEX réalisé simulé' : 'Simulated Actual CAPEX', value: `${realized.toFixed(1)} M MAD`, accent: 'text-cyan-400' },
+      { label: lang === 'fr' ? 'Écart budgétaire' : 'Budget Variance', value: `${overrunPct >= 0 ? '+' : ''}${overrunPct.toFixed(1)}%`, accent: overrunPct > 10 ? 'text-rose-400' : 'text-emerald-400' },
+      { label: 'DSCR simulé', value: `${dscr.toFixed(2)}x`, accent: dscr < 1.2 ? 'text-amber-400' : 'text-indigo-400' },
+    ];
+    takeaway = lang === 'fr'
+      ? 'Illustre l’impact combiné d’un dérapage CAPEX et d’une hausse du coût de la dette sur le ratio de couverture du service de la dette (DSCR).'
+      : 'Illustrates how CAPEX overrun and funding-rate stress jointly impact Debt Service Coverage Ratio (DSCR).';
+  } else if (project.id === 'ipo-cash-plus') {
+    const beta = 0.6 + (p1 / 100) * 1.1; // 0.6 .. 1.7
+    const mktRet = (p2 - 50) * 0.12; // -6% .. +6%
+    const obsRet = (p3 - 40) * 0.18; // -7.2% .. +10.8%
+    const expRet = 0.05 + beta * mktRet;
+    const ar = obsRet - expRet;
+    const car = ar * 3.2; // pedagogical 5-day cumulation
+    title = lang === 'fr' ? 'Sandbox : Fenêtre d’événement IPO (CAPM, AR & CAR)' : 'Sandbox: IPO Event Window Explorer (CAPM, AR & CAR)';
+    controls = [
+      { label: lang === 'fr' ? 'Bêta estimé (β)' : 'Estimated Beta (β)', value: p1, min: 0, max: 100, unit: '', onChange: (v) => handle(setP1, v) },
+      { label: lang === 'fr' ? 'Rendement indice marché (Rm)' : 'Market Index Return (Rm)', value: p2, min: 0, max: 100, unit: '', onChange: (v) => handle(setP2, v) },
+      { label: lang === 'fr' ? 'Rendement observé titre (Ri)' : 'Observed Stock Return (Ri)', value: p3, min: 0, max: 100, unit: '', onChange: (v) => handle(setP3, v) },
+    ];
+    metrics = [
+      { label: 'β (CAPM)', value: beta.toFixed(2), accent: 'text-indigo-400' },
+      { label: 'AR (t₀)', value: `${ar >= 0 ? '+' : ''}${ar.toFixed(2)}%`, accent: ar >= 0 ? 'text-emerald-400' : 'text-rose-400' },
+      { label: 'CAR [-2,+2]', value: `${car >= 0 ? '+' : ''}${car.toFixed(2)}%`, accent: 'text-cyan-400' },
+    ];
+    takeaway = lang === 'fr'
+      ? 'Formule AR = Ri − E[Ri | CAPM]. Permet d’observer la sensibilité du rendement anormal cumulé (CAR) au bêta et au contexte de marché.'
+      : 'Formula AR = Ri − E[Ri | CAPM]. Demonstrates sensitivity of Cumulative Abnormal Return (CAR) to beta and market regime.';
+  } else if (project.id === 'montage-financier') {
+    const equityPct = Math.max(15, Math.min(85, p1));
+    const debtPct = Math.max(5, Math.min(85 - equityPct, p2));
+    const leasePct = Math.max(0, 100 - equityPct - debtPct);
+    const wacc = (equityPct * 0.11 + debtPct * 0.058 * 0.8 + leasePct * 0.072 * 0.8) / 100;
+    const cf = 36 + p3 * 0.4; // annual cash flow kMAD
+    const capex = 150;
+    let npv = -capex;
+    for (let t = 1; t <= 5; t++) npv += cf / Math.pow(1 + wacc, t);
+    title = lang === 'fr' ? 'Sandbox : Arbitrage Fonds Propres / Dette / Crédit-Bail & VAN' : 'Sandbox: Equity / Debt / Leasing Mix & NPV Tester';
+    controls = [
+      { label: lang === 'fr' ? 'Part Fonds Propres (%)' : 'Equity Share (%)', value: p1, min: 15, max: 85, unit: '%', onChange: (v) => handle(setP1, v) },
+      { label: lang === 'fr' ? 'Part Dette Bancaire (%)' : 'Bank Debt Share (%)', value: p2, min: 5, max: 70, unit: '%', onChange: (v) => handle(setP2, v) },
+      { label: lang === 'fr' ? 'Flux annuel net simulé' : 'Simulated Annual Cash Flow', value: p3, min: 0, max: 100, unit: '', onChange: (v) => handle(setP3, v) },
+    ];
+    metrics = [
+      { label: lang === 'fr' ? 'Crédit-bail résiduel' : 'Residual Leasing', value: `${leasePct.toFixed(0)}%`, accent: 'text-amber-400' },
+      { label: 'WACC simulé', value: `${(wacc * 100).toFixed(2)}%`, accent: 'text-indigo-400' },
+      { label: 'VAN (5 ans)', value: `${npv >= 0 ? '+' : ''}${npv.toFixed(1)} kMAD`, accent: npv >= 0 ? 'text-emerald-400' : 'text-rose-400' },
+    ];
+    takeaway = lang === 'fr'
+      ? 'Teste l’effet du bouclier fiscal de la dette sur le WACC et la création de valeur (VAN) d’un investissement.'
+      : 'Tests the debt tax-shield impact on WACC and project value creation (NPV).';
+  } else {
+    // Corporate diagnostic / BFR / ratios / audit sandbox
+    const dso = 30 + Math.round(p1 * 0.9); // days sales outstanding
+    const dpo = 25 + Math.round(p2 * 0.7); // days payable outstanding
+    const margin = 6 + p3 * 0.22; // EBITDA margin %
+    const bfrDays = dso + 28 - dpo;
+    const cashImpact = (45 - bfrDays) * 1.4;
+    title = lang === 'fr' ? 'Sandbox : Sensibilité BFR, Délais & Trésorerie Nette' : 'Sandbox: Working Capital (BFR), Terms & Net Cash Sensitivity';
+    controls = [
+      { label: lang === 'fr' ? 'Délai clients (DSO jours)' : 'Receivables Days (DSO)', value: p1, min: 0, max: 100, unit: '', onChange: (v) => handle(setP1, v) },
+      { label: lang === 'fr' ? 'Délai fournisseurs (DPO jours)' : 'Payables Days (DPO)', value: p2, min: 0, max: 100, unit: '', onChange: (v) => handle(setP2, v) },
+      { label: lang === 'fr' ? 'Marge opérationnelle (%)' : 'Operating Margin (%)', value: p3, min: 0, max: 100, unit: '', onChange: (v) => handle(setP3, v) },
+    ];
+    metrics = [
+      { label: lang === 'fr' ? 'BFR en jours de CA' : 'Working Capital (days)', value: `${bfrDays} j`, accent: bfrDays > 55 ? 'text-rose-400' : 'text-cyan-400' },
+      { label: lang === 'fr' ? 'Marge EBE simulée' : 'Simulated EBITDA Margin', value: `${margin.toFixed(1)}%`, accent: 'text-indigo-400' },
+      { label: lang === 'fr' ? 'Impact trésorerie' : 'Cash Impact', value: `${cashImpact >= 0 ? '+' : ''}${cashImpact.toFixed(1)} M`, accent: cashImpact >= 0 ? 'text-emerald-400' : 'text-rose-400' },
+    ];
+    takeaway = lang === 'fr'
+      ? 'Illustre la sensibilité de la trésorerie nette (TN = FR − BFR) à la gestion des délais clients/fournisseurs et à la rentabilité.'
+      : 'Illustrates Net Cash sensitivity (TN = FR − BFR) to receivables/payables management and operating margin.';
+  }
+
   return (
-    <div className="rounded-xl bg-slate-100/80 dark:bg-midnight-950/80 border border-slate-200 dark:border-slate-800 p-4">
-      <div className="text-[10px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">
-        {lang === 'fr' ? 'Architecture méthodologique (schéma illustratif)' : 'Methodological Architecture (illustrative flow)'}
+    <div className="space-y-5">
+      <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-700 dark:text-amber-300 flex items-center gap-2">
+        <FlaskConical className="w-4 h-4 shrink-0" />
+        <span>
+          {lang === 'fr'
+            ? 'Simulation pédagogique — paramètres synthétiques permettant d’expérimenter les concepts du projet (non issu de données confidentielles).'
+            : 'Pedagogical simulation — synthetic parameters to explore the project concepts (not confidential company data).'}
+        </span>
       </div>
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-        {steps.map((s, idx) => (
-          <div
-            key={s}
-            className="p-3 rounded-lg bg-white dark:bg-midnight-900 border border-slate-200 dark:border-slate-700/80 relative"
-          >
-            <span className="font-mono text-[10px] text-cyan-600 dark:text-cyan-400">
-              0{idx + 1}
-            </span>
-            <div className="text-xs font-medium text-slate-800 dark:text-slate-100 mt-1">
-              {s}
-            </div>
+
+      <h4 className="text-base font-bold text-slate-900 dark:text-white">{title}</h4>
+
+      <div className="grid sm:grid-cols-3 gap-3">
+        {metrics.map((m) => (
+          <div key={m.label} className="p-3.5 rounded-xl bg-slate-100/80 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800">
+            <div className="text-[11px] text-slate-500 dark:text-slate-400">{m.label}</div>
+            <div className={`text-lg font-bold font-mono mt-0.5 ${m.accent}`}>{m.value}</div>
           </div>
         ))}
       </div>
+
+      <div className="space-y-4">
+        {controls.map((c) => (
+          <div key={c.label} className="space-y-1">
+            <div className="flex justify-between text-xs text-slate-700 dark:text-slate-300">
+              <span>{c.label}</span>
+              <span className="font-mono">{c.value}{c.unit}</span>
+            </div>
+            <input
+              type="range"
+              min={c.min}
+              max={c.max}
+              value={c.value}
+              onChange={(e) => c.onChange(Number(e.target.value))}
+              className="fin-slider w-full"
+              aria-label={c.label}
+            />
+          </div>
+        ))}
+      </div>
+
+      <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">{takeaway}</p>
     </div>
   );
 };
@@ -105,109 +181,125 @@ export const ProjectIntelligenceCenter: React.FC<ProjectIntelligenceCenterProps>
   lang,
   selectedProjectId,
   onSelectProject,
+  recommendedProjectIds = [],
+  favoriteIds,
+  onToggleFavorite,
+  onSandboxInteract,
 }) => {
   const [query, setQuery] = useState('');
-  const [kindFilter, setKindFilter] = useState<'all' | 'internship' | 'project'>('all');
+  const [kindFilter, setKindFilter] = useState<'all' | 'internship' | 'project' | 'favorites'>('all');
   const [domainFilter, setDomainFilter] = useState<DomainId | 'all'>('all');
-  const [toolFilter, setToolFilter] = useState<string>('all');
+  const [modalTab, setModalTab] = useState<'study' | 'sandbox'>('study');
 
-  const activeCase = useMemo(
+  const selectedProject = useMemo(
     () => CASE_STUDIES.find((c) => c.id === selectedProjectId) || null,
     [selectedProjectId]
   );
 
-  // Close modal on Escape
   useEffect(() => {
-    if (!activeCase) return;
+    setModalTab('study');
+  }, [selectedProjectId]);
+
+  useEffect(() => {
+    if (!selectedProject) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onSelectProject(null);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [activeCase, onSelectProject]);
+  }, [selectedProject, onSelectProject]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return CASE_STUDIES.filter((c) => {
-      if (kindFilter !== 'all' && c.kind !== kindFilter) return false;
+      if (kindFilter === 'favorites' && !favoriteIds.includes(c.id)) return false;
+      if ((kindFilter === 'internship' || kindFilter === 'project') && c.kind !== kindFilter) return false;
       if (domainFilter !== 'all' && !c.domains.includes(domainFilter)) return false;
-      if (toolFilter !== 'all' && !c.tools.includes(toolFilter)) return false;
       if (!q) return true;
       const hay = [
-        c.title[lang],
-        c.organization[lang],
-        c.tagline[lang],
-        c.tools.join(' '),
-        c.results[lang],
+        c.title.fr,
+        c.title.en,
+        c.organization.fr,
+        c.organization.en,
+        c.tagline.fr,
+        c.tagline.en,
+        ...c.tools,
       ]
         .join(' ')
         .toLowerCase();
       return hay.includes(q);
+    }).sort((a, b) => {
+      const aRec = recommendedProjectIds.includes(a.id) ? 1 : 0;
+      const bRec = recommendedProjectIds.includes(b.id) ? 1 : 0;
+      if (aRec !== bRec) return bRec - aRec;
+      return b.year - a.year;
     });
-  }, [query, kindFilter, domainFilter, toolFilter, lang]);
+  }, [query, kindFilter, domainFilter, favoriteIds, recommendedProjectIds]);
 
-  const handleCardMove = (e: React.MouseEvent<HTMLButtonElement>) => {
+  const handleSpot = (e: React.MouseEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
     e.currentTarget.style.setProperty('--spot-x', `${e.clientX - rect.left}px`);
     e.currentTarget.style.setProperty('--spot-y', `${e.clientY - rect.top}px`);
   };
 
   return (
-    <section id="projects" className="py-16 lg:py-24 border-t border-slate-200/70 dark:border-slate-800/70">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-8">
-        {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+    <section id="projects" className="py-20 relative">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-8">
           <div>
-            <p className="font-mono text-xs uppercase tracking-[0.2em] text-cyan-600 dark:text-cyan-400">
-              {lang === 'fr' ? '03 · Études de cas & Stages' : '03 · Case Studies & Internships'}
-            </p>
-            <h2 className="font-display text-3xl sm:text-4xl font-bold text-slate-950 dark:text-white mt-1">
-              Project Intelligence Center
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-600 dark:text-cyan-300 text-xs font-semibold mb-3">
+              <FolderKanban className="w-3.5 h-3.5" />
+              <span>{lang === 'fr' ? 'Interactive Project Explorer' : 'Interactive Project Explorer'}</span>
+            </div>
+            <h2 className="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white">
+              {lang === 'fr' ? 'Stages & Projets — Études de cas & Sandboxes' : 'Internships & Projects — Case Studies & Sandboxes'}
             </h2>
+            <p className="mt-2 text-sm sm:text-base text-slate-600 dark:text-slate-400 max-w-2xl">
+              {lang === 'fr'
+                ? 'Chaque réalisation inclut une étude de cas structurée en 10 sections et un mode « Explore the Project Yourself » pour manipuler les concepts.'
+                : 'Each project includes a 10-section structured case study and an "Explore the Project Yourself" interactive sandbox.'}
+            </p>
           </div>
-          <p className="text-sm text-slate-600 dark:text-slate-400 max-w-lg">
-            {lang === 'fr'
-              ? 'Filtrez par type, domaine ou outil et ouvrez chaque réalisation pour explorer l’étude de cas complète en 10 sections.'
-              : 'Filter by type, domain, or tool and open any realization to inspect its full 10-section case study.'}
-          </p>
+          <div className="text-xs font-mono text-slate-500 dark:text-slate-400">
+            {filtered.length} / {CASE_STUDIES.length} {lang === 'fr' ? 'réalisations' : 'items'}
+          </div>
         </div>
 
-        {/* Search & Multi-criteria Filters */}
-        <div className="bento-card p-4 sm:p-5 space-y-4">
-          <div className="flex flex-col lg:flex-row gap-3">
+        {/* Search & Filters */}
+        <div className="bento-card p-4 mb-8 space-y-4">
+          <div className="flex flex-col md:flex-row gap-3">
             <div className="relative flex-1">
               <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
-                type="search"
+                type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={
                   lang === 'fr'
-                    ? 'Rechercher (ex. Python, CAPM, TMSA, Cash Plus, VAN, SIMPL)...'
-                    : 'Search (e.g. Python, CAPM, TMSA, Cash Plus, NPV, SIMPL)...'
+                    ? 'Rechercher un projet, outil (Python, R, CAPM, Cash Plus, TMSA, OCP)...'
+                    : 'Search a project, tool (Python, R, CAPM, Cash Plus, TMSA, OCP)...'
                 }
-                aria-label={lang === 'fr' ? 'Rechercher un projet' : 'Search projects'}
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl text-sm bg-slate-100/80 dark:bg-midnight-950 border border-slate-200 dark:border-slate-700/80 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-cyan-400"
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-cyan-400"
               />
             </div>
 
-            {/* Kind Filter */}
-            <div className="flex items-center gap-1.5 flex-wrap">
+            <div className="flex flex-wrap gap-2">
               {(
                 [
-                  { id: 'all', fr: 'Tout (8)', en: 'All (8)' },
+                  { id: 'all', fr: 'Tout', en: 'All' },
                   { id: 'internship', fr: 'Stages (3)', en: 'Internships (3)' },
                   { id: 'project', fr: 'Projets (5)', en: 'Projects (5)' },
+                  { id: 'favorites', fr: `Favoris (${favoriteIds.length})`, en: `Favorites (${favoriteIds.length})` },
                 ] as const
               ).map((k) => (
                 <button
                   key={k.id}
                   type="button"
                   onClick={() => setKindFilter(k.id)}
-                  className={`px-3 py-2 rounded-xl text-xs font-medium border transition-colors ${
+                  className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition ${
                     kindFilter === k.id
-                      ? 'bg-slate-950 dark:bg-cyan-400 text-white dark:text-midnight-950 border-transparent'
-                      : 'border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-cyan-400/50'
+                      ? 'border-cyan-400 bg-cyan-500/15 text-cyan-600 dark:text-cyan-300'
+                      : 'border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:border-cyan-400/40'
                   }`}
                 >
                   {k[lang]}
@@ -216,98 +308,55 @@ export const ProjectIntelligenceCenter: React.FC<ProjectIntelligenceCenterProps>
             </div>
           </div>
 
-          {/* Domain & Tool Filter Row */}
-          <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-slate-200/70 dark:border-slate-800">
-            <span className="inline-flex items-center gap-1 text-[11px] font-mono text-slate-500 dark:text-slate-400 mr-1">
-              <SlidersHorizontal className="w-3.5 h-3.5" />
-              {lang === 'fr' ? 'FILTRES :' : 'FILTERS:'}
-            </span>
-            <select
-              aria-label={lang === 'fr' ? 'Filtrer par domaine' : 'Filter by domain'}
-              value={domainFilter}
-              onChange={(e) => setDomainFilter(e.target.value as DomainId | 'all')}
-              className="px-3 py-1.5 rounded-lg text-xs bg-slate-100 dark:bg-midnight-950 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-cyan-400"
+          <div className="flex items-center gap-2 overflow-x-auto pb-1">
+            <SlidersHorizontal className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+            <button
+              type="button"
+              onClick={() => setDomainFilter('all')}
+              className={`px-2.5 py-1 rounded-full text-xs whitespace-nowrap border transition ${
+                domainFilter === 'all'
+                  ? 'border-cyan-400 bg-cyan-500/15 text-cyan-600 dark:text-cyan-300'
+                  : 'border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400'
+              }`}
             >
-              <option value="all">{lang === 'fr' ? 'Tous les domaines' : 'All domains'}</option>
-              {SKILL_DOMAINS.map((d) => (
-                <option key={d.id} value={d.id}>
-                  {d.label[lang]}
-                </option>
-              ))}
-            </select>
-
-            <select
-              aria-label={lang === 'fr' ? 'Filtrer par outil' : 'Filter by tool'}
-              value={toolFilter}
-              onChange={(e) => setToolFilter(e.target.value)}
-              className="px-3 py-1.5 rounded-lg text-xs bg-slate-100 dark:bg-midnight-950 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-cyan-400"
-            >
-              <option value="all">{lang === 'fr' ? 'Tous les outils' : 'All tools'}</option>
-              {ALL_TOOLS.map((t) => (
-                <option key={t} value={t}>
-                  {t}
-                </option>
-              ))}
-            </select>
-
-            {(query || kindFilter !== 'all' || domainFilter !== 'all' || toolFilter !== 'all') && (
+              {lang === 'fr' ? 'Tous domaines' : 'All domains'}
+            </button>
+            {SKILL_DOMAINS.map((d) => (
               <button
+                key={d.id}
                 type="button"
-                onClick={() => {
-                  setQuery('');
-                  setKindFilter('all');
-                  setDomainFilter('all');
-                  setToolFilter('all');
-                }}
-                className="text-xs font-mono text-cyan-600 dark:text-cyan-400 hover:underline ml-auto"
+                onClick={() => setDomainFilter(d.id)}
+                className={`px-2.5 py-1 rounded-full text-xs whitespace-nowrap border transition ${
+                  domainFilter === d.id
+                    ? 'border-cyan-400 bg-cyan-500/15 text-cyan-600 dark:text-cyan-300'
+                    : 'border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400'
+                }`}
               >
-                {lang === 'fr' ? 'Réinitialiser les filtres' : 'Reset filters'}
+                {d.shortLabel[lang]}
               </button>
-            )}
+            ))}
           </div>
         </div>
 
-        {/* Asymmetric Bento Gallery */}
-        {filtered.length === 0 ? (
-          <div className="bento-card p-10 text-center space-y-2">
-            <p className="text-sm font-medium text-slate-700 dark:text-slate-200">
-              {lang === 'fr'
-                ? 'Aucune réalisation ne correspond à ces critères.'
-                : 'No realization matches the selected filters.'}
-            </p>
-            <button
-              type="button"
-              onClick={() => {
-                setQuery('');
-                setKindFilter('all');
-                setDomainFilter('all');
-                setToolFilter('all');
-              }}
-              className="text-xs font-mono text-cyan-600 dark:text-cyan-400 underline"
-            >
-              {lang === 'fr' ? 'Afficher les 8 réalisations' : 'Show all 8 realizations'}
-            </button>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-5">
-            {filtered.map((item, idx) => {
-              const spanClass =
-                item.featured && idx < 2 ? 'lg:col-span-6' : 'lg:col-span-4';
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onMouseMove={handleCardMove}
-                  onClick={() => onSelectProject(item.id)}
-                  className={`bento-card spotlight-card p-6 text-left flex flex-col justify-between gap-4 hover:-translate-y-1 ${spanClass}`}
-                >
-                  <div className="relative z-10 space-y-3">
-                    <div className="flex items-center justify-between gap-2">
+        {/* Cards Grid */}
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+          {filtered.map((item) => {
+            const isRec = recommendedProjectIds.includes(item.id);
+            const isFav = favoriteIds.includes(item.id);
+            return (
+              <div
+                key={item.id}
+                onMouseMove={handleSpot}
+                className="bento-card spotlight-card p-6 flex flex-col justify-between group hover:-translate-y-1"
+              >
+                <div className="relative z-10">
+                  <div className="flex items-start justify-between gap-2 mb-3">
+                    <div className="flex flex-wrap items-center gap-1.5">
                       <span
-                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono ${
+                        className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
                           item.kind === 'internship'
-                            ? 'bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border border-cyan-500/30'
-                            : 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30'
+                            ? 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-300'
+                            : 'bg-cyan-500/15 text-cyan-600 dark:text-cyan-300'
                         }`}
                       >
                         {item.kind === 'internship' ? (
@@ -320,217 +369,235 @@ export const ProjectIntelligenceCenter: React.FC<ProjectIntelligenceCenterProps>
                             ? 'Stage'
                             : 'Internship'
                           : lang === 'fr'
-                          ? 'Projet Académique'
-                          : 'Academic Project'}
+                          ? 'Projet'
+                          : 'Project'}
                       </span>
-                      <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
-                        {item.period[lang]}
-                      </span>
-                    </div>
-
-                    <div>
-                      <h3 className="font-display text-lg sm:text-xl font-bold text-slate-950 dark:text-white leading-snug">
-                        {item.title[lang]}
-                      </h3>
-                      <p className="text-xs font-medium text-cyan-700 dark:text-cyan-400 mt-1">
-                        {item.organization[lang]}
-                      </p>
-                    </div>
-
-                    <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                      {item.tagline[lang]}
-                    </p>
-                  </div>
-
-                  <div className="relative z-10 pt-3 border-t border-slate-200/70 dark:border-slate-800 flex items-center justify-between gap-2">
-                    <div className="flex flex-wrap gap-1.5">
-                      {item.tools.map((t) => (
-                        <span
-                          key={t}
-                          className="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-100 dark:bg-midnight-950 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300"
-                        >
-                          {t}
+                      {isRec && (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/15 text-amber-600 dark:text-amber-300">
+                          <Sparkles className="w-2.5 h-2.5" />
+                          {lang === 'fr' ? 'Recommandé' : 'Recommended'}
                         </span>
-                      ))}
+                      )}
                     </div>
-                    <span className="inline-flex items-center gap-1 text-xs font-mono font-semibold text-cyan-600 dark:text-cyan-300 shrink-0">
-                      {lang === 'fr' ? 'Étude de cas' : 'Case study'}
-                      <ArrowUpRight className="w-3.5 h-3.5" />
-                    </span>
+
+                    <button
+                      type="button"
+                      onClick={() => onToggleFavorite(item.id)}
+                      className={`p-1.5 rounded-lg border transition ${
+                        isFav
+                          ? 'border-amber-400/50 bg-amber-500/15 text-amber-400'
+                          : 'border-slate-200 dark:border-slate-800 text-slate-400 hover:text-amber-400'
+                      }`}
+                      aria-label={lang === 'fr' ? 'Ajouter aux favoris' : 'Bookmark project'}
+                      title={lang === 'fr' ? 'Favori' : 'Bookmark'}
+                    >
+                      <Bookmark className={`w-3.5 h-3.5 ${isFav ? 'fill-current' : ''}`} />
+                    </button>
                   </div>
-                </button>
-              );
-            })}
-          </div>
-        )}
-      </div>
 
-      {/* 10-Section Case Study Modal */}
-      {activeCase && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="case-study-title"
-          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-950/75 backdrop-blur-md"
-          onClick={() => onSelectProject(null)}
-        >
-          <div
-            className="w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white dark:bg-midnight-900 border border-slate-200 dark:border-slate-700 shadow-2xl p-5 sm:p-8 space-y-6"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* Modal Header */}
-            <div className="flex items-start justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
-              <div>
-                <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-cyan-600 dark:text-cyan-400">
-                  <span>
-                    {activeCase.kind === 'internship'
-                      ? lang === 'fr'
-                        ? 'STAGE PROFESSIONNEL'
-                        : 'PROFESSIONAL INTERNSHIP'
-                      : lang === 'fr'
-                      ? 'PROJET ACADÉMIQUE'
-                      : 'ACADEMIC PROJECT'}
-                  </span>
-                  <span>·</span>
-                  <span>{activeCase.period[lang]}</span>
-                </div>
-                <h3
-                  id="case-study-title"
-                  className="font-display text-2xl sm:text-3xl font-bold text-slate-950 dark:text-white mt-1"
-                >
-                  {activeCase.title[lang]}
-                </h3>
-                <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">
-                  {activeCase.organization[lang]}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => onSelectProject(null)}
-                aria-label={lang === 'fr' ? 'Fermer' : 'Close'}
-                className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-cyan-400"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            {/* 10 Structured Sections */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5 text-sm">
-              <div className="p-4 rounded-xl bg-slate-50 dark:bg-midnight-950/70 border border-slate-200/80 dark:border-slate-800">
-                <div className="font-mono text-xs text-cyan-600 dark:text-cyan-400 mb-1.5">
-                  01 · {lang === 'fr' ? 'CONTEXTE & PROBLÉMATIQUE' : 'CONTEXT & PROBLEM'}
-                </div>
-                <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
-                  {activeCase.context[lang]}
-                </p>
-              </div>
-
-              <div className="p-4 rounded-xl bg-slate-50 dark:bg-midnight-950/70 border border-slate-200/80 dark:border-slate-800">
-                <div className="font-mono text-xs text-cyan-600 dark:text-cyan-400 mb-1.5">
-                  02 · {lang === 'fr' ? 'OBJECTIFS' : 'OBJECTIVES'}
-                </div>
-                <ul className="list-disc pl-4 space-y-1 text-slate-700 dark:text-slate-300">
-                  {activeCase.objectives[lang].map((o) => (
-                    <li key={o}>{o}</li>
-                  ))}
-                </ul>
-              </div>
-
-              <div className="p-4 rounded-xl bg-slate-50 dark:bg-midnight-950/70 border border-slate-200/80 dark:border-slate-800">
-                <div className="font-mono text-xs text-cyan-600 dark:text-cyan-400 mb-1.5">
-                  03 · {lang === 'fr' ? 'MÉTHODOLOGIE' : 'METHODOLOGY'}
-                </div>
-                <ul className="list-disc pl-4 space-y-1 text-slate-700 dark:text-slate-300">
-                  {activeCase.methodology[lang].map((m) => (
-                    <li key={m}>{m}</li>
-                  ))}
-                </ul>
-              </div>
-
-              <div className="p-4 rounded-xl bg-slate-50 dark:bg-midnight-950/70 border border-slate-200/80 dark:border-slate-800 space-y-3">
-                <div>
-                  <div className="font-mono text-xs text-cyan-600 dark:text-cyan-400 mb-1">
-                    04 · {lang === 'fr' ? 'DONNÉES UTILISÉES' : 'DATA USED'}
+                  <h3 className="text-lg font-bold text-slate-900 dark:text-white group-hover:text-cyan-500 dark:group-hover:text-cyan-300 transition">
+                    {item.title[lang]}
+                  </h3>
+                  <div className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                    {item.organization[lang]} · {item.period[lang]}
                   </div>
-                  <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
-                    {activeCase.dataUsed[lang]}
+                  <p className="mt-3 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                    {item.tagline[lang]}
                   </p>
-                </div>
-                <div>
-                  <div className="font-mono text-xs text-cyan-600 dark:text-cyan-400 mb-1.5">
-                    05 · {lang === 'fr' ? 'OUTILS MOBILISÉS' : 'TOOLS USED'}
-                  </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {activeCase.tools.map((t) => (
+
+                  <div className="mt-4 flex flex-wrap gap-1.5">
+                    {item.tools.slice(0, 4).map((t) => (
                       <span
                         key={t}
-                        className="px-2.5 py-1 rounded-lg text-xs font-mono bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 border border-cyan-500/25"
+                        className="px-2 py-0.5 rounded-md text-[11px] font-mono bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300"
                       >
                         {t}
                       </span>
                     ))}
                   </div>
                 </div>
-              </div>
 
-              <div className="p-4 rounded-xl bg-slate-50 dark:bg-midnight-950/70 border border-slate-200/80 dark:border-slate-800">
-                <div className="font-mono text-xs text-cyan-600 dark:text-cyan-400 mb-1.5">
-                  06 · {lang === 'fr' ? 'MODÈLES & ANALYSES RÉALISÉS' : 'MODELS & ANALYSES'}
+                <div className="relative z-10 mt-6 pt-4 border-t border-slate-200/70 dark:border-slate-800 flex items-center justify-between gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setModalTab('study');
+                      onSelectProject(item.id);
+                    }}
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-cyan-600 dark:text-cyan-300 hover:underline"
+                  >
+                    {lang === 'fr' ? 'Étude de cas (10 sections)' : '10-Section Case Study'}
+                    <ArrowUpRight className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onSelectProject(item.id);
+                      setTimeout(() => setModalTab('sandbox'), 0);
+                    }}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-500/10 border border-indigo-500/30 text-[11px] font-semibold text-indigo-600 dark:text-indigo-300 hover:bg-indigo-500/20 transition"
+                  >
+                    <FlaskConical className="w-3 h-3" />
+                    {lang === 'fr' ? 'Tester' : 'Explore'}
+                  </button>
                 </div>
-                <ul className="list-disc pl-4 space-y-1 text-slate-700 dark:text-slate-300">
-                  {activeCase.modelsAndAnalyses[lang].map((m) => (
-                    <li key={m}>{m}</li>
-                  ))}
-                </ul>
               </div>
+            );
+          })}
+        </div>
+      </div>
 
-              <div className="p-4 rounded-xl bg-emerald-500/8 border border-emerald-500/25">
-                <div className="font-mono text-xs text-emerald-700 dark:text-emerald-300 mb-1.5">
-                  07 · {lang === 'fr' ? 'RÉSULTATS (FAITS CV)' : 'RESULTS (CV-VERIFIED)'}
-                </div>
-                <p className="text-slate-800 dark:text-slate-100 leading-relaxed">
-                  {activeCase.results[lang]}
-                </p>
-                <p className="text-xs font-mono text-slate-500 dark:text-slate-400 mt-2">
-                  {activeCase.resultsNote[lang]}
-                </p>
+      {/* Case Study + Sandbox Modal */}
+      {selectedProject && (
+        <div
+          className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto"
+          role="dialog"
+          aria-modal="true"
+          onClick={() => onSelectProject(null)}
+        >
+          <div
+            className="bento-card w-full max-w-4xl max-h-[90vh] overflow-y-auto p-6 sm:p-8 relative"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => onSelectProject(null)}
+              className="absolute top-4 right-4 p-2 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/50 dark:hover:bg-slate-800"
+              aria-label="Close"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            <div className="pr-10">
+              <div className="text-xs font-semibold uppercase tracking-wider text-cyan-500">
+                {selectedProject.organization[lang]} · {selectedProject.period[lang]}
               </div>
+              <h3 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mt-1">
+                {selectedProject.title[lang]}
+              </h3>
+              <p className="text-sm text-slate-600 dark:text-slate-300 mt-2">
+                {selectedProject.tagline[lang]}
+              </p>
             </div>
 
-            {/* 08 · Visualization */}
-            <div>
-              <div className="font-mono text-xs text-cyan-600 dark:text-cyan-400 mb-2">
-                08 · {lang === 'fr' ? 'VISUALISATION MÉTHODOLOGIQUE' : 'METHODOLOGICAL VISUALIZATION'}
-              </div>
-              <CaseStudyViz vizType={activeCase.vizType} lang={lang} />
+            {/* Modal Tabs */}
+            <div className="mt-5 flex flex-wrap gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
+              <button
+                type="button"
+                onClick={() => setModalTab('study')}
+                className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition ${
+                  modalTab === 'study'
+                    ? 'bg-cyan-500 text-slate-950'
+                    : 'bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300'
+                }`}
+              >
+                {lang === 'fr' ? 'Étude de cas (10 sections)' : 'Case Study (10 Sections)'}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setModalTab('sandbox');
+                  onSandboxInteract?.();
+                }}
+                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition ${
+                  modalTab === 'sandbox'
+                    ? 'bg-indigo-500 text-white'
+                    : 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 border border-indigo-500/30'
+                }`}
+              >
+                <FlaskConical className="w-3.5 h-3.5" />
+                Explore the Project Yourself
+              </button>
             </div>
 
-            {/* 09 & 10 */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5 text-sm">
-              <div className="p-4 rounded-xl bg-slate-50 dark:bg-midnight-950/70 border border-slate-200/80 dark:border-slate-800">
-                <div className="font-mono text-xs text-cyan-600 dark:text-cyan-400 mb-2">
-                  09 · {lang === 'fr' ? 'COMPÉTENCES DÉMONTRÉES' : 'SKILLS DEMONSTRATED'}
-                </div>
-                <div className="flex flex-wrap gap-1.5">
-                  {activeCase.skillsDemonstrated[lang].map((s) => (
-                    <span
-                      key={s}
-                      className="px-2.5 py-1 rounded-full text-xs bg-indigo-500/10 text-indigo-700 dark:text-indigo-200 border border-indigo-500/20"
-                    >
-                      {s}
-                    </span>
-                  ))}
-                </div>
-              </div>
+            <div className="mt-6">
+              {modalTab === 'sandbox' ? (
+                <ProjectSandbox
+                  project={selectedProject}
+                  lang={lang}
+                  onInteract={() => onSandboxInteract?.()}
+                />
+              ) : (
+                <div className="grid sm:grid-cols-2 gap-4 text-sm">
+                  <div className="p-4 rounded-xl bg-slate-100/70 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 sm:col-span-2">
+                    <div className="text-xs font-bold uppercase text-cyan-500 mb-1">
+                      1. {lang === 'fr' ? 'Contexte' : 'Context'}
+                    </div>
+                    <p className="text-slate-700 dark:text-slate-300">{selectedProject.context[lang]}</p>
+                  </div>
 
-              <div className="p-4 rounded-xl bg-slate-50 dark:bg-midnight-950/70 border border-slate-200/80 dark:border-slate-800">
-                <div className="font-mono text-xs text-cyan-600 dark:text-cyan-400 mb-1.5">
-                  10 · {lang === 'fr' ? 'LIMITES & PERSPECTIVES' : 'LIMITS & PERSPECTIVES'}
+                  <div className="p-4 rounded-xl bg-slate-100/70 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
+                    <div className="text-xs font-bold uppercase text-cyan-500 mb-1">
+                      2. {lang === 'fr' ? 'Objectifs' : 'Objectives'}
+                    </div>
+                    <ul className="list-disc pl-4 space-y-1 text-slate-700 dark:text-slate-300">
+                      {selectedProject.objectives[lang].map((o, i) => <li key={i}>{o}</li>)}
+                    </ul>
+                  </div>
+
+                  <div className="p-4 rounded-xl bg-slate-100/70 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
+                    <div className="text-xs font-bold uppercase text-cyan-500 mb-1">
+                      3. {lang === 'fr' ? 'Méthodologie' : 'Methodology'}
+                    </div>
+                    <ul className="list-disc pl-4 space-y-1 text-slate-700 dark:text-slate-300">
+                      {selectedProject.methodology[lang].map((m, i) => <li key={i}>{m}</li>)}
+                    </ul>
+                  </div>
+
+                  <div className="p-4 rounded-xl bg-slate-100/70 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
+                    <div className="text-xs font-bold uppercase text-cyan-500 mb-1">
+                      4. {lang === 'fr' ? 'Données utilisées' : 'Data Used'}
+                    </div>
+                    <p className="text-slate-700 dark:text-slate-300">{selectedProject.dataUsed[lang]}</p>
+                  </div>
+
+                  <div className="p-4 rounded-xl bg-slate-100/70 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
+                    <div className="text-xs font-bold uppercase text-cyan-500 mb-1">
+                      5. {lang === 'fr' ? 'Outils & Technologies' : 'Tools & Stack'}
+                    </div>
+                    <div className="flex flex-wrap gap-1.5 mt-1">
+                      {selectedProject.tools.map((t) => (
+                        <span key={t} className="px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 text-xs font-mono">
+                          {t}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="p-4 rounded-xl bg-slate-100/70 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
+                    <div className="text-xs font-bold uppercase text-cyan-500 mb-1">
+                      6. {lang === 'fr' ? 'Modèles & Analyses' : 'Models & Analyses'}
+                    </div>
+                    <ul className="list-disc pl-4 space-y-1 text-slate-700 dark:text-slate-300">
+                      {selectedProject.modelsAndAnalyses[lang].map((m, i) => <li key={i}>{m}</li>)}
+                    </ul>
+                  </div>
+
+                  <div className="p-4 rounded-xl bg-slate-100/70 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
+                    <div className="text-xs font-bold uppercase text-cyan-500 mb-1">
+                      7. {lang === 'fr' ? 'Résultats factuels' : 'Factual Outcomes'}
+                    </div>
+                    <p className="text-slate-700 dark:text-slate-300">{selectedProject.results[lang]}</p>
+                    <p className="text-[11px] text-slate-500 mt-1.5 italic">{selectedProject.resultsNote[lang]}</p>
+                  </div>
+
+                  <div className="p-4 rounded-xl bg-slate-100/70 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
+                    <div className="text-xs font-bold uppercase text-cyan-500 mb-1">
+                      8. {lang === 'fr' ? 'Compétences démontrées' : 'Skills Demonstrated'}
+                    </div>
+                    <ul className="list-disc pl-4 space-y-1 text-slate-700 dark:text-slate-300">
+                      {selectedProject.skillsDemonstrated[lang].map((s, i) => <li key={i}>{s}</li>)}
+                    </ul>
+                  </div>
+
+                  <div className="p-4 rounded-xl bg-slate-100/70 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
+                    <div className="text-xs font-bold uppercase text-cyan-500 mb-1">
+                      9–10. {lang === 'fr' ? 'Limites & Perspectives' : 'Limits & Perspectives'}
+                    </div>
+                    <p className="text-slate-700 dark:text-slate-300">{selectedProject.limitsAndPerspectives[lang]}</p>
+                  </div>
                 </div>
-                <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
-                  {activeCase.limitsAndPerspectives[lang]}
-                </p>
-              </div>
+              )}
             </div>
           </div>
         </div>
