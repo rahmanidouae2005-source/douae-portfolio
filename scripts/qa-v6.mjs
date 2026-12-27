@@ -133,7 +133,7 @@ try {
       if (await pwInput.isVisible().catch(() => false)) {
         await pwInput.fill('demo-sandbox-2026');
       }
-      const loginBtn = page.locator('[data-testid="admin-login-submit"], button[type="submit"], button:has-text("Se connecter"), button:has-text("Ouvrir")').first();
+      const loginBtn = page.locator('[data-testid="admin-local-login-btn"], button[type="submit"]').first();
       if (await loginBtn.isVisible().catch(() => false)) {
         await loginBtn.click();
         await page.waitForTimeout(500);
