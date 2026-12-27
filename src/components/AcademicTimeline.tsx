@@ -1,0 +1,210 @@
+import React, { useState } from 'react';
+import { Award, Briefcase, GraduationCap, Users } from 'lucide-react';
+import {
+  CERTIFICATIONS,
+  ENGAGEMENTS,
+  PROFILE,
+  TIMELINE_STEPS,
+} from '../data/portfolioData';
+import { Lang } from '../data/types';
+
+interface AcademicTimelineProps {
+  lang: Lang;
+  onSelectProject: (id: string) => void;
+}
+
+export const AcademicTimeline: React.FC<AcademicTimelineProps> = ({
+  lang,
+  onSelectProject,
+}) => {
+  const [catFilter, setCatFilter] = useState<'all' | 'education' | 'internship' | 'distinction'>('all');
+
+  const steps = TIMELINE_STEPS.filter((s) =>
+    catFilter === 'all' ? true : s.category === catFilter
+  );
+
+  return (
+    <section id="timeline" className="py-16 lg:py-24 border-t border-slate-200/70 dark:border-slate-800/70">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12">
+        {/* Header */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div>
+            <p className="font-mono text-xs uppercase tracking-[0.2em] text-cyan-600 dark:text-cyan-400">
+              {lang === 'fr' ? '05 · Parcours, Distinction & Certifications' : '05 · Career, Distinction & Certifications'}
+            </p>
+            <h2 className="font-display text-3xl sm:text-4xl font-bold text-slate-950 dark:text-white mt-1">
+              {lang === 'fr' ? 'Parcours Académique & Professionnel' : 'Academic & Career Timeline'}
+            </h2>
+          </div>
+
+          <div className="flex flex-wrap gap-1.5">
+            {(
+              [
+                { id: 'all', fr: 'Tout', en: 'All' },
+                { id: 'distinction', fr: 'Distinction', en: 'Award' },
+                { id: 'internship', fr: 'Stages', en: 'Internships' },
+                { id: 'education', fr: 'Formation', en: 'Education' },
+              ] as const
+            ).map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                onClick={() => setCatFilter(f.id)}
+                className={`px-3 py-1.5 rounded-xl text-xs font-medium border transition-colors ${
+                  catFilter === f.id
+                    ? 'bg-slate-950 dark:bg-cyan-400 text-white dark:text-midnight-950 border-transparent'
+                    : 'border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-cyan-400/60'
+                }`}
+              >
+                {f[lang]}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Highlight Banner: 3rd Place Forum Assur'Carrière */}
+        <div className="bento-card p-6 sm:p-7 border-amber-500/40 bg-gradient-to-r from-amber-500/10 via-transparent to-cyan-500/10">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div className="space-y-2">
+              <div className="inline-flex items-center gap-2 text-xs font-mono font-semibold text-amber-700 dark:text-amber-300">
+                <Award className="w-4 h-4" />
+                {PROFILE.distinction.date[lang]}
+              </div>
+              <h3 className="font-display text-2xl font-bold text-slate-950 dark:text-white">
+                {PROFILE.distinction.badge[lang]}
+              </h3>
+              <p className="text-sm text-slate-700 dark:text-slate-300 max-w-2xl">
+                {PROFILE.distinction.detail[lang]}
+              </p>
+            </div>
+            <div className="shrink-0 px-5 py-3 rounded-2xl border border-amber-500/40 bg-amber-500/15 text-center">
+              <div className="font-display text-3xl font-bold text-amber-700 dark:text-amber-300">
+                3<sup className="text-base">e</sup>
+              </div>
+              <div className="text-[11px] font-mono text-amber-800 dark:text-amber-200">
+                FMA · 2026
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Interactive Timeline + Right Column (Certifications & Engagements) */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          <div className="lg:col-span-7 relative pl-6 border-l border-slate-300 dark:border-slate-800 space-y-5">
+            {steps.map((step) => {
+              const Icon =
+                step.category === 'distinction'
+                  ? Award
+                  : step.category === 'internship'
+                  ? Briefcase
+                  : GraduationCap;
+              return (
+                <div key={step.id} className="relative reveal-step">
+                  <span
+                    className={`absolute -left-[33px] top-4 h-4 w-4 rounded-full border-2 flex items-center justify-center ${
+                      step.highlight
+                        ? 'bg-amber-400 border-amber-200'
+                        : 'bg-cyan-400 border-white dark:border-midnight-950'
+                    }`}
+                  />
+                  <div className="bento-card p-5 space-y-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+                      <span className="inline-flex items-center gap-1.5 text-cyan-600 dark:text-cyan-400">
+                        <Icon className="w-3.5 h-3.5" />
+                        {step.period[lang]}
+                      </span>
+                      {step.location && (
+                        <span className="text-slate-500 dark:text-slate-400">
+                          {step.location[lang]}
+                        </span>
+                      )}
+                    </div>
+                    <h3 className="font-display text-lg font-bold text-slate-950 dark:text-white">
+                      {step.title[lang]}
+                    </h3>
+                    <div className="text-xs font-medium text-indigo-600 dark:text-indigo-300">
+                      {step.organization[lang]}
+                    </div>
+                    <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                      {step.description[lang]}
+                    </p>
+                    {step.linkedProjectId && (
+                      <button
+                        type="button"
+                        onClick={() => onSelectProject(step.linkedProjectId!)}
+                        className="text-xs font-mono text-cyan-600 dark:text-cyan-300 hover:underline pt-1"
+                      >
+                        {lang === 'fr' ? 'Ouvrir l’étude de cas détaillée →' : 'Open detailed case study →'}
+                      </button>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Right Column: Certifications + Engagements */}
+          <div className="lg:col-span-5 space-y-6">
+            {/* Certifications */}
+            <div className="bento-card p-6 space-y-4">
+              <div className="flex items-center justify-between">
+                <h3 className="font-display text-xl font-bold text-slate-950 dark:text-white">
+                  {lang === 'fr' ? 'Certifications (5)' : 'Certifications (5)'}
+                </h3>
+                <GraduationCap className="w-5 h-5 text-cyan-500" />
+              </div>
+              <div className="space-y-3">
+                {CERTIFICATIONS.map((c) => (
+                  <div
+                    key={c.id}
+                    className="p-3.5 rounded-xl bg-slate-50 dark:bg-midnight-950/70 border border-slate-200/80 dark:border-slate-800"
+                  >
+                    <div className="text-sm font-semibold text-slate-900 dark:text-white">
+                      {c.title[lang]}
+                    </div>
+                    <div className="text-xs font-mono text-cyan-600 dark:text-cyan-400 mt-0.5">
+                      {c.issuer} {c.platform ? `· ${c.platform}` : ''}
+                    </div>
+                    <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
+                      {c.summary[lang]}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Engagements */}
+            <div className="bento-card p-6 space-y-4">
+              <div className="flex items-center justify-between">
+                <h3 className="font-display text-xl font-bold text-slate-950 dark:text-white">
+                  {lang === 'fr' ? 'Engagements & Leadership' : 'Leadership & Volunteering'}
+                </h3>
+                <Users className="w-5 h-5 text-indigo-400" />
+              </div>
+              <div className="space-y-2.5">
+                {ENGAGEMENTS.map((e) => (
+                  <div
+                    key={e.id}
+                    className="p-3 rounded-xl bg-slate-50 dark:bg-midnight-950/70 border border-slate-200/80 dark:border-slate-800 flex items-start justify-between gap-2"
+                  >
+                    <div>
+                      <div className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white">
+                        {e.role[lang]}
+                      </div>
+                      <div className="text-xs text-slate-600 dark:text-slate-400">
+                        {e.org}
+                      </div>
+                    </div>
+                    <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400 shrink-0">
+                      {e.period[lang]}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};

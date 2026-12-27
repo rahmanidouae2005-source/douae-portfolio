@@ -1,0 +1,120 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    overflow-x: hidden;
+  }
+
+  body {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    overflow-x: hidden;
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+    letter-spacing: -0.025em;
+  }
+}
+
+/* Controlled FinTech Glassmorphism & Bento Surfaces */
+.bento-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.25rem;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 0.25s ease,
+              box-shadow 0.28s ease;
+}
+
+.dark .bento-card {
+  background: linear-gradient(155deg, rgba(14, 23, 45, 0.86), rgba(8, 14, 30, 0.92));
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  box-shadow: 0 18px 42px -22px rgba(2, 6, 23, 0.85);
+  backdrop-filter: blur(12px);
+}
+
+.bento-card {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.92), rgba(248, 250, 252, 0.96));
+  border: 1px solid rgba(15, 23, 42, 0.09);
+  box-shadow: 0 14px 30px -20px rgba(15, 23, 42, 0.16);
+  backdrop-filter: blur(12px);
+}
+
+.bento-card:hover {
+  border-color: rgba(34, 211, 238, 0.38);
+}
+
+/* Dynamic cursor spotlight */
+.spotlight-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    420px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgba(34, 211, 238, 0.11),
+    transparent 60%
+  );
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.spotlight-card:hover::before {
+  opacity: 1;
+}
+
+/* Subtle animated ambient mesh gradient */
+.ambient-mesh {
+  background:
+    radial-gradient(ellipse 65% 45% at 18% 12%, rgba(34, 211, 238, 0.12), transparent 65%),
+    radial-gradient(ellipse 55% 45% at 84% 18%, rgba(129, 140, 248, 0.12), transparent 65%),
+    radial-gradient(ellipse 50% 40% at 50% 90%, rgba(14, 165, 233, 0.08), transparent 65%);
+}
+
+html:not(.dark) .ambient-mesh {
+  background:
+    radial-gradient(ellipse 65% 45% at 18% 12%, rgba(2, 132, 199, 0.08), transparent 65%),
+    radial-gradient(ellipse 55% 45% at 84% 18%, rgba(99, 102, 241, 0.08), transparent 65%);
+}
+
+/* Custom subtle range slider */
+input[type='range'].fin-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.25);
+  outline: none;
+}
+
+input[type='range'].fin-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: #22d3ee;
+  border: 2px solid #050914;
+  cursor: pointer;
+  box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.22);
+  transition: transform 0.15s ease;
+}
+
+input[type='range'].fin-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+}
+
+/* Respect prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
