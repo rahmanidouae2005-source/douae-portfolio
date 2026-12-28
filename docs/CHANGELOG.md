@@ -2,6 +2,12 @@
 
 Toutes les évolutions majeures du portfolio, du socle initial jusqu'à la version **v9.0.0 Release Candidate**.
 
+## [10.0.2] — 2026-12-28 (Contact direct vers Gmail)
+- **Formulaire de contact** : l’envoi ne passe plus par l’application de messagerie du visiteur (`mailto:`). Le formulaire envoie un POST JSON vers FormSubmit (`https://formsubmit.co/ajax/rahmanidouae2005@gmail.com`) avec `_replyto` = e-mail du visiteur, afin que Douae puisse répondre directement depuis Gmail.
+- Succès affiché uniquement si la réponse HTTP est OK et `success` vaut `true` / `"true"`. En cas d’échec : alerte honnête + liens de secours « Ouvrir dans Gmail Web » et `mailto:`, texte conservé.
+- Champ honeypot `_honey`, état « Envoi en cours... », actions rapides conservées + « Écrire via Gmail ».
+- Activation unique : au tout premier envoi réel, FormSubmit envoie à `rahmanidouae2005@gmail.com` un e-mail avec le bouton **Activate Form**, à cliquer une seule fois.
+
 ## [9.0.0] — 2026-12-27 (Final Audit & Release Candidate)
 ### Corrigé (P0 / P1)
 - **Performance & Bundle** : Lazy-loading dynamique de `@supabase/supabase-js` dans `src/services/supabaseClient.ts` et `src/services/analytics.ts` — le bundle principal `index.js` passe de **803 Ko → 579 Ko (-224 Ko brut / -61 Ko gzipped)** et le transfert JS initial de **309 Ko → 248 Ko (-19,7 %)**.
