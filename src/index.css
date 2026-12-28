@@ -94,8 +94,6 @@
     background-color: var(--lux-bg);
     color: var(--lux-ink);
     overflow-x: hidden;
-    transition: background-color 0.4s cubic-bezier(0.22, 1, 0.36, 1),
-                color 0.35s ease;
   }
 
   h1, h2, h3, .font-display {
@@ -119,7 +117,8 @@
   box-shadow: var(--lux-shadow);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+  contain: layout style;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
               border-color 0.28s ease,
               box-shadow 0.3s ease,
               background-color 0.35s ease;
@@ -156,13 +155,13 @@
     radial-gradient(ellipse 70% 50% at 14% 8%, var(--lux-mesh-1), transparent 65%),
     radial-gradient(ellipse 60% 48% at 88% 14%, var(--lux-mesh-2), transparent 65%),
     radial-gradient(ellipse 56% 44% at 50% 92%, var(--lux-mesh-3), transparent 65%);
-  transition: background 0.5s ease;
+
 }
 
 .luxury-shell {
   background-color: var(--lux-bg);
   color: var(--lux-ink);
-  transition: background-color 0.4s ease, color 0.35s ease;
+
 }
 
 /* Harmonize accents while preserving semantic emerald / amber / red financial indicators */

@@ -1,3 +1,4 @@
+import { useFocusTrap } from '../hooks/useFocusTrap';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Briefcase,
@@ -325,6 +326,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     );
   }, [allItems, query]);
 
+  const trapRef = useFocusTrap<HTMLDivElement>(open, onClose);
   if (!open) return null;
 
   return (
@@ -337,7 +339,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     >
       <div
         className="bento-card w-full max-w-xl overflow-hidden shadow-2xl"
-        onClick={(e) => e.stopPropagation()}
+        ref={trapRef} role="dialog" aria-modal="true" aria-label="Command palette" onClick={(e) => e.stopPropagation()}
       >
         <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center gap-2.5">
           <Search className="w-4 h-4 text-slate-400" />

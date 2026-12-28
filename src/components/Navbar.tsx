@@ -1,326 +1,290 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Briefcase,
-  Command,
-  Compass,
-  Gamepad2,
-  KeyRound,
+  Download,
   Menu,
-  Radio,
+  Moon,
   Sparkles,
-  UserCheck,
+  Sun,
   X,
 } from 'lucide-react';
-import { VISITOR_PROFILES } from '../data/v2Data';
-import { Lang, Theme, ViewMode, VisitorProfileId } from '../data/types';
+import { Lang, Theme, ViewMode } from '../data/types';
 import { DrMonogram } from './DrMonogram';
 
 interface NavbarProps {
   lang: Lang;
-  theme: Theme;
-  viewMode: ViewMode;
-  progress: number;
-  visitorProfile: VisitorProfileId | null;
-  passportCount: number;
-  passportTotal: number;
-  xp: number;
-  levelRank: number;
-  vaultCount: number;
-  vaultTotal: number;
   onToggleLang: () => void;
-  onSelectTheme: (theme: Theme) => void;
+  theme: Theme;
+  onSelectTheme: (t: Theme) => void;
+  viewMode: ViewMode;
   onToggleViewMode: () => void;
-  onOpenCommand: () => void;
-  onOpenJourney: () => void;
-  onOpenPassport: () => void;
-  onOpenLive: () => void;
-  onOpenXp: () => void;
-  onOpenVault: () => void;
 }
 
-export const Navbar: React.FC<NavbarProps> = ({
+const ScrollProgressBar: React.FC = () => {
+  const barRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    let rafId = 0;
+    const update = () => {
+      rafId = 0;
+      const el = barRef.current;
+      if (!el) return;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
+      el.style.transform = `scaleX(${pct / 100})`;
+    };
+    const onScroll = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(update);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    update();
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, []);
+
+  return (
+    <div
+      ref={barRef}
+      aria-hidden="true"
+      className="h-[2px] w-full origin-left"
+      style={{
+        transform: 'scaleX(0)',
+        background: 'linear-gradient(90deg, var(--lux-primary-deep), var(--lux-primary), var(--lux-champagne))',
+      }}
+    />
+  );
+};
+
+export const Navbar: React.FC<NavbarProps> = React.memo(({
   lang,
-  theme,
-  viewMode,
-  progress,
-  visitorProfile,
-  passportCount,
-  passportTotal,
-  xp,
-  levelRank,
-  vaultCount,
-  vaultTotal,
   onToggleLang,
+  theme,
   onSelectTheme,
+  viewMode,
   onToggleViewMode,
-  onOpenCommand,
-  onOpenJourney,
-  onOpenPassport,
-  onOpenLive,
-  onOpenXp,
-  onOpenVault,
 }) => {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const baseUrl = import.meta.env.BASE_URL;
 
   const navLinks = [
-    { href: '#digital-twin', label: lang === 'fr' ? 'Tour 3D' : '3D Tower' },
-    { href: '#douae-quest', label: 'Douae Quest' },
-    { href: '#arcade', label: 'Arcade' },
-    { href: '#challenge', label: lang === 'fr' ? 'Défis' : 'Challenge' },
     { href: '#projects', label: lang === 'fr' ? 'Projets' : 'Projects' },
+    { href: '#timeline', label: lang === 'fr' ? 'Parcours' : 'Experience' },
     { href: '#skills', label: lang === 'fr' ? 'Compétences' : 'Skills' },
-    { href: '#lab', label: 'Lab' },
-    { href: '#timeline', label: lang === 'fr' ? 'Parcours' : 'Journey' },
+    { href: '#lab', label: lang === 'fr' ? 'Lab Finance' : 'Finance Lab' },
+    { href: '#creative-space', label: lang === 'fr' ? 'Univers 3D' : '3D Space' },
     { href: '#contact', label: 'Contact' },
   ];
 
-  const activeProfileLabel = visitorProfile
-    ? VISITOR_PROFILES.find((p) => p.id === visitorProfile)?.shortLabel[lang]
-    : lang === 'fr'
-    ? 'Profil'
-    : 'Profile';
+  const isDark = theme === 'midnight';
+  const recruiterLabel =
+    viewMode === 'recruiter'
+      ? lang === 'fr'
+        ? 'Revenir au portfolio complet'
+        : 'Return to full portfolio'
+      : lang === 'fr'
+        ? 'Ouvrir la vue synthèse recruteur'
+        : 'Open recruiter summary view';
 
   return (
-    <header className="fixed top-0 inset-x-0 z-40 backdrop-blur-xl border-b transition-colors duration-300" style={{ backgroundColor: 'var(--lux-surface)', borderColor: 'var(--lux-border)' }}>
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+    <header
+      className="fixed top-0 inset-x-0 z-50 backdrop-blur-md border-b"
+      style={{
+        backgroundColor: 'var(--lux-surface)',
+        borderColor: 'var(--lux-border)',
+      }}
+    >
+      <ScrollProgressBar />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
         {/* Brand */}
-        <a href="#top" className="flex items-center gap-2.5 shrink-0 group">
-          <DrMonogram size={34} animated={false} className="transition-transform duration-300 group-hover:scale-105" />
-          <div className="hidden sm:flex flex-col leading-none">
-            <span className="font-display font-semibold text-base tracking-tight" style={{ color: 'var(--lux-ink)' }}>
+        <a
+          href="#top"
+          onClick={() => {
+            if (viewMode === 'recruiter') onToggleViewMode();
+          }}
+          className="flex items-center gap-2.5 shrink-0"
+          aria-label="Douae Rahmani — Accueil"
+        >
+          <DrMonogram size={32} animated={false} />
+          <div className="hidden sm:block leading-tight">
+            <span className="font-display text-base font-semibold block" style={{ color: 'var(--lux-ink)' }}>
               Douae Rahmani
             </span>
-            <span className="text-[9px] font-mono uppercase tracking-[0.2em]" style={{ color: 'var(--lux-primary)' }}>
-              Elegance · Finance
+            <span className="text-[10px] font-mono uppercase tracking-wider" style={{ color: 'var(--lux-primary)' }}>
+              {lang === 'fr' ? 'Génie Financier & Actuariat' : 'Financial Eng. & Actuarial'}
             </span>
           </div>
         </a>
 
-        {/* Desktop Links */}
-        {viewMode === 'immersive' && (
-          <nav className="hidden xl:flex items-center gap-3.5 text-xs font-medium whitespace-nowrap" style={{ color: 'var(--lux-ink-muted)' }}>
-            {navLinks.map((l) => (
+        {/* Primary Professional Navigation */}
+        {viewMode !== 'recruiter' && (
+          <nav
+            aria-label={lang === 'fr' ? 'Navigation principale' : 'Primary navigation'}
+            className="hidden lg:flex items-center gap-1"
+          >
+            {navLinks.map((link) => (
               <a
-                key={l.href}
-                href={l.href}
-                className="hover:text-deeprose dark:hover:text-ballet transition-colors"
+                key={link.href}
+                href={link.href}
+                className="px-3 py-1.5 rounded-full text-xs font-medium transition hover:bg-ballet/40 dark:hover:bg-burgundy/30"
+                style={{ color: 'var(--lux-ink)' }}
               >
-                {l.label}
+                {link.label}
               </a>
             ))}
           </nav>
         )}
 
-        {/* Controls */}
-        <div className="flex items-center gap-1.5 shrink-0">
-          {/* Visitor Profile Pill */}
-          <button
-            type="button"
-            onClick={onOpenJourney}
-            className="hidden 2xl:inline-flex items-center gap-1 px-2 py-1.5 rounded-full border border-rosegold/25 text-[11px] font-medium hover:border-rosegold transition"
-            title={lang === 'fr' ? 'Parcours visiteur' : 'Visitor Journey'}
+        {/* Right Utility Controls */}
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          <a
+            href={`${baseUrl}CV_Douae_RAHMANI.pdf`}
+            download="CV_Douae_RAHMANI.pdf"
+            aria-label={lang === 'fr' ? 'Télécharger le CV en PDF' : 'Download Resume PDF'}
+            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition"
+            style={{
+              borderColor: 'var(--lux-border-strong)',
+              color: 'var(--lux-primary-deep)',
+              backgroundColor: 'var(--lux-surface-soft)',
+            }}
           >
-            <UserCheck className="w-3.5 h-3.5 text-sigpink" />
-            <span>{activeProfileLabel}</span>
-          </button>
+            <Download className="w-3.5 h-3.5" />
+            <span>CV</span>
+          </a>
 
-          {/* XP Level Pill */}
+          {/* Single Unified Recruiter View Toggle — ALWAYS has an accessible name */}
           <button
             type="button"
-            data-testid="navbar-xp-btn"
-            onClick={onOpenXp}
-            className="hidden lg:inline-flex items-center gap-1 px-2 py-1.5 rounded-full border border-champagne/40 bg-champagne/10 text-[11px] font-mono font-medium text-burgundy dark:text-champagne hover:bg-champagne/20 transition"
-            title={lang === 'fr' ? 'Progression XP & Badges' : 'XP Progression & Badges'}
-          >
-            <Gamepad2 className="w-3.5 h-3.5" />
-            <span>L{levelRank}</span>
-            <span className="hidden 2xl:inline">· {xp} XP</span>
-          </button>
-
-          {/* Secret Vault Pill */}
-          <button
-            type="button"
-            data-testid="navbar-vault-btn"
-            onClick={onOpenVault}
-            className="hidden 2xl:inline-flex items-center gap-1 px-2 py-1.5 rounded-full border border-rosegold/30 bg-rosegold/10 text-[11px] font-mono font-medium text-burgundy dark:text-dusty hover:bg-rosegold/20 transition"
-            title="Unlock My Portfolio — Secret Vault"
-          >
-            <KeyRound className="w-3.5 h-3.5" />
-            <span>{vaultCount}/{vaultTotal}</span>
-          </button>
-
-          {/* Portfolio Passport Pill */}
-          <button
-            type="button"
-            onClick={onOpenPassport}
-            className="hidden 2xl:inline-flex items-center gap-1 px-2 py-1.5 rounded-full border border-rosegold/30 bg-ballet/40 dark:bg-burgundy/25 text-[11px] font-mono font-medium text-burgundy dark:text-dusty transition"
-            title="Portfolio Passport"
-          >
-            <Compass className="w-3.5 h-3.5" />
-            <span>
-              {passportCount}/{passportTotal}
-            </span>
-          </button>
-
-          {/* Live Presentation Mode */}
-          <button
-            type="button"
-            onClick={onOpenLive}
-            className="hidden 2xl:inline-flex items-center gap-1 px-2 py-1.5 rounded-full border border-rosegold/30 bg-rosegold/10 text-[11px] font-medium text-burgundy dark:text-dusty transition"
-            title="Live Presentation Mode"
-          >
-            <Radio className="w-3.5 h-3.5" />
-            <span className="hidden lg:inline">Live</span>
-          </button>
-
-          {/* Recruiter Mode Toggle */}
-          <button
-            type="button"
+            data-testid="recruiter-mode-toggle"
             onClick={onToggleViewMode}
-            className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border transition ${
+            aria-label={recruiterLabel}
+            aria-pressed={viewMode === 'recruiter'}
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-semibold border transition ${
               viewMode === 'recruiter'
                 ? 'border-deeprose bg-burgundy text-ivory'
-                : 'border-ballet/70 dark:border-midnight-700 text-burgundy dark:text-ballet hover:border-sigpink'
+                : 'border-ballet/80 dark:border-midnight-700 text-burgundy dark:text-ballet hover:border-deeprose'
             }`}
           >
             {viewMode === 'recruiter' ? (
               <>
-                <Sparkles className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">{lang === 'fr' ? 'Immersif' : 'Immersive'}</span>
+                <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+                <span className="hidden sm:inline">{lang === 'fr' ? 'Portfolio' : 'Portfolio'}</span>
               </>
             ) : (
               <>
-                <Briefcase className="w-3.5 h-3.5 text-champagne" />
+                <Briefcase className="w-3.5 h-3.5" aria-hidden="true" />
                 <span className="hidden sm:inline">{lang === 'fr' ? 'Recruteur' : 'Recruiter'}</span>
               </>
             )}
           </button>
 
-
-          <button
-            type="button"
-            onClick={onOpenCommand}
-            className="hidden lg:inline-flex items-center gap-1 px-2 py-1.5 rounded-full border border-rosegold/25 text-[11px] font-mono opacity-75 hover:opacity-100"
-            aria-label="Command Palette (Ctrl+K)"
-          >
-            <Command className="w-3 h-3" />K
-          </button>
-
-          {/* Lang */}
+          {/* Language Toggle */}
           <button
             type="button"
             onClick={onToggleLang}
-            className="px-2 py-1.5 rounded-full border border-rosegold/25 text-[11px] font-mono font-semibold hover:border-rosegold"
-            aria-label="Toggle language"
+            aria-label={lang === 'fr' ? 'Switch language to English' : 'Passer la langue en français'}
+            className="min-w-[34px] min-h-[34px] px-2 py-1 rounded-full border text-xs font-mono font-semibold transition"
+            style={{ borderColor: 'var(--lux-border-strong)', color: 'var(--lux-ink)' }}
           >
             {lang.toUpperCase()}
           </button>
 
-          {/* 3-Theme Luxury Selector */}
+          {/* 2-Theme Accessible Switcher (Ballet Rose Light / Midnight Muse Dark) */}
           <div
             data-testid="theme-selector"
             role="group"
-            aria-label={lang === 'fr' ? 'Ambiance visuelle' : 'Visual theme'}
-            className="inline-flex items-center gap-1 p-1 rounded-full border"
+            aria-label={lang === 'fr' ? 'Choix du thème visuel' : 'Visual theme selector'}
+            className="inline-flex items-center gap-0.5 p-0.5 rounded-full border"
             style={{
               backgroundColor: 'var(--lux-surface-soft)',
               borderColor: 'var(--lux-border)',
             }}
           >
-            {([
-              { id: 'ballet', label: 'Ballet Rose', swatch: '#F4DCE3', ring: '#B76E79' },
-              { id: 'burgundy', label: 'Burgundy Elegance', swatch: '#79394D', ring: '#C9A87C' },
-              { id: 'midnight', label: 'Midnight Muse', swatch: '#21161E', ring: '#D9939E' },
-            ] as const).map((item) => {
-              const active = theme === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  data-testid={`theme-${item.id}`}
-                  onClick={() => onSelectTheme(item.id)}
-                  title={item.label}
-                  aria-label={item.label}
-                  aria-pressed={active}
-                  className={`w-5 h-5 rounded-full transition-all flex items-center justify-center ${
-                    active ? 'scale-110 ring-2 ring-offset-1' : 'opacity-70 hover:opacity-100'
-                  }`}
-                  style={{
-                    backgroundColor: item.swatch,
-                    border: '1px solid rgba(183,110,121,0.45)',
-                    boxShadow: active ? `0 0 0 2px ${item.ring}` : undefined,
-                  }}
-                >
-                  {active && (
-                    <span
-                      className="w-1.5 h-1.5 rounded-full"
-                      style={{ backgroundColor: item.id === 'ballet' ? '#79394D' : '#FFF8F5' }}
-                    />
-                  )}
-                </button>
-              );
-            })}
+            <button
+              type="button"
+              data-testid="theme-ballet"
+              onClick={() => onSelectTheme('ballet')}
+              aria-label={lang === 'fr' ? 'Thème clair Ballet Rose' : 'Ballet Rose light theme'}
+              aria-pressed={!isDark}
+              className={`min-w-[30px] min-h-[30px] rounded-full inline-flex items-center justify-center transition ${
+                !isDark ? 'bg-burgundy text-ivory shadow-sm' : 'text-ballet/80 hover:text-ivory'
+              }`}
+            >
+              <Sun className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              data-testid="theme-midnight"
+              onClick={() => onSelectTheme('midnight')}
+              aria-label={lang === 'fr' ? 'Thème sombre Midnight Muse' : 'Midnight Muse dark theme'}
+              aria-pressed={isDark}
+              className={`min-w-[30px] min-h-[30px] rounded-full inline-flex items-center justify-center transition ${
+                isDark ? 'bg-dusty text-midnight-950 shadow-sm' : 'text-burgundy/75 hover:text-burgundy'
+              }`}
+            >
+              <Moon className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
           </div>
 
           {/* Mobile Menu Button */}
-          <button
-            type="button"
-            onClick={() => setMobileOpen((o) => !o)}
-            className="xl:hidden p-1.5 rounded-lg border border-ballet/70 dark:border-midnight-700 text-burgundy dark:text-ballet"
-            aria-label="Menu"
-          >
-            {mobileOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
-          </button>
+          {viewMode !== 'recruiter' && (
+            <button
+              type="button"
+              data-testid="mobile-menu-btn"
+              onClick={() => setMobileOpen((o) => !o)}
+              aria-label={mobileOpen ? (lang === 'fr' ? 'Fermer le menu' : 'Close menu') : (lang === 'fr' ? 'Ouvrir le menu' : 'Open menu')}
+              aria-expanded={mobileOpen}
+              aria-controls="mobile-nav-drawer"
+              className="lg:hidden min-w-[34px] min-h-[34px] p-1.5 rounded-lg border inline-flex items-center justify-center"
+              style={{ borderColor: 'var(--lux-border-strong)', color: 'var(--lux-ink)' }}
+            >
+              {mobileOpen ? <X className="w-4 h-4" aria-hidden="true" /> : <Menu className="w-4 h-4" aria-hidden="true" />}
+            </button>
+          )}
         </div>
       </div>
 
       {/* Mobile Nav Drawer */}
-      {mobileOpen && (
-        <div className="xl:hidden px-4 pb-4 pt-2 border-t border-ballet/70 dark:border-midnight-700 bg-white dark:bg-midnight-950 space-y-2">
-          <div className="grid grid-cols-3 gap-2">
+      {mobileOpen && viewMode !== 'recruiter' && (
+        <nav
+          id="mobile-nav-drawer"
+          aria-label={lang === 'fr' ? 'Navigation mobile' : 'Mobile navigation'}
+          className="lg:hidden px-4 pb-4 pt-3 border-t space-y-2"
+          style={{
+            backgroundColor: 'var(--lux-surface-solid)',
+            borderColor: 'var(--lux-border)',
+          }}
+        >
+          <div className="grid grid-cols-2 gap-2">
             {navLinks.map((l) => (
               <a
                 key={l.href}
                 href={l.href}
                 onClick={() => setMobileOpen(false)}
-                className="px-3 py-2 rounded-lg bg-pearl dark:bg-midnight-800 text-xs font-medium text-burgundy dark:text-pearl text-center"
+                className="px-3 py-2.5 rounded-xl text-xs font-medium text-center border"
+                style={{
+                  backgroundColor: 'var(--lux-surface-soft)',
+                  borderColor: 'var(--lux-border)',
+                  color: 'var(--lux-ink)',
+                }}
               >
                 {l.label}
               </a>
             ))}
           </div>
-          <div className="flex flex-wrap gap-2 pt-1">
-            <button
-              type="button"
-              onClick={() => {
-                setMobileOpen(false);
-                onOpenJourney();
-              }}
-              className="flex-1 px-3 py-2 rounded-lg border border-ballet/70 dark:border-midnight-700 text-xs font-semibold text-burgundy dark:text-ballet"
-            >
-              {lang === 'fr' ? 'Profil Visiteur' : 'Visitor Profile'}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setMobileOpen(false);
-                onOpenLive();
-              }}
-              className="flex-1 px-3 py-2 rounded-lg bg-burgundy/12 border border-deeprose/30 text-xs font-semibold text-burgundy dark:text-ballet"
-            >
-              Live Mode
-            </button>
-          </div>
-        </div>
+          <a
+            href={`${baseUrl}CV_Douae_RAHMANI.pdf`}
+            download="CV_Douae_RAHMANI.pdf"
+            onClick={() => setMobileOpen(false)}
+            className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold text-white"
+            style={{ background: 'linear-gradient(135deg, var(--lux-primary-deep), var(--lux-primary))' }}
+          >
+            <Download className="w-3.5 h-3.5" />
+            {lang === 'fr' ? 'Télécharger le CV (PDF)' : 'Download Resume (PDF)'}
+          </a>
+        </nav>
       )}
-
-      {/* Scroll Progress Bar */}
-      <div className="h-[2px] w-full bg-transparent">
-        <div
-          className="h-full bg-gradient-to-r from-sigpink via-deeprose to-champagne transition-all duration-150"
-          style={{ width: `${Math.min(100, Math.max(0, progress))}%` }}
-        />
-      </div>
     </header>
   );
-};
+});

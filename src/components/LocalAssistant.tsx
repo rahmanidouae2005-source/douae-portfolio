@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { useFocusTrap } from '../hooks/useFocusTrap';
 import { ArrowUpRight, Bot, Send, Sparkles, X } from 'lucide-react';
 import { usePortfolioStore } from '../store/PortfolioStore';
 import { Lang } from '../data/types';
@@ -10,6 +11,9 @@ interface LocalAssistantProps {
   onOpenDynamicCv?: () => void;
   onOpenOffice?: () => void;
   onInteract?: () => void;
+  hidden?: boolean;
+  externalOpen?: boolean;
+  onExternalOpenChange?: (open: boolean) => void;
 }
 
 interface ActionBtn {
@@ -31,7 +35,11 @@ export const LocalAssistant: React.FC<LocalAssistantProps> = ({
   onOpenDynamicCv,
   onOpenOffice,
   onInteract,
+  hidden = false,
+  externalOpen,
+  onExternalOpenChange,
 }) => {
+  const [contactVisible, setContactVisible] = useState(false);
   const {
     data,
     publishedProjects,
@@ -40,7 +48,25 @@ export const LocalAssistant: React.FC<LocalAssistantProps> = ({
     publishedTimeline,
     publishedAchievements,
   } = usePortfolioStore();
-  const [open, setOpen] = useState(false);
+  const [internalOpen, setInternalOpen] = useState(false);
+  const open = externalOpen !== undefined ? externalOpen : internalOpen;
+  const setOpen = (val: boolean | ((prev: boolean) => boolean)) => {
+    const next = typeof val === 'function' ? val(open) : val;
+    setInternalOpen(next);
+    onExternalOpenChange?.(next);
+  };
+  const dialogRef = useFocusTrap<HTMLDivElement>(open, () => setOpen(false));
+
+  useEffect(() => {
+    const target = document.getElementById('contact');
+    if (!target) return;
+    const obs = new IntersectionObserver(
+      (entries) => setContactVisible(entries[0]?.isIntersecting ?? false),
+      { threshold: 0.08 }
+    );
+    obs.observe(target);
+    return () => obs.disconnect();
+  }, []);
   const [input, setInput] = useState('');
   const [messages, setMessages] = useState<ChatMsg[]>(() => [
     {
@@ -198,8 +224,11 @@ export const LocalAssistant: React.FC<LocalAssistantProps> = ({
     setInput('');
   };
 
+  if (hidden && !open) return null;
+
   return (
     <>
+      {!contactVisible && !open && (
       <button
         type="button"
         data-testid="ask-douae-toggle-btn"
@@ -214,9 +243,14 @@ export const LocalAssistant: React.FC<LocalAssistantProps> = ({
         <span>Ask Douae</span>
         <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
       </button>
+      )}
 
       {open && (
         <div
+          ref={dialogRef}
+          role="dialog"
+          aria-modal="true"
+          aria-label={lang === 'fr' ? 'Assistant portfolio Douae Rahmani' : 'Douae Rahmani portfolio assistant'}
           data-testid="ask-douae-panel"
           className="fixed bottom-20 right-4 sm:right-5 z-[85] w-[calc(100vw-2rem)] sm:w-96 max-h-[70vh] rounded-2xl border border-slate-700/80 bg-slate-950/95 text-slate-100 shadow-2xl backdrop-blur-xl flex flex-col overflow-hidden print:hidden"
         >

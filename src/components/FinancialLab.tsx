@@ -117,15 +117,17 @@ export const FinancialLab: React.FC<FinancialLabProps> = ({ lang }) => {
 
   const mc = useMemo(
     () =>
-      runMonteCarloVaR({
-        initialValue: initialVal,
-        muPct,
-        sigmaPct,
-        horizonDays,
-        confidence,
-        seed,
-      }),
-    [initialVal, muPct, sigmaPct, horizonDays, confidence, seed]
+      tab === 'var'
+        ? runMonteCarloVaR({
+            initialValue: initialVal,
+            muPct,
+            sigmaPct,
+            horizonDays,
+            confidence,
+            seed,
+          })
+        : null,
+    [tab, initialVal, muPct, sigmaPct, horizonDays, confidence, seed]
   );
 
   const npvData = useMemo(
@@ -360,7 +362,7 @@ export const FinancialLab: React.FC<FinancialLabProps> = ({ lang }) => {
         )}
 
         {/* TAB 2: MONTE-CARLO & VAR / CVAR */}
-        {tab === 'var' && (
+        {tab === 'var' && mc && (
           <div className="bento-card p-5 sm:p-7 grid grid-cols-1 lg:grid-cols-12 gap-7">
             <div className="lg:col-span-5 space-y-4">
               <div className="flex items-center justify-between gap-2">

@@ -312,7 +312,7 @@ export const SecretVault: React.FC<SecretVaultProps> = ({
                   <span>{copiedEmail ? (lang === 'fr' ? 'Email copié' : 'Email Copied') : 'rahmani.douae2005@gmail.com'}</span>
                 </button>
                 <a
-                  href="https://www.linkedin.com/in/douae-rahmani"
+                  href="https://www.linkedin.com/in/douae-rahmani-706a262aa/"
                   target="_blank"
                   rel="noreferrer"
                   className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-700 bg-slate-900 text-xs font-semibold hover:border-cyan-400"

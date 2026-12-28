@@ -1,19 +1,22 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   ArrowUpRight,
-  Bookmark,
   Briefcase,
   FlaskConical,
   FolderKanban,
-  Search,
   SlidersHorizontal,
-  Sparkles,
   X,
 } from 'lucide-react';
 import { usePortfolioStore } from '../store/PortfolioStore';
-import { CaseStudy, DomainId, Lang } from '../data/types';
+import { CaseStudy, Lang } from '../data/types';
 import { VaultFragmentId } from '../utils/gamification';
-import { VaultFragmentTrigger } from './VaultFragmentTrigger';
+import {
+  computeIpoEventStudy,
+  computeTmsaStressTest,
+  computeInvestmentFinancingNpv,
+  computeWorkingCapitalSensitivity,
+} from '../utils/projectSandboxMath';
+import { useFocusTrap } from '../hooks/useFocusTrap';
 
 interface ProjectIntelligenceCenterProps {
   lang: Lang;
@@ -27,495 +30,617 @@ interface ProjectIntelligenceCenterProps {
   onCollectFragment?: (id: VaultFragmentId) => void;
 }
 
+const FLAGSHIP_IDS = ['tmsa', 'ipo-cash-plus', 'montage-financier'];
+
 const ProjectSandbox: React.FC<{
   project: CaseStudy;
   lang: Lang;
   onInteract: () => void;
 }> = ({ project, lang, onInteract }) => {
-  // Generic interactive sliders tailored per project vizType
-  const [p1, setP1] = useState(50);
-  const [p2, setP2] = useState(35);
-  const [p3, setP3] = useState(20);
+  // Modeled financial parameters in direct real-world units (no opaque 0-100 scaling)
+  // IPO Event Study
+  const [ipoBeta, setIpoBeta] = useState(1.0);
+  const [ipoMktRet, setIpoMktRet] = useState(0.2);
+  const [ipoObsRet, setIpoObsRet] = useState(1.2);
 
-  const handle = (setter: React.Dispatch<React.SetStateAction<number>>, val: number) => {
+  // TMSA CAPEX Stress Test
+  const [tmsaCapex, setTmsaCapex] = useState(150);
+  const [tmsaOverrun, setTmsaOverrun] = useState(5);
+  const [tmsaRate, setTmsaRate] = useState(4.8);
+
+  // Investment Financing Mix
+  const [finEquity, setFinEquity] = useState(45);
+  const [finDebt, setFinDebt] = useState(35);
+  const [finCf, setFinCf] = useState(48);
+
+  // Working Capital (BFR)
+  const [wcDso, setWcDso] = useState(60);
+  const [wcDpo, setWcDpo] = useState(45);
+  const [wcMargin, setWcMargin] = useState(16);
+
+  const onChangeNum = (setter: React.Dispatch<React.SetStateAction<number>>, val: number) => {
     setter(val);
     onInteract();
   };
 
-  let title = '';
-  let controls: { label: string; value: number; min: number; max: number; unit: string; onChange: (v: number) => void }[] = [];
-  let metrics: { label: string; value: string; accent: string }[] = [];
-  let takeaway = '';
+  if (project.id === 'ipo-cash-plus') {
+    const res = computeIpoEventStudy({
+      beta: ipoBeta,
+      eventDayMarketReturnPct: ipoMktRet,
+      eventDayObservedReturnPct: ipoObsRet,
+      riskFreeDailyPct: 0.01,
+    });
 
-  if (project.id === 'tmsa') {
-    const budget = 80 + p1 * 1.2; // M MAD
-    const overrunPct = (p2 - 25) * 0.4; // -10% to +30%
-    const rateStress = 3 + p3 * 0.08; // 3% to 11%
-    const realized = budget * (1 + overrunPct / 100);
-    const dscr = Math.max(0.6, 1.85 - (overrunPct * 0.02 + (rateStress - 4.5) * 0.08));
-    title = lang === 'fr' ? 'Sandbox : Écart budgétaire & stress-test financement portuaire' : 'Sandbox: Port Infrastructure Budget Variance & Stress Test';
-    controls = [
-      { label: lang === 'fr' ? 'CAPEX budgété (M MAD)' : 'Budgeted CAPEX (M MAD)', value: p1, min: 10, max: 100, unit: 'M', onChange: (v) => handle(setP1, v) },
-      { label: lang === 'fr' ? 'Glissement coût / aléas (%)' : 'Cost Variance / Shock (%)', value: p2, min: 0, max: 80, unit: '%', onChange: (v) => handle(setP2, v) },
-      { label: lang === 'fr' ? 'Stress taux de financement' : 'Financing Rate Stress', value: p3, min: 0, max: 100, unit: 'idx', onChange: (v) => handle(setP3, v) },
-    ];
-    metrics = [
-      { label: lang === 'fr' ? 'CAPEX réalisé simulé' : 'Simulated Actual CAPEX', value: `${realized.toFixed(1)} M MAD`, accent: 'text-cyan-400' },
-      { label: lang === 'fr' ? 'Écart budgétaire' : 'Budget Variance', value: `${overrunPct >= 0 ? '+' : ''}${overrunPct.toFixed(1)}%`, accent: overrunPct > 10 ? 'text-rose-400' : 'text-emerald-400' },
-      { label: 'DSCR simulé', value: `${dscr.toFixed(2)}x`, accent: dscr < 1.2 ? 'text-amber-400' : 'text-indigo-400' },
-    ];
-    takeaway = lang === 'fr'
-      ? 'Illustre l’impact combiné d’un dérapage CAPEX et d’une hausse du coût de la dette sur le ratio de couverture du service de la dette (DSCR).'
-      : 'Illustrates how CAPEX overrun and funding-rate stress jointly impact Debt Service Coverage Ratio (DSCR).';
-  } else if (project.id === 'ipo-cash-plus') {
-    const beta = 0.6 + (p1 / 100) * 1.1; // 0.6 .. 1.7
-    const mktRet = (p2 - 50) * 0.12; // -6% .. +6%
-    const obsRet = (p3 - 40) * 0.18; // -7.2% .. +10.8%
-    const expRet = 0.05 + beta * mktRet;
-    const ar = obsRet - expRet;
-    const car = ar * 3.2; // pedagogical 5-day cumulation
-    title = lang === 'fr' ? 'Sandbox : Fenêtre d’événement IPO (CAPM, AR & CAR)' : 'Sandbox: IPO Event Window Explorer (CAPM, AR & CAR)';
-    controls = [
-      { label: lang === 'fr' ? 'Bêta estimé (β)' : 'Estimated Beta (β)', value: p1, min: 0, max: 100, unit: '', onChange: (v) => handle(setP1, v) },
-      { label: lang === 'fr' ? 'Rendement indice marché (Rm)' : 'Market Index Return (Rm)', value: p2, min: 0, max: 100, unit: '', onChange: (v) => handle(setP2, v) },
-      { label: lang === 'fr' ? 'Rendement observé titre (Ri)' : 'Observed Stock Return (Ri)', value: p3, min: 0, max: 100, unit: '', onChange: (v) => handle(setP3, v) },
-    ];
-    metrics = [
-      { label: 'β (CAPM)', value: beta.toFixed(2), accent: 'text-indigo-400' },
-      { label: 'AR (t₀)', value: `${ar >= 0 ? '+' : ''}${ar.toFixed(2)}%`, accent: ar >= 0 ? 'text-emerald-400' : 'text-rose-400' },
-      { label: 'CAR [-2,+2]', value: `${car >= 0 ? '+' : ''}${car.toFixed(2)}%`, accent: 'text-cyan-400' },
-    ];
-    takeaway = lang === 'fr'
-      ? 'Formule AR = Ri − E[Ri | CAPM]. Permet d’observer la sensibilité du rendement anormal cumulé (CAR) au bêta et au contexte de marché.'
-      : 'Formula AR = Ri − E[Ri | CAPM]. Demonstrates sensitivity of Cumulative Abnormal Return (CAR) to beta and market regime.';
-  } else if (project.id === 'montage-financier') {
-    const equityPct = Math.max(15, Math.min(85, p1));
-    const debtPct = Math.max(5, Math.min(85 - equityPct, p2));
-    const leasePct = Math.max(0, 100 - equityPct - debtPct);
-    const wacc = (equityPct * 0.11 + debtPct * 0.058 * 0.8 + leasePct * 0.072 * 0.8) / 100;
-    const cf = 36 + p3 * 0.4; // annual cash flow kMAD
-    const capex = 150;
-    let npv = -capex;
-    for (let t = 1; t <= 5; t++) npv += cf / Math.pow(1 + wacc, t);
-    title = lang === 'fr' ? 'Sandbox : Arbitrage Fonds Propres / Dette / Crédit-Bail & VAN' : 'Sandbox: Equity / Debt / Leasing Mix & NPV Tester';
-    controls = [
-      { label: lang === 'fr' ? 'Part Fonds Propres (%)' : 'Equity Share (%)', value: p1, min: 15, max: 85, unit: '%', onChange: (v) => handle(setP1, v) },
-      { label: lang === 'fr' ? 'Part Dette Bancaire (%)' : 'Bank Debt Share (%)', value: p2, min: 5, max: 70, unit: '%', onChange: (v) => handle(setP2, v) },
-      { label: lang === 'fr' ? 'Flux annuel net simulé' : 'Simulated Annual Cash Flow', value: p3, min: 0, max: 100, unit: '', onChange: (v) => handle(setP3, v) },
-    ];
-    metrics = [
-      { label: lang === 'fr' ? 'Crédit-bail résiduel' : 'Residual Leasing', value: `${leasePct.toFixed(0)}%`, accent: 'text-amber-400' },
-      { label: 'WACC simulé', value: `${(wacc * 100).toFixed(2)}%`, accent: 'text-indigo-400' },
-      { label: 'VAN (5 ans)', value: `${npv >= 0 ? '+' : ''}${npv.toFixed(1)} kMAD`, accent: npv >= 0 ? 'text-emerald-400' : 'text-rose-400' },
-    ];
-    takeaway = lang === 'fr'
-      ? 'Teste l’effet du bouclier fiscal de la dette sur le WACC et la création de valeur (VAN) d’un investissement.'
-      : 'Tests the debt tax-shield impact on WACC and project value creation (NPV).';
-  } else {
-    // Corporate diagnostic / BFR / ratios / audit sandbox
-    const dso = 30 + Math.round(p1 * 0.9); // days sales outstanding
-    const dpo = 25 + Math.round(p2 * 0.7); // days payable outstanding
-    const margin = 6 + p3 * 0.22; // EBITDA margin %
-    const bfrDays = dso + 28 - dpo;
-    const cashImpact = (45 - bfrDays) * 1.4;
-    title = lang === 'fr' ? 'Sandbox : Sensibilité BFR, Délais & Trésorerie Nette' : 'Sandbox: Working Capital (BFR), Terms & Net Cash Sensitivity';
-    controls = [
-      { label: lang === 'fr' ? 'Délai clients (DSO jours)' : 'Receivables Days (DSO)', value: p1, min: 0, max: 100, unit: '', onChange: (v) => handle(setP1, v) },
-      { label: lang === 'fr' ? 'Délai fournisseurs (DPO jours)' : 'Payables Days (DPO)', value: p2, min: 0, max: 100, unit: '', onChange: (v) => handle(setP2, v) },
-      { label: lang === 'fr' ? 'Marge opérationnelle (%)' : 'Operating Margin (%)', value: p3, min: 0, max: 100, unit: '', onChange: (v) => handle(setP3, v) },
-    ];
-    metrics = [
-      { label: lang === 'fr' ? 'BFR en jours de CA' : 'Working Capital (days)', value: `${bfrDays} j`, accent: bfrDays > 55 ? 'text-rose-400' : 'text-cyan-400' },
-      { label: lang === 'fr' ? 'Marge EBE simulée' : 'Simulated EBITDA Margin', value: `${margin.toFixed(1)}%`, accent: 'text-indigo-400' },
-      { label: lang === 'fr' ? 'Impact trésorerie' : 'Cash Impact', value: `${cashImpact >= 0 ? '+' : ''}${cashImpact.toFixed(1)} M`, accent: cashImpact >= 0 ? 'text-emerald-400' : 'text-rose-400' },
-    ];
-    takeaway = lang === 'fr'
-      ? 'Illustre la sensibilité de la trésorerie nette (TN = FR − BFR) à la gestion des délais clients/fournisseurs et à la rentabilité.'
-      : 'Illustrates Net Cash sensitivity (TN = FR − BFR) to receivables/payables management and operating margin.';
-  }
+    return (
+      <div className="space-y-4" data-testid="ipo-event-study-sandbox">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h4 className="text-sm font-bold text-burgundy dark:text-ivory flex items-center gap-2">
+            <SlidersHorizontal className="w-4 h-4 text-deeprose dark:text-dusty" />
+            {lang === 'fr'
+              ? 'Modèle illustratif : Étude d’événement IPO [-2, +2] (CAPM, AR & CAR)'
+              : 'Illustrative Model: IPO Event Window [-2, +2] (CAPM, AR & CAR)'}
+          </h4>
+          <span className="text-[11px] font-mono px-2.5 py-0.5 rounded-full border border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-300">
+            {lang === 'fr'
+              ? 'Données pédagogiques illustratives — hors observations brutes Cash Plus'
+              : 'Illustrative pedagogical data — not raw Cash Plus observations'}
+          </span>
+        </div>
 
-  return (
-    <div className="space-y-5">
-      <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-700 dark:text-amber-300 flex items-center gap-2">
-        <FlaskConical className="w-4 h-4 shrink-0" />
-        <span>
-          {lang === 'fr'
-            ? 'Simulation pédagogique — paramètres synthétiques permettant d’expérimenter les concepts du projet (non issu de données confidentielles).'
-            : 'Pedagogical simulation — synthetic parameters to explore the project concepts (not confidential company data).'}
-        </span>
-      </div>
-
-      <h4 className="text-base font-bold text-slate-900 dark:text-white">{title}</h4>
-
-      <div className="grid sm:grid-cols-3 gap-3">
-        {metrics.map((m) => (
-          <div key={m.label} className="p-3.5 rounded-xl bg-slate-100/80 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800">
-            <div className="text-[11px] text-slate-500 dark:text-slate-400">{m.label}</div>
-            <div className={`text-lg font-bold font-mono mt-0.5 ${m.accent}`}>{m.value}</div>
-          </div>
-        ))}
-      </div>
-
-      <div className="space-y-4">
-        {controls.map((c) => (
-          <div key={c.label} className="space-y-1">
-            <div className="flex justify-between text-xs text-slate-700 dark:text-slate-300">
-              <span>{c.label}</span>
-              <span className="font-mono">{c.value}{c.unit}</span>
+        <div className="grid sm:grid-cols-3 gap-3">
+          <label className="p-3 rounded-xl bg-pearl/70 dark:bg-midnight-900/60 border border-ballet/70 dark:border-midnight-700 block">
+            <div className="flex justify-between text-xs mb-1.5">
+              <span className="text-burgundy/80 dark:text-ballet/80">
+                {lang === 'fr' ? 'Bêta estimé (β)' : 'Estimated Beta (β)'}
+              </span>
+              <span className="font-mono font-semibold text-burgundy dark:text-ivory">
+                {ipoBeta.toFixed(2)} β
+              </span>
             </div>
             <input
               type="range"
-              min={c.min}
-              max={c.max}
-              value={c.value}
-              onChange={(e) => c.onChange(Number(e.target.value))}
-              className="fin-slider w-full"
-              aria-label={c.label}
+              min={0.5}
+              max={1.8}
+              step={0.05}
+              value={ipoBeta}
+              onChange={(e) => onChangeNum(setIpoBeta, Number(e.target.value))}
+              className="w-full accent-deeprose"
             />
+          </label>
+
+          <label className="p-3 rounded-xl bg-pearl/70 dark:bg-midnight-900/60 border border-ballet/70 dark:border-midnight-700 block">
+            <div className="flex justify-between text-xs mb-1.5">
+              <span className="text-burgundy/80 dark:text-ballet/80">
+                {lang === 'fr' ? 'Rendement marché t=0 (Rm)' : 'Market return t=0 (Rm)'}
+              </span>
+              <span className="font-mono font-semibold text-burgundy dark:text-ivory">
+                {ipoMktRet >= 0 ? '+' : ''}{ipoMktRet.toFixed(2)}%
+              </span>
+            </div>
+            <input
+              type="range"
+              min={-4}
+              max={4}
+              step={0.1}
+              value={ipoMktRet}
+              onChange={(e) => onChangeNum(setIpoMktRet, Number(e.target.value))}
+              className="w-full accent-deeprose"
+            />
+          </label>
+
+          <label className="p-3 rounded-xl bg-pearl/70 dark:bg-midnight-900/60 border border-ballet/70 dark:border-midnight-700 block">
+            <div className="flex justify-between text-xs mb-1.5">
+              <span className="text-burgundy/80 dark:text-ballet/80">
+                {lang === 'fr' ? 'Rendement observé t=0 (Ri)' : 'Observed return t=0 (Ri)'}
+              </span>
+              <span className="font-mono font-semibold text-burgundy dark:text-ivory">
+                {ipoObsRet >= 0 ? '+' : ''}{ipoObsRet.toFixed(2)}%
+              </span>
+            </div>
+            <input
+              type="range"
+              min={-6}
+              max={8}
+              step={0.1}
+              value={ipoObsRet}
+              onChange={(e) => onChangeNum(setIpoObsRet, Number(e.target.value))}
+              className="w-full accent-deeprose"
+            />
+          </label>
+        </div>
+
+        <div className="grid sm:grid-cols-3 gap-3">
+          <div className="p-3.5 rounded-xl bg-white dark:bg-midnight-900 border border-ballet/70 dark:border-midnight-700">
+            <div className="text-[11px] font-mono text-burgundy/70 dark:text-ballet/70">β (CAPM)</div>
+            <div className="text-xl font-bold font-mono mt-1 text-burgundy dark:text-ivory">{res.beta.toFixed(2)}</div>
           </div>
-        ))}
+          <div className="p-3.5 rounded-xl bg-white dark:bg-midnight-900 border border-ballet/70 dark:border-midnight-700">
+            <div className="text-[11px] font-mono text-burgundy/70 dark:text-ballet/70">AR (t = 0)</div>
+            <div className={`text-xl font-bold font-mono mt-1 ${res.eventDayArPct >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'}`}>
+              {res.eventDayArPct >= 0 ? '+' : ''}{res.eventDayArPct.toFixed(2)}%
+            </div>
+          </div>
+          <div className="p-3.5 rounded-xl bg-white dark:bg-midnight-900 border border-ballet/70 dark:border-midnight-700">
+            <div className="text-[11px] font-mono text-burgundy/70 dark:text-ballet/70">CAR [-2, +2] (Σ 5 jours)</div>
+            <div data-testid="ipo-car-value" className="text-xl font-bold font-mono mt-1 text-deeprose dark:text-dusty">
+              {res.carPct >= 0 ? '+' : ''}{res.carPct.toFixed(2)}%
+            </div>
+          </div>
+        </div>
+
+        {/* Explicit 5-day observation table */}
+        <div className="overflow-x-auto rounded-xl border border-ballet/70 dark:border-midnight-700">
+          <table className="w-full text-xs font-mono text-left">
+            <thead className="bg-pearl dark:bg-midnight-900 text-burgundy dark:text-ballet">
+              <tr>
+                <th className="px-3 py-2">{lang === 'fr' ? 'Jour (t)' : 'Day (t)'}</th>
+                <th className="px-3 py-2">{lang === 'fr' ? 'Observé Ri' : 'Observed Ri'}</th>
+                <th className="px-3 py-2">{lang === 'fr' ? 'Marché Rm' : 'Market Rm'}</th>
+                <th className="px-3 py-2">{lang === 'fr' ? 'Attendu E[Ri]' : 'Expected E[Ri]'}</th>
+                <th className="px-3 py-2">AR_t</th>
+                <th className="px-3 py-2">CAR_t</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-ballet/50 dark:divide-midnight-800 bg-white dark:bg-midnight-950/60">
+              {res.days.map((d) => (
+                <tr key={d.day} className={d.day === 0 ? 'bg-ballet/25 dark:bg-burgundy/20 font-semibold' : ''}>
+                  <td className="px-3 py-1.5">{d.day > 0 ? `+${d.day}` : d.day}</td>
+                  <td className="px-3 py-1.5">{d.observedReturnPct >= 0 ? '+' : ''}{d.observedReturnPct.toFixed(2)}%</td>
+                  <td className="px-3 py-1.5">{d.marketReturnPct >= 0 ? '+' : ''}{d.marketReturnPct.toFixed(2)}%</td>
+                  <td className="px-3 py-1.5">{d.expectedReturnPct >= 0 ? '+' : ''}{d.expectedReturnPct.toFixed(2)}%</td>
+                  <td className={`px-3 py-1.5 ${d.abnormalReturnPct >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'}`}>
+                    {d.abnormalReturnPct >= 0 ? '+' : ''}{d.abnormalReturnPct.toFixed(2)}%
+                  </td>
+                  <td className="px-3 py-1.5">{d.cumulativeAbnormalReturnPct >= 0 ? '+' : ''}{d.cumulativeAbnormalReturnPct.toFixed(2)}%</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <p className="text-xs text-burgundy/80 dark:text-ballet/80 leading-relaxed">
+          {lang === 'fr'
+            ? 'Formule exacte : E[Ri,t] = Rf + β·(Rm,t − Rf) avec Rf = 0,01 %/jour, AR_t = Ri,t − E[Ri,t] et CAR[-2,+2] = Σ AR_t sur les 5 séances explicites. Les jours -2, -1, +1 et +2 utilisent une série illustrative fixe tandis que t = 0 répond à vos curseurs.'
+            : 'Exact formula: E[Ri,t] = Rf + β·(Rm,t − Rf) with Rf = 0.01%/day, AR_t = Ri,t − E[Ri,t], and CAR[-2,+2] = Σ AR_t across all 5 explicit trading days. Days -2, -1, +1 and +2 use a fixed illustrative series while t = 0 reflects your sliders.'}
+        </p>
+      </div>
+    );
+  }
+
+  if (project.id === 'tmsa') {
+    const res = computeTmsaStressTest({
+      budgetedCapexMMad: tmsaCapex,
+      costOverrunPct: tmsaOverrun,
+      financingRatePct: tmsaRate,
+    });
+    return (
+      <div className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h4 className="text-sm font-bold text-burgundy dark:text-ivory flex items-center gap-2">
+            <SlidersHorizontal className="w-4 h-4 text-deeprose dark:text-dusty" />
+            {lang === 'fr'
+              ? 'Modèle synthétique : Écart budgétaire CAPEX & stress-test DSCR'
+              : 'Synthetic Model: CAPEX Budget Variance & DSCR Stress Test'}
+          </h4>
+          <span className="text-[11px] font-mono px-2.5 py-0.5 rounded-full border border-ballet bg-pearl dark:bg-midnight-900 text-burgundy dark:text-ballet">
+            {lang === 'fr' ? 'Données synthétiques — aucune donnée confidentielle TMSA' : 'Synthetic data — no confidential TMSA figures'}
+          </span>
+        </div>
+
+        <div className="grid sm:grid-cols-3 gap-3">
+          <label className="p-3 rounded-xl bg-pearl/70 dark:bg-midnight-900/60 border border-ballet/70 dark:border-midnight-700 block">
+            <div className="flex justify-between text-xs mb-1.5">
+              <span>{lang === 'fr' ? 'CAPEX budgété' : 'Budgeted CAPEX'}</span>
+              <span className="font-mono font-semibold">{tmsaCapex} M MAD</span>
+            </div>
+            <input type="range" min={80} max={250} step={5} value={tmsaCapex} onChange={(e) => onChangeNum(setTmsaCapex, Number(e.target.value))} className="w-full accent-deeprose" />
+          </label>
+          <label className="p-3 rounded-xl bg-pearl/70 dark:bg-midnight-900/60 border border-ballet/70 dark:border-midnight-700 block">
+            <div className="flex justify-between text-xs mb-1.5">
+              <span>{lang === 'fr' ? 'Glissement coût' : 'Cost Variance'}</span>
+              <span className="font-mono font-semibold">{tmsaOverrun >= 0 ? '+' : ''}{tmsaOverrun}%</span>
+            </div>
+            <input type="range" min={-10} max={30} step={1} value={tmsaOverrun} onChange={(e) => onChangeNum(setTmsaOverrun, Number(e.target.value))} className="w-full accent-deeprose" />
+          </label>
+          <label className="p-3 rounded-xl bg-pearl/70 dark:bg-midnight-900/60 border border-ballet/70 dark:border-midnight-700 block">
+            <div className="flex justify-between text-xs mb-1.5">
+              <span>{lang === 'fr' ? 'Taux de financement' : 'Financing Rate'}</span>
+              <span className="font-mono font-semibold">{tmsaRate.toFixed(1)}%</span>
+            </div>
+            <input type="range" min={3} max={10} step={0.1} value={tmsaRate} onChange={(e) => onChangeNum(setTmsaRate, Number(e.target.value))} className="w-full accent-deeprose" />
+          </label>
+        </div>
+
+        <div className="grid sm:grid-cols-3 gap-3">
+          <div className="p-3.5 rounded-xl bg-white dark:bg-midnight-900 border border-ballet/70 dark:border-midnight-700">
+            <div className="text-[11px] font-mono text-burgundy/70 dark:text-ballet/70">{lang === 'fr' ? 'CAPEX réalisé simulé' : 'Simulated Actual CAPEX'}</div>
+            <div className="text-xl font-bold font-mono mt-1 text-burgundy dark:text-ivory">{res.actualCapexMMad.toFixed(1)} M MAD</div>
+          </div>
+          <div className="p-3.5 rounded-xl bg-white dark:bg-midnight-900 border border-ballet/70 dark:border-midnight-700">
+            <div className="text-[11px] font-mono text-burgundy/70 dark:text-ballet/70">{lang === 'fr' ? 'Écart budgétaire' : 'Budget Variance'}</div>
+            <div className={`text-xl font-bold font-mono mt-1 ${res.variancePct > 10 ? 'text-rose-700 dark:text-rose-400' : 'text-emerald-700 dark:text-emerald-400'}`}>
+              {res.varianceMMad >= 0 ? '+' : ''}{res.varianceMMad.toFixed(1)} M MAD ({res.variancePct >= 0 ? '+' : ''}{res.variancePct.toFixed(0)}%)
+            </div>
+          </div>
+          <div className="p-3.5 rounded-xl bg-white dark:bg-midnight-900 border border-ballet/70 dark:border-midnight-700">
+            <div className="text-[11px] font-mono text-burgundy/70 dark:text-ballet/70">DSCR</div>
+            <div className={`text-xl font-bold font-mono mt-1 ${res.dscr < 1.2 ? 'text-amber-700 dark:text-amber-400' : 'text-deeprose dark:text-dusty'}`}>{res.dscr.toFixed(2)}x</div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (project.id === 'montage-financier') {
+    const res = computeInvestmentFinancingNpv({
+      equityPct: finEquity,
+      debtPct: finDebt,
+      annualCashFlowKMad: finCf,
+    });
+    return (
+      <div className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h4 className="text-sm font-bold text-burgundy dark:text-ivory flex items-center gap-2">
+            <SlidersHorizontal className="w-4 h-4 text-deeprose dark:text-dusty" />
+            {lang === 'fr'
+              ? 'Modèle : Arbitrage Fonds Propres / Dette / Crédit-Bail & VAN (CAPEX 150 kMAD, 5 ans)'
+              : 'Model: Equity / Debt / Leasing Mix & 5-Year NPV (150 kMAD CAPEX)'}
+          </h4>
+        </div>
+
+        <div className="grid sm:grid-cols-3 gap-3">
+          <label className="p-3 rounded-xl bg-pearl/70 dark:bg-midnight-900/60 border border-ballet/70 dark:border-midnight-700 block">
+            <div className="flex justify-between text-xs mb-1.5">
+              <span>{lang === 'fr' ? 'Part Fonds Propres' : 'Equity Share'}</span>
+              <span className="font-mono font-semibold">{res.equityPct}%</span>
+            </div>
+            <input type="range" min={15} max={85} step={1} value={finEquity} onChange={(e) => onChangeNum(setFinEquity, Number(e.target.value))} className="w-full accent-deeprose" />
+          </label>
+          <label className="p-3 rounded-xl bg-pearl/70 dark:bg-midnight-900/60 border border-ballet/70 dark:border-midnight-700 block">
+            <div className="flex justify-between text-xs mb-1.5">
+              <span>{lang === 'fr' ? 'Part Dette Bancaire' : 'Bank Debt Share'}</span>
+              <span className="font-mono font-semibold">{res.debtPct}%</span>
+            </div>
+            <input type="range" min={5} max={70} step={1} value={finDebt} onChange={(e) => onChangeNum(setFinDebt, Number(e.target.value))} className="w-full accent-deeprose" />
+          </label>
+          <label className="p-3 rounded-xl bg-pearl/70 dark:bg-midnight-900/60 border border-ballet/70 dark:border-midnight-700 block">
+            <div className="flex justify-between text-xs mb-1.5">
+              <span>{lang === 'fr' ? 'Flux annuel net' : 'Annual Cash Flow'}</span>
+              <span className="font-mono font-semibold">{finCf} kMAD</span>
+            </div>
+            <input type="range" min={25} max={90} step={1} value={finCf} onChange={(e) => onChangeNum(setFinCf, Number(e.target.value))} className="w-full accent-deeprose" />
+          </label>
+        </div>
+
+        <div className="grid sm:grid-cols-3 gap-3">
+          <div className="p-3.5 rounded-xl bg-white dark:bg-midnight-900 border border-ballet/70 dark:border-midnight-700">
+            <div className="text-[11px] font-mono text-burgundy/70 dark:text-ballet/70">{lang === 'fr' ? 'Crédit-bail résiduel' : 'Residual Leasing'}</div>
+            <div className="text-xl font-bold font-mono mt-1 text-burgundy dark:text-ivory">{res.leasingPct}%</div>
+          </div>
+          <div className="p-3.5 rounded-xl bg-white dark:bg-midnight-900 border border-ballet/70 dark:border-midnight-700">
+            <div className="text-[11px] font-mono text-burgundy/70 dark:text-ballet/70">WACC (IS 20 %)</div>
+            <div className="text-xl font-bold font-mono mt-1 text-deeprose dark:text-dusty">{res.waccPct.toFixed(2)}%</div>
+          </div>
+          <div className="p-3.5 rounded-xl bg-white dark:bg-midnight-900 border border-ballet/70 dark:border-midnight-700">
+            <div className="text-[11px] font-mono text-burgundy/70 dark:text-ballet/70">{lang === 'fr' ? 'VAN (5 ans)' : '5-Year NPV'}</div>
+            <div className={`text-xl font-bold font-mono mt-1 ${res.npvKMad >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'}`}>
+              {res.npvKMad >= 0 ? '+' : ''}{res.npvKMad.toFixed(1)} kMAD
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Corporate diagnostic / BFR sensitivity in direct units (days & %)
+  const res = computeWorkingCapitalSensitivity({
+    dsoDays: wcDso,
+    dpoDays: wcDpo,
+    ebitdaMarginPct: wcMargin,
+  });
+
+  return (
+    <div className="space-y-4">
+      <h4 className="text-sm font-bold text-burgundy dark:text-ivory flex items-center gap-2">
+        <SlidersHorizontal className="w-4 h-4 text-deeprose dark:text-dusty" />
+        {lang === 'fr'
+          ? 'Sensibilité BFR (DSO + DIO − DPO) & Trésorerie Nette'
+          : 'Working Capital (DSO + DIO − DPO) & Net Cash Sensitivity'}
+      </h4>
+
+      <div className="grid sm:grid-cols-3 gap-3">
+        <label className="p-3 rounded-xl bg-pearl/70 dark:bg-midnight-900/60 border border-ballet/70 dark:border-midnight-700 block">
+          <div className="flex justify-between text-xs mb-1.5">
+            <span>{lang === 'fr' ? 'Délai clients (DSO)' : 'Receivables (DSO)'}</span>
+            <span className="font-mono font-semibold">{wcDso} {lang === 'fr' ? 'jours' : 'days'}</span>
+          </div>
+          <input type="range" min={30} max={120} step={1} value={wcDso} onChange={(e) => onChangeNum(setWcDso, Number(e.target.value))} className="w-full accent-deeprose" />
+        </label>
+        <label className="p-3 rounded-xl bg-pearl/70 dark:bg-midnight-900/60 border border-ballet/70 dark:border-midnight-700 block">
+          <div className="flex justify-between text-xs mb-1.5">
+            <span>{lang === 'fr' ? 'Délai fournisseurs (DPO)' : 'Payables (DPO)'}</span>
+            <span className="font-mono font-semibold">{wcDpo} {lang === 'fr' ? 'jours' : 'days'}</span>
+          </div>
+          <input type="range" min={20} max={90} step={1} value={wcDpo} onChange={(e) => onChangeNum(setWcDpo, Number(e.target.value))} className="w-full accent-deeprose" />
+        </label>
+        <label className="p-3 rounded-xl bg-pearl/70 dark:bg-midnight-900/60 border border-ballet/70 dark:border-midnight-700 block">
+          <div className="flex justify-between text-xs mb-1.5">
+            <span>{lang === 'fr' ? 'Marge EBITDA' : 'EBITDA Margin'}</span>
+            <span className="font-mono font-semibold">{wcMargin}%</span>
+          </div>
+          <input type="range" min={5} max={30} step={1} value={wcMargin} onChange={(e) => onChangeNum(setWcMargin, Number(e.target.value))} className="w-full accent-deeprose" />
+        </label>
       </div>
 
-      <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">{takeaway}</p>
+      <div className="grid sm:grid-cols-3 gap-3">
+        <div className="p-3.5 rounded-xl bg-white dark:bg-midnight-900 border border-ballet/70 dark:border-midnight-700">
+          <div className="text-[11px] font-mono text-burgundy/70 dark:text-ballet/70">{lang === 'fr' ? 'BFR (DIO = 28 j)' : 'BFR (DIO = 28 d)'}</div>
+          <div className="text-xl font-bold font-mono mt-1 text-burgundy dark:text-ivory">{res.bfrDays} {lang === 'fr' ? 'jours' : 'days'}</div>
+        </div>
+        <div className="p-3.5 rounded-xl bg-white dark:bg-midnight-900 border border-ballet/70 dark:border-midnight-700">
+          <div className="text-[11px] font-mono text-burgundy/70 dark:text-ballet/70">{lang === 'fr' ? 'Impact trésorerie vs 45 j' : 'Cash Impact vs 45 d'}</div>
+          <div className={`text-xl font-bold font-mono mt-1 ${res.cashImpactKMad >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'}`}>
+            {res.cashImpactKMad >= 0 ? '+' : ''}{res.cashImpactKMad.toFixed(1)} kMAD
+          </div>
+        </div>
+        <div className="p-3.5 rounded-xl bg-white dark:bg-midnight-900 border border-ballet/70 dark:border-midnight-700">
+          <div className="text-[11px] font-mono text-burgundy/70 dark:text-ballet/70">{lang === 'fr' ? 'Marge EBITDA' : 'EBITDA Margin'}</div>
+          <div className="text-xl font-bold font-mono mt-1 text-deeprose dark:text-dusty">{res.ebitdaMarginPct.toFixed(1)}%</div>
+        </div>
+      </div>
     </div>
   );
 };
 
-export const ProjectIntelligenceCenter: React.FC<ProjectIntelligenceCenterProps> = ({
+export const ProjectIntelligenceCenter: React.FC<ProjectIntelligenceCenterProps> = React.memo(({
   lang,
   selectedProjectId,
   onSelectProject,
-  recommendedProjectIds = [],
-  favoriteIds,
-  onToggleFavorite,
   onSandboxInteract,
-  collectedFragments = [],
-  onCollectFragment,
 }) => {
-  const { data, publishedProjects: CASE_STUDIES } = usePortfolioStore();
-  const SKILL_DOMAINS = data.domains;
-  const [query, setQuery] = useState('');
-  const [kindFilter, setKindFilter] = useState<'all' | 'internship' | 'project' | 'favorites'>('all');
-  const [domainFilter, setDomainFilter] = useState<DomainId | 'all'>('all');
-  const [modalTab, setModalTab] = useState<'study' | 'sandbox'>('study');
+  const { publishedProjects: CASE_STUDIES } = usePortfolioStore();
+  const [kindFilter, setKindFilter] = useState<'all' | 'internship' | 'project'>('all');
+  const [modalTab, setModalTab] = useState<'case' | 'sandbox'>('case');
 
   const selectedProject = useMemo(
     () => CASE_STUDIES.find((c) => c.id === selectedProjectId) || null,
-    [selectedProjectId, CASE_STUDIES]
+    [CASE_STUDIES, selectedProjectId]
   );
 
-  useEffect(() => {
-    setModalTab('study');
-  }, [selectedProjectId]);
+  const dialogRef = useFocusTrap<HTMLDivElement>(Boolean(selectedProject), () => onSelectProject(null));
 
-  useEffect(() => {
-    if (!selectedProject) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onSelectProject(null);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [selectedProject, onSelectProject]);
+  const flagshipProjects = useMemo(
+    () => FLAGSHIP_IDS.map((id) => CASE_STUDIES.find((c) => c.id === id)).filter((x): x is NonNullable<typeof x> => Boolean(x)),
+    [CASE_STUDIES]
+  );
 
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return CASE_STUDIES.filter((c) => {
-      if (kindFilter === 'favorites' && !favoriteIds.includes(c.id)) return false;
-      if ((kindFilter === 'internship' || kindFilter === 'project') && c.kind !== kindFilter) return false;
-      if (domainFilter !== 'all' && !c.domains.includes(domainFilter)) return false;
-      if (!q) return true;
-      const hay = [
-        c.title.fr,
-        c.title.en,
-        c.organization.fr,
-        c.organization.en,
-        c.tagline.fr,
-        c.tagline.en,
-        ...c.tools,
-      ]
-        .join(' ')
-        .toLowerCase();
-      return hay.includes(q);
-    }).sort((a, b) => {
-      const aRec = recommendedProjectIds.includes(a.id) ? 1 : 0;
-      const bRec = recommendedProjectIds.includes(b.id) ? 1 : 0;
-      if (aRec !== bRec) return bRec - aRec;
-      return b.year - a.year;
-    });
-  }, [query, kindFilter, domainFilter, favoriteIds, recommendedProjectIds]);
+  const archiveProjects = useMemo(() => {
+    const rest = CASE_STUDIES.filter((c) => !FLAGSHIP_IDS.includes(c.id));
+    if (kindFilter === 'all') return rest;
+    return rest.filter((c) => c.kind === kindFilter);
+  }, [CASE_STUDIES, kindFilter]);
 
-  const handleSpot = (e: React.MouseEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    e.currentTarget.style.setProperty('--spot-x', `${e.clientX - rect.left}px`);
-    e.currentTarget.style.setProperty('--spot-y', `${e.clientY - rect.top}px`);
+  const openCase = (id: string, tab: 'case' | 'sandbox' = 'case') => {
+    setModalTab(tab);
+    onSelectProject(id);
   };
 
   return (
-    <section id="projects" className="py-20 relative">
+    <section id="projects" className="py-16 lg:py-24 relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-8">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-10">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-600 dark:text-cyan-300 text-xs font-semibold mb-3">
-              <FolderKanban className="w-3.5 h-3.5" />
-              <span>{lang === 'fr' ? 'Interactive Project Explorer' : 'Interactive Project Explorer'}</span>
-            </div>
-            <h2 className="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white">
-              {lang === 'fr' ? 'Stages & Projets — Études de cas & Sandboxes' : 'Internships & Projects — Case Studies & Sandboxes'}
-            </h2>
-            {onCollectFragment && <div className="mt-2"><VaultFragmentTrigger fragmentId="CAPM-02" code="β-02" collected={collectedFragments.includes('CAPM-02')} lang={lang} onCollect={onCollectFragment} /></div>}
-            <p className="mt-2 text-sm sm:text-base text-slate-600 dark:text-slate-400 max-w-2xl">
-              {lang === 'fr'
-                ? 'Chaque réalisation inclut une étude de cas structurée en 10 sections et un mode « Explore the Project Yourself » pour manipuler les concepts.'
-                : 'Each project includes a 10-section structured case study and an "Explore the Project Yourself" interactive sandbox.'}
+            <p className="text-xs font-mono uppercase tracking-[0.22em]" style={{ color: 'var(--lux-primary)' }}>
+              {lang === 'fr' ? 'TRAVAUX & EXPÉRIENCES PHARES' : 'FLAGSHIP WORK & EXPERIENCE'}
             </p>
-          </div>
-          <div className="text-xs font-mono text-slate-500 dark:text-slate-400">
-            {filtered.length} / {CASE_STUDIES.length} {lang === 'fr' ? 'réalisations' : 'items'}
+            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-semibold mt-2" style={{ color: 'var(--lux-ink)' }}>
+              {lang === 'fr' ? 'Études de cas & modèles financiers' : 'Case Studies & Financial Models'}
+            </h2>
+            <p className="mt-3 text-base max-w-2xl leading-relaxed" style={{ color: 'var(--lux-ink-muted)' }}>
+              {lang === 'fr'
+                ? 'Trois réalisations clés en ingénierie financière, économétrie et analyse budgétaire, accompagnées de leurs modèles interactifs vérifiés et du détail de ma contribution personnelle.'
+                : 'Three flagship engagements in financial engineering, econometrics, and budget analysis, paired with verified interactive models and clear individual contributions.'}
+            </p>
           </div>
         </div>
 
-        {/* Search & Filters */}
-        <div className="bento-card p-4 mb-8 space-y-4">
-          <div className="flex flex-col md:flex-row gap-3">
-            <div className="relative flex-1">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder={
-                  lang === 'fr'
-                    ? 'Rechercher un projet, outil (Python, R, CAPM, Cash Plus, TMSA, OCP)...'
-                    : 'Search a project, tool (Python, R, CAPM, Cash Plus, TMSA, OCP)...'
-                }
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-cyan-400"
-              />
-            </div>
-
-            <div className="flex flex-wrap gap-2">
-              {(
-                [
-                  { id: 'all', fr: 'Tout', en: 'All' },
-                  { id: 'internship', fr: 'Stages (3)', en: 'Internships (3)' },
-                  { id: 'project', fr: 'Projets (5)', en: 'Projects (5)' },
-                  { id: 'favorites', fr: `Favoris (${favoriteIds.length})`, en: `Favorites (${favoriteIds.length})` },
-                ] as const
-              ).map((k) => (
-                <button
-                  key={k.id}
-                  type="button"
-                  onClick={() => setKindFilter(k.id)}
-                  className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition ${
-                    kindFilter === k.id
-                      ? 'border-cyan-400 bg-cyan-500/15 text-cyan-600 dark:text-cyan-300'
-                      : 'border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:border-cyan-400/40'
-                  }`}
-                >
-                  {k[lang]}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2 overflow-x-auto pb-1">
-            <SlidersHorizontal className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-            <button
-              type="button"
-              onClick={() => setDomainFilter('all')}
-              className={`px-2.5 py-1 rounded-full text-xs whitespace-nowrap border transition ${
-                domainFilter === 'all'
-                  ? 'border-cyan-400 bg-cyan-500/15 text-cyan-600 dark:text-cyan-300'
-                  : 'border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400'
-              }`}
+        {/* 3 Flagship Cases */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-12">
+          {flagshipProjects.map((item) => (
+            <article
+              key={item.id}
+              data-testid={`flagship-card-${item.id}`}
+              className="bento-card p-6 flex flex-col justify-between"
             >
-              {lang === 'fr' ? 'Tous domaines' : 'All domains'}
-            </button>
-            {SKILL_DOMAINS.map((d) => (
+              <div>
+                <div className="flex items-center justify-between gap-2 mb-3">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-ballet/50 dark:bg-burgundy/30 text-burgundy dark:text-dusty">
+                    {item.kind === 'internship' ? <Briefcase className="w-3 h-3" /> : <FolderKanban className="w-3 h-3" />}
+                    {item.kind === 'internship'
+                      ? lang === 'fr' ? 'Stage' : 'Internship'
+                      : lang === 'fr' ? 'Étude empirique / Modèle' : 'Empirical Study / Model'}
+                  </span>
+                  <span className="text-xs font-mono" style={{ color: 'var(--lux-ink-muted)' }}>
+                    {item.period[lang]}
+                  </span>
+                </div>
+
+                <h3 className="font-display text-2xl font-semibold leading-snug" style={{ color: 'var(--lux-ink)' }}>
+                  {item.title[lang]}
+                </h3>
+                <p className="text-xs font-medium mt-1" style={{ color: 'var(--lux-primary)' }}>
+                  {item.organization[lang]}
+                </p>
+
+                <p className="text-sm mt-3 leading-relaxed" style={{ color: 'var(--lux-ink-muted)' }}>
+                  {item.tagline[lang]}
+                </p>
+
+                <div className="mt-4 pt-3 border-t space-y-1.5 text-xs" style={{ borderColor: 'var(--lux-border)', color: 'var(--lux-ink-muted)' }}>
+                  <div>
+                    <strong style={{ color: 'var(--lux-ink)' }}>{lang === 'fr' ? 'Résultat clé : ' : 'Key outcome: '}</strong>
+                    {item.results[lang]}
+                  </div>
+                  <div>
+                    <strong style={{ color: 'var(--lux-ink)' }}>{lang === 'fr' ? 'Outils : ' : 'Tools: '}</strong>
+                    {item.tools.slice(0, 4).join(' · ')}
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-6 flex flex-wrap items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => openCase(item.id, 'case')}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold text-white transition"
+                  style={{ background: 'linear-gradient(135deg, var(--lux-primary-deep), var(--lux-primary))' }}
+                >
+                  {lang === 'fr' ? 'Lire l’étude de cas' : 'Read case study'}
+                  <ArrowUpRight className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => openCase(item.id, 'sandbox')}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-medium border transition"
+                  style={{ borderColor: 'var(--lux-border-strong)', color: 'var(--lux-ink)' }}
+                >
+                  <FlaskConical className="w-3.5 h-3.5" style={{ color: 'var(--lux-primary)' }} />
+                  {lang === 'fr' ? 'Tester le modèle' : 'Test the model'}
+                </button>
+              </div>
+            </article>
+          ))}
+        </div>
+
+        {/* Archive & Additional Experience */}
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <h3 className="font-display text-2xl font-semibold" style={{ color: 'var(--lux-ink)' }}>
+            {lang === 'fr' ? 'Autres expériences & analyses sectorielles' : 'Additional Experience & Sector Analyses'}
+          </h3>
+          <div className="inline-flex items-center gap-1.5 p-1 rounded-full border" style={{ borderColor: 'var(--lux-border)', backgroundColor: 'var(--lux-surface-soft)' }}>
+            {([
+              { id: 'all', fr: 'Tout', en: 'All' },
+              { id: 'internship', fr: 'Stages', en: 'Internships' },
+              { id: 'project', fr: 'Projets', en: 'Projects' },
+            ] as const).map((f) => (
               <button
-                key={d.id}
+                key={f.id}
                 type="button"
-                onClick={() => setDomainFilter(d.id)}
-                className={`px-2.5 py-1 rounded-full text-xs whitespace-nowrap border transition ${
-                  domainFilter === d.id
-                    ? 'border-cyan-400 bg-cyan-500/15 text-cyan-600 dark:text-cyan-300'
-                    : 'border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400'
+                onClick={() => setKindFilter(f.id)}
+                className={`px-3 py-1 rounded-full text-xs font-medium transition ${
+                  kindFilter === f.id
+                    ? 'bg-burgundy text-ivory'
+                    : 'text-burgundy/80 dark:text-ballet/80 hover:text-burgundy'
                 }`}
               >
-                {d.shortLabel[lang]}
+                {lang === 'fr' ? f.fr : f.en}
               </button>
             ))}
           </div>
         </div>
 
-        {/* Cards Grid */}
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {filtered.map((item) => {
-            const isRec = recommendedProjectIds.includes(item.id);
-            const isFav = favoriteIds.includes(item.id);
-            return (
-              <div
-                key={item.id}
-                onMouseMove={handleSpot}
-                className="bento-card spotlight-card p-6 flex flex-col justify-between group hover:-translate-y-1"
-              >
-                <div className="relative z-10">
-                  <div className="flex items-start justify-between gap-2 mb-3">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <span
-                        className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
-                          item.kind === 'internship'
-                            ? 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-300'
-                            : 'bg-cyan-500/15 text-cyan-600 dark:text-cyan-300'
-                        }`}
-                      >
-                        {item.kind === 'internship' ? (
-                          <Briefcase className="w-3 h-3" />
-                        ) : (
-                          <FolderKanban className="w-3 h-3" />
-                        )}
-                        {item.kind === 'internship'
-                          ? lang === 'fr'
-                            ? 'Stage'
-                            : 'Internship'
-                          : lang === 'fr'
-                          ? 'Projet'
-                          : 'Project'}
-                      </span>
-                      {isRec && (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/15 text-amber-600 dark:text-amber-300">
-                          <Sparkles className="w-2.5 h-2.5" />
-                          {lang === 'fr' ? 'Recommandé' : 'Recommended'}
-                        </span>
-                      )}
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => onToggleFavorite(item.id)}
-                      className={`p-1.5 rounded-lg border transition ${
-                        isFav
-                          ? 'border-amber-400/50 bg-amber-500/15 text-amber-400'
-                          : 'border-slate-200 dark:border-slate-800 text-slate-400 hover:text-amber-400'
-                      }`}
-                      aria-label={lang === 'fr' ? 'Ajouter aux favoris' : 'Bookmark project'}
-                      title={lang === 'fr' ? 'Favori' : 'Bookmark'}
-                    >
-                      <Bookmark className={`w-3.5 h-3.5 ${isFav ? 'fill-current' : ''}`} />
-                    </button>
-                  </div>
-
-                  <h3 className="text-lg font-bold text-slate-900 dark:text-white group-hover:text-cyan-500 dark:group-hover:text-cyan-300 transition">
-                    {item.title[lang]}
-                  </h3>
-                  <div className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                    {item.organization[lang]} · {item.period[lang]}
-                  </div>
-                  <p className="mt-3 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                    {item.tagline[lang]}
-                  </p>
-
-                  <div className="mt-4 flex flex-wrap gap-1.5">
-                    {item.tools.slice(0, 4).map((t) => (
-                      <span
-                        key={t}
-                        className="px-2 py-0.5 rounded-md text-[11px] font-mono bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300"
-                      >
-                        {t}
-                      </span>
-                    ))}
-                  </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          {archiveProjects.map((item) => (
+            <article key={item.id} className="bento-card p-5 flex flex-col justify-between">
+              <div>
+                <div className="flex items-center justify-between text-xs font-mono mb-2" style={{ color: 'var(--lux-ink-muted)' }}>
+                  <span>{item.kind === 'internship' ? (lang === 'fr' ? 'Stage' : 'Internship') : (lang === 'fr' ? 'Projet' : 'Project')}</span>
+                  <span>{item.period[lang]}</span>
                 </div>
-
-                <div className="relative z-10 mt-6 pt-4 border-t border-slate-200/70 dark:border-slate-800 flex items-center justify-between gap-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setModalTab('study');
-                      onSelectProject(item.id);
-                    }}
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-cyan-600 dark:text-cyan-300 hover:underline"
-                  >
-                    {lang === 'fr' ? 'Étude de cas (10 sections)' : '10-Section Case Study'}
-                    <ArrowUpRight className="w-3.5 h-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onSelectProject(item.id);
-                      setTimeout(() => setModalTab('sandbox'), 0);
-                    }}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-500/10 border border-indigo-500/30 text-[11px] font-semibold text-indigo-600 dark:text-indigo-300 hover:bg-indigo-500/20 transition"
-                  >
-                    <FlaskConical className="w-3 h-3" />
-                    {lang === 'fr' ? 'Tester' : 'Explore'}
-                  </button>
-                </div>
+                <h4 className="font-display text-xl font-semibold" style={{ color: 'var(--lux-ink)' }}>
+                  {item.title[lang]}
+                </h4>
+                <p className="text-xs mt-1" style={{ color: 'var(--lux-primary)' }}>{item.organization[lang]}</p>
+                <p className="text-sm mt-2.5 leading-relaxed" style={{ color: 'var(--lux-ink-muted)' }}>
+                  {item.tagline[lang]}
+                </p>
               </div>
-            );
-          })}
+              <div className="mt-4 pt-3 border-t flex items-center justify-between gap-2" style={{ borderColor: 'var(--lux-border)' }}>
+                <span className="text-[11px] font-mono truncate" style={{ color: 'var(--lux-ink-muted)' }}>
+                  {item.tools.slice(0, 3).join(' · ')}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => openCase(item.id, 'case')}
+                  className="inline-flex items-center gap-1 text-xs font-semibold shrink-0"
+                  style={{ color: 'var(--lux-primary-deep)' }}
+                >
+                  {lang === 'fr' ? 'Détails' : 'Details'}
+                  <ArrowUpRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </article>
+          ))}
         </div>
       </div>
 
-      {/* Case Study + Sandbox Modal */}
+      {/* Accessible Modal Dialog with Focus Trap */}
       {selectedProject && (
         <div
-          className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto"
-          role="dialog"
-          aria-modal="true"
+          className="fixed inset-0 z-[80] flex items-center justify-center p-4 bg-midnight-950/70 backdrop-blur-sm"
           onClick={() => onSelectProject(null)}
         >
           <div
-            className="bento-card w-full max-w-4xl max-h-[90vh] overflow-y-auto p-6 sm:p-8 relative"
+            ref={dialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="case-study-dialog-title"
+            data-testid="case-study-dialog"
+            className="w-full max-w-4xl max-h-[88vh] overflow-y-auto rounded-2xl border p-6 sm:p-8 shadow-2xl"
+            style={{
+              backgroundColor: 'var(--lux-surface-solid)',
+              borderColor: 'var(--lux-border-strong)',
+              color: 'var(--lux-ink)',
+            }}
             onClick={(e) => e.stopPropagation()}
           >
-            <button
-              type="button"
-              onClick={() => onSelectProject(null)}
-              className="absolute top-4 right-4 p-2 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/50 dark:hover:bg-slate-800"
-              aria-label="Close"
-            >
-              <X className="w-5 h-5" />
-            </button>
-
-            <div className="pr-10">
-              <div className="text-xs font-semibold uppercase tracking-wider text-cyan-500">
-                {selectedProject.organization[lang]} · {selectedProject.period[lang]}
+            <div className="flex items-start justify-between gap-4 pb-4 border-b" style={{ borderColor: 'var(--lux-border)' }}>
+              <div>
+                <p className="text-xs font-mono uppercase tracking-wider" style={{ color: 'var(--lux-primary)' }}>
+                  {selectedProject.organization[lang]} · {selectedProject.period[lang]}
+                </p>
+                <h3 id="case-study-dialog-title" className="font-display text-2xl sm:text-3xl font-semibold mt-1">
+                  {selectedProject.title[lang]}
+                </h3>
               </div>
-              <h3 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mt-1">
-                {selectedProject.title[lang]}
-              </h3>
-              <p className="text-sm text-slate-600 dark:text-slate-300 mt-2">
-                {selectedProject.tagline[lang]}
-              </p>
-            </div>
-
-            {/* Modal Tabs */}
-            <div className="mt-5 flex flex-wrap gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
               <button
                 type="button"
-                onClick={() => setModalTab('study')}
-                className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition ${
-                  modalTab === 'study'
-                    ? 'bg-cyan-500 text-slate-950'
-                    : 'bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300'
+                onClick={() => onSelectProject(null)}
+                aria-label={lang === 'fr' ? 'Fermer l’étude de cas' : 'Close case study'}
+                className="p-2 rounded-full border transition hover:bg-ballet/30"
+                style={{ borderColor: 'var(--lux-border-strong)' }}
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="flex flex-wrap gap-2 mt-4">
+              <button
+                type="button"
+                onClick={() => setModalTab('case')}
+                className={`px-4 py-2 rounded-full text-xs font-semibold transition ${
+                  modalTab === 'case'
+                    ? 'bg-burgundy text-ivory'
+                    : 'border border-ballet dark:border-midnight-700 text-burgundy dark:text-ballet'
                 }`}
               >
-                {lang === 'fr' ? 'Étude de cas (10 sections)' : 'Case Study (10 Sections)'}
+                {lang === 'fr' ? 'Étude de cas & Méthodologie' : 'Case Study & Methodology'}
               </button>
               <button
                 type="button"
+                data-testid="case-sandbox-tab"
                 onClick={() => {
                   setModalTab('sandbox');
                   onSandboxInteract?.();
                 }}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition ${
+                className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold transition ${
                   modalTab === 'sandbox'
-                    ? 'bg-indigo-500 text-white'
-                    : 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 border border-indigo-500/30'
+                    ? 'bg-burgundy text-ivory'
+                    : 'border border-ballet dark:border-midnight-700 text-burgundy dark:text-ballet'
                 }`}
               >
                 <FlaskConical className="w-3.5 h-3.5" />
-                Explore the Project Yourself
+                {lang === 'fr' ? 'Tester le modèle' : 'Test the model'}
               </button>
             </div>
 
@@ -528,82 +653,43 @@ export const ProjectIntelligenceCenter: React.FC<ProjectIntelligenceCenterProps>
                 />
               ) : (
                 <div className="grid sm:grid-cols-2 gap-4 text-sm">
-                  <div className="p-4 rounded-xl bg-slate-100/70 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 sm:col-span-2">
-                    <div className="text-xs font-bold uppercase text-cyan-500 mb-1">
-                      1. {lang === 'fr' ? 'Contexte' : 'Context'}
+                  <div className="p-4 rounded-xl border sm:col-span-2" style={{ borderColor: 'var(--lux-border)', backgroundColor: 'var(--lux-surface-soft)' }}>
+                    <div className="text-xs font-mono font-bold uppercase mb-1" style={{ color: 'var(--lux-primary)' }}>
+                      {lang === 'fr' ? 'Problématique & Contexte' : 'Question & Context'}
                     </div>
-                    <p className="text-slate-700 dark:text-slate-300">{selectedProject.context[lang]}</p>
+                    <p style={{ color: 'var(--lux-ink-muted)' }}>{selectedProject.context[lang]}</p>
                   </div>
 
-                  <div className="p-4 rounded-xl bg-slate-100/70 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
-                    <div className="text-xs font-bold uppercase text-cyan-500 mb-1">
-                      2. {lang === 'fr' ? 'Objectifs' : 'Objectives'}
+                  <div className="p-4 rounded-xl border" style={{ borderColor: 'var(--lux-border)', backgroundColor: 'var(--lux-surface-soft)' }}>
+                    <div className="text-xs font-mono font-bold uppercase mb-1" style={{ color: 'var(--lux-primary)' }}>
+                      {lang === 'fr' ? 'Objectifs & Contribution' : 'Objectives & Contribution'}
                     </div>
-                    <ul className="list-disc pl-4 space-y-1 text-slate-700 dark:text-slate-300">
+                    <ul className="list-disc pl-4 space-y-1" style={{ color: 'var(--lux-ink-muted)' }}>
                       {selectedProject.objectives[lang].map((o, i) => <li key={i}>{o}</li>)}
                     </ul>
                   </div>
 
-                  <div className="p-4 rounded-xl bg-slate-100/70 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
-                    <div className="text-xs font-bold uppercase text-cyan-500 mb-1">
-                      3. {lang === 'fr' ? 'Méthodologie' : 'Methodology'}
+                  <div className="p-4 rounded-xl border" style={{ borderColor: 'var(--lux-border)', backgroundColor: 'var(--lux-surface-soft)' }}>
+                    <div className="text-xs font-mono font-bold uppercase mb-1" style={{ color: 'var(--lux-primary)' }}>
+                      {lang === 'fr' ? 'Méthodologie' : 'Methodology'}
                     </div>
-                    <ul className="list-disc pl-4 space-y-1 text-slate-700 dark:text-slate-300">
+                    <ul className="list-disc pl-4 space-y-1" style={{ color: 'var(--lux-ink-muted)' }}>
                       {selectedProject.methodology[lang].map((m, i) => <li key={i}>{m}</li>)}
                     </ul>
                   </div>
 
-                  <div className="p-4 rounded-xl bg-slate-100/70 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
-                    <div className="text-xs font-bold uppercase text-cyan-500 mb-1">
-                      4. {lang === 'fr' ? 'Données utilisées' : 'Data Used'}
+                  <div className="p-4 rounded-xl border" style={{ borderColor: 'var(--lux-border)', backgroundColor: 'var(--lux-surface-soft)' }}>
+                    <div className="text-xs font-mono font-bold uppercase mb-1" style={{ color: 'var(--lux-primary)' }}>
+                      {lang === 'fr' ? 'Résultats & Livrables' : 'Results & Deliverables'}
                     </div>
-                    <p className="text-slate-700 dark:text-slate-300">{selectedProject.dataUsed[lang]}</p>
+                    <p style={{ color: 'var(--lux-ink-muted)' }}>{selectedProject.results[lang]}</p>
                   </div>
 
-                  <div className="p-4 rounded-xl bg-slate-100/70 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
-                    <div className="text-xs font-bold uppercase text-cyan-500 mb-1">
-                      5. {lang === 'fr' ? 'Outils & Technologies' : 'Tools & Stack'}
+                  <div className="p-4 rounded-xl border" style={{ borderColor: 'var(--lux-border)', backgroundColor: 'var(--lux-surface-soft)' }}>
+                    <div className="text-xs font-mono font-bold uppercase mb-1" style={{ color: 'var(--lux-primary)' }}>
+                      {lang === 'fr' ? 'Limites & Enseignements' : 'Limitations & Takeaways'}
                     </div>
-                    <div className="flex flex-wrap gap-1.5 mt-1">
-                      {selectedProject.tools.map((t) => (
-                        <span key={t} className="px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 text-xs font-mono">
-                          {t}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="p-4 rounded-xl bg-slate-100/70 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
-                    <div className="text-xs font-bold uppercase text-cyan-500 mb-1">
-                      6. {lang === 'fr' ? 'Modèles & Analyses' : 'Models & Analyses'}
-                    </div>
-                    <ul className="list-disc pl-4 space-y-1 text-slate-700 dark:text-slate-300">
-                      {selectedProject.modelsAndAnalyses[lang].map((m, i) => <li key={i}>{m}</li>)}
-                    </ul>
-                  </div>
-
-                  <div className="p-4 rounded-xl bg-slate-100/70 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
-                    <div className="text-xs font-bold uppercase text-cyan-500 mb-1">
-                      7. {lang === 'fr' ? 'Résultats factuels' : 'Factual Outcomes'}
-                    </div>
-                    <p className="text-slate-700 dark:text-slate-300">{selectedProject.results[lang]}</p>
-                    <p className="text-[11px] text-slate-500 mt-1.5 italic">{selectedProject.resultsNote[lang]}</p>
-                  </div>
-
-                  <div className="p-4 rounded-xl bg-slate-100/70 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
-                    <div className="text-xs font-bold uppercase text-cyan-500 mb-1">
-                      8. {lang === 'fr' ? 'Compétences démontrées' : 'Skills Demonstrated'}
-                    </div>
-                    <ul className="list-disc pl-4 space-y-1 text-slate-700 dark:text-slate-300">
-                      {selectedProject.skillsDemonstrated[lang].map((s, i) => <li key={i}>{s}</li>)}
-                    </ul>
-                  </div>
-
-                  <div className="p-4 rounded-xl bg-slate-100/70 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
-                    <div className="text-xs font-bold uppercase text-cyan-500 mb-1">
-                      9–10. {lang === 'fr' ? 'Limites & Perspectives' : 'Limits & Perspectives'}
-                    </div>
-                    <p className="text-slate-700 dark:text-slate-300">{selectedProject.limitsAndPerspectives[lang]}</p>
+                    <p style={{ color: 'var(--lux-ink-muted)' }}>{selectedProject.limitsAndPerspectives[lang]}</p>
                   </div>
                 </div>
               )}
@@ -613,4 +699,4 @@ export const ProjectIntelligenceCenter: React.FC<ProjectIntelligenceCenterProps>
       )}
     </section>
   );
-};
+});

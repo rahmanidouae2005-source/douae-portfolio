@@ -1,78 +1,60 @@
-import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import Lenis from 'lenis';
-import {
-  Lang,
-  PassportMilestoneId,
-  SectionKey,
-  Theme,
-  ViewMode,
-  VisitorProfileId,
-} from './data/types';
-import { PASSPORT_MILESTONES, VISITOR_PROFILES } from './data/v2Data';
+import { Lang, Theme, ViewMode } from './data/types';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
-import { VisitorJourneyModal, VisitorProfileBanner } from './components/VisitorJourney';
-import { IntelligenceDashboard } from './components/IntelligenceDashboard';
-import { SkillsIntelligenceMap } from './components/SkillsIntelligenceMap';
 import { ProjectIntelligenceCenter } from './components/ProjectIntelligenceCenter';
 import { AcademicTimeline } from './components/AcademicTimeline';
-import { FeedbackPanel } from './components/FeedbackPanel';
+import { SkillsIntelligenceMap } from './components/SkillsIntelligenceMap';
+import { IntelligenceDashboard } from './components/IntelligenceDashboard';
 import { FooterContact } from './components/FooterContact';
 import { RecruiterMode } from './components/RecruiterMode';
-import { CommandPalette } from './components/CommandPalette';
 import { LocalAssistant } from './components/LocalAssistant';
-import { PortfolioPassport } from './components/PortfolioPassport';
-import { XpHud } from './components/XpHud';
+import { CommandPalette } from './components/CommandPalette';
+import { DynamicCvModal } from './components/DynamicCvModal';
 import { DigitalTwinSection } from './components/DigitalTwinSection';
 import { DouaeQuestSection } from './components/DouaeQuestSection';
-import { usePortfolioStore } from './store/PortfolioStore';
-import { trackEvent } from './services/analytics';
-import { QuestSaveData, loadQuestSave, saveQuestSave } from './game/types';
+import { PortfolioStoreProvider, isAdminFeatureEnabled, usePortfolioStore } from './store/PortfolioStore';
 import {
-  ArcadeSettings,
   BadgeId,
-  GameId,
   GamificationState,
-  VAULT_FRAGMENTS,
   VaultFragmentId,
-  getLevelInfo,
   loadGamificationState,
-  resetGamificationState,
   saveGamificationState,
+  GameId,
 } from './utils/gamification';
-import { playSuccess, playVaultUnlock, triggerHaptic } from './utils/soundFx';
+import { loadQuestSave, QuestSaveData } from './game/types';
+import { trackEvent } from './services/analytics';
 
-const DigitalTwinOffice = lazy(() => import('./components/DigitalTwinOffice'));
-const ADayWithDouae = lazy(() => import('./components/ADayWithDouae'));
-const AdminStudio = lazy(() => import('./components/AdminStudio'));
-const DynamicCvModal = lazy(() => import('./components/DynamicCvModal'));
-const DouaeQuestModal = lazy(() => import('./components/DouaeQuestModal'));
-const FinancialArcade = lazy(() => import('./components/FinancialArcade'));
-const SecretVault = lazy(() => import('./components/SecretVault'));
-const FinancialChallenge = lazy(() => import('./components/FinancialChallenge'));
 const FinancialLab = lazy(() =>
   import('./components/FinancialLab').then((m) => ({ default: m.FinancialLab }))
 );
-const LivePresentationMode = lazy(() => import('./components/LivePresentationMode'));
-const AnalystTerminal = lazy(() => import('./components/AnalystTerminal'));
+const FinancialArcade = lazy(() =>
+  import('./components/FinancialArcade').then((m) => ({ default: m.FinancialArcade }))
+);
+const FinancialChallenge = lazy(() =>
+  import('./components/FinancialChallenge').then((m) => ({ default: m.FinancialChallenge }))
+);
+const DouaeQuestModal = lazy(() => import('./components/DouaeQuestModal'));
+const DigitalTwinOffice = lazy(() =>
+  import('./components/DigitalTwinOffice').then((m) => ({ default: m.DigitalTwinOffice }))
+);
+const ADayWithDouae = lazy(() =>
+  import('./components/ADayWithDouae').then((m) => ({ default: m.ADayWithDouae }))
+);
+const AdminStudio = lazy(() =>
+  import('./components/AdminStudio').then((m) => ({ default: m.AdminStudio }))
+);
 
-gsap.registerPlugin(ScrollTrigger);
+const SectionFallback: React.FC<{ label?: string }> = ({ label }) => (
+  <div className="py-12 text-center text-xs font-mono opacity-60">
+    {label || 'Chargement...'}
+  </div>
+);
 
-const DEFAULT_ORDER: SectionKey[] = [
-  'dashboard',
-  'arcade',
-  'challenge',
-  'projects',
-  'skills',
-  'lab',
-  'timeline',
-  'feedback',
-  'contact',
-];
+function AppInner() {
+  const { lastSyncNotice } = usePortfolioStore();
 
-export default function App() {
   const [lang, setLang] = useState<Lang>(() => {
     const saved = localStorage.getItem('dr-lang');
     return saved === 'en' ? 'en' : 'fr';
@@ -80,143 +62,62 @@ export default function App() {
 
   const [theme, setTheme] = useState<Theme>(() => {
     const saved = localStorage.getItem('dr-theme');
-    if (saved === 'ballet' || saved === 'burgundy' || saved === 'midnight') return saved;
-    if (saved === 'dark') return 'midnight';
-    return 'ballet';
+    return saved === 'midnight' ? 'midnight' : 'ballet';
   });
 
   const [viewMode, setViewMode] = useState<ViewMode>('immersive');
+  const lenisRef = useRef<Lenis | null>(null);
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
   const [commandOpen, setCommandOpen] = useState(false);
-  const [passportOpen, setPassportOpen] = useState(false);
-  const [terminalOpen, setTerminalOpen] = useState(false);
-  const [xpHudOpen, setXpHudOpen] = useState(false);
-  const [vaultOpen, setVaultOpen] = useState(false);
-  const { data: portfolioData, lastSyncNotice } = usePortfolioStore();
+  const [dynamicCvOpen, setDynamicCvOpen] = useState(false);
+  const [assistantOpen, setAssistantOpen] = useState(false);
   const [officeOpen, setOfficeOpen] = useState(false);
   const [dayGameOpen, setDayGameOpen] = useState(false);
   const [dayGameMission, setDayGameMission] = useState<number | undefined>(undefined);
-  const [adminOpen, setAdminOpen] = useState(false);
-  const [dynamicCvOpen, setDynamicCvOpen] = useState(false);
   const [questOpen, setQuestOpen] = useState(false);
-
-  useEffect(() => {
-    trackEvent('visit', window.location.hash || 'home');
-    const syncHash = () => {
-      if (window.location.hash === '#admin') setAdminOpen(true);
-      if (window.location.hash === '#office') setOfficeOpen(true);
-      if (window.location.hash === '#cv') setDynamicCvOpen(true);
-    };
-    syncHash();
-    window.addEventListener('hashchange', syncHash);
-    return () => window.removeEventListener('hashchange', syncHash);
-  }, []);
-  const [questScreen, setQuestScreen] = useState<'title' | 'map'>('title');
+  const [questStartView, setQuestStartView] = useState<'title' | 'map'>('title');
   const [questSave, setQuestSave] = useState<QuestSaveData>(() => loadQuestSave());
 
-  const updateQuestSave = useCallback((updater: (prev: QuestSaveData) => QuestSaveData) => {
-    setQuestSave((prev) => {
-      const next = updater(prev);
-      saveQuestSave(next);
-      return next;
-    });
-  }, []);
+  // Security containment (Audit S6): Admin Studio is ONLY enabled in local DEV or when real Supabase auth is configured.
+  const [adminOpen, setAdminOpen] = useState<boolean>(() => {
+    if (!isAdminFeatureEnabled || typeof window === 'undefined') return false;
+    return window.location.hash === '#admin';
+  });
 
-  const openQuest = useCallback((screen: 'title' | 'map' = 'title') => {
-    setQuestScreen(screen);
-    setQuestOpen(true);
-  }, []);
   const [gamification, setGamification] = useState<GamificationState>(() => loadGamificationState());
-  const [xpToast, setXpToast] = useState<string | null>(null);
 
-  const showToast = useCallback((msg: string) => {
-    setXpToast(msg);
-    window.setTimeout(() => setXpToast((cur) => (cur === msg ? null : cur)), 3200);
-  }, []);
-
-  const updateGamification = useCallback((updater: (prev: GamificationState) => GamificationState) => {
-    setGamification((prev) => {
-      const next = updater(prev);
-      saveGamificationState(next);
-      return next;
-    });
-  }, []);
-
-  const awardOnce = useCallback(
-    (key: string, amount: number, label: string, badge?: BadgeId) => {
-      updateGamification((prev) => {
-        if (prev.awardedKeys.includes(key)) return prev;
-        const badges = badge && !prev.badges.includes(badge) ? [...prev.badges, badge] : prev.badges;
-        showToast(`+${amount} XP · ${label}`);
-        return {
-          ...prev,
-          xp: prev.xp + amount,
-          awardedKeys: [...prev.awardedKeys, key],
-          badges,
-        };
+  const updateGamification = useCallback(
+    (updater: (prev: GamificationState) => GamificationState) => {
+      setGamification((prev) => {
+        const next = updater(prev);
+        saveGamificationState(next);
+        return next;
       });
     },
-    [updateGamification, showToast]
+    []
   );
 
-  const handleUpdateArcadeSettings = useCallback(
-    (patch: Partial<ArcadeSettings>) => {
-      updateGamification((prev) => ({
-        ...prev,
-        settings: { ...prev.settings, ...patch },
-      }));
+  const handleCollectFragment = useCallback(
+    (fragmentId: VaultFragmentId) => {
+      updateGamification((prev) => {
+        if (prev.vaultFragments.includes(fragmentId)) return prev;
+        return { ...prev, vaultFragments: [...prev.vaultFragments, fragmentId] };
+      });
     },
     [updateGamification]
   );
 
-  const handleCollectFragment = useCallback(
-    (id: VaultFragmentId) => {
+  const handleCompleteArcadeGame = useCallback(
+    (gameId: GameId, result: { score: number; xp: number; badge?: BadgeId }) => {
       updateGamification((prev) => {
-        if (prev.vaultFragments.includes(id)) {
-          setVaultOpen(true);
-          return prev;
-        }
-        const nextFrags = [...prev.vaultFragments, id];
-        const allDone = nextFrags.length >= VAULT_FRAGMENTS.length;
-        const bonus = allDone ? 125 : 25;
-        const badges = allDone && !prev.badges.includes('vault-breaker') ? [...prev.badges, 'vault-breaker' as BadgeId] : prev.badges;
-        if (allDone) {
-          playVaultUnlock(prev.settings.soundEnabled);
-          triggerHaptic(prev.settings.hapticEnabled, [30, 40, 60]);
-          showToast(lang === 'fr' ? '+125 XP · Coffre Numérique 3D déverrouillé !' : '+125 XP · 3D Secret Vault Unlocked!');
-          setTimeout(() => setVaultOpen(true), 250);
-        } else {
-          playSuccess(prev.settings.soundEnabled);
-          triggerHaptic(prev.settings.hapticEnabled, 18);
-          showToast(`+25 XP · Fragment ${id} (${nextFrags.length}/${VAULT_FRAGMENTS.length})`);
-        }
-        return {
-          ...prev,
-          xp: prev.xp + bonus,
-          vaultFragments: nextFrags,
-          badges,
-        };
-      });
-    },
-    [updateGamification, showToast, lang]
-  );
-
-  const handleGameComplete = useCallback(
-    (gameId: GameId, result: { score: number; xp: number; won: boolean }) => {
-      const badgeMap: Record<GameId, BadgeId> = {
-        'escape-room': 'escape-survivor',
-        'fraud-detective': 'fraud-hunter',
-        'trading-battle': 'risk-trader',
-        'financial-genius': 'financial-genius',
-      };
-      updateGamification((prev) => {
-        const prevBest = prev.bestScores[gameId] || 0;
         const completedGames = prev.completedGames.includes(gameId)
           ? prev.completedGames
           : [...prev.completedGames, gameId];
-        const b = badgeMap[gameId];
-        const badges = result.won && !prev.badges.includes(b) ? [...prev.badges, b] : prev.badges;
-        showToast(`+${result.xp} XP · ${gameId} (${result.score}/100)`);
+        const prevBest = prev.bestScores[gameId] ?? 0;
+        const badges =
+          result.badge && !prev.badges.includes(result.badge)
+            ? [...prev.badges, result.badge]
+            : prev.badges;
         return {
           ...prev,
           xp: prev.xp + result.xp,
@@ -226,110 +127,10 @@ export default function App() {
         };
       });
     },
-    [updateGamification, showToast]
+    [updateGamification]
   );
 
-  const handleResetGamification = useCallback(() => {
-    const fresh = resetGamificationState();
-    setGamification(fresh);
-    showToast(lang === 'fr' ? 'Progression XP réinitialisée' : 'XP progress reset');
-  }, [showToast, lang]);
-
-  const levelInfo = useMemo(() => getLevelInfo(gamification.xp), [gamification.xp]);
-  const [progress, setProgress] = useState(0);
-
-  // Detect ?session=XXXX#live on load
-  const [initialLiveCode] = useState<string | null>(() => {
-    if (typeof window === 'undefined') return null;
-    const params = new URLSearchParams(window.location.search);
-    return params.get('session');
-  });
-  const [liveOpen, setLiveOpen] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return false;
-    const params = new URLSearchParams(window.location.search);
-    return Boolean(params.get('session')) || window.location.hash === '#live';
-  });
-
-  // Visitor Journey Profile (persisted locally)
-  const [visitorProfile, setVisitorProfile] = useState<VisitorProfileId | null>(() => {
-    const saved = localStorage.getItem('dr-visitor-profile');
-    if (saved === 'recruiter' || saved === 'finance-pro' || saved === 'student' || saved === 'explorer') {
-      return saved;
-    }
-    return null;
-  });
-
-  const [journeyOpen, setJourneyOpen] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return false;
-    const hasSession = Boolean(new URLSearchParams(window.location.search).get('session'));
-    if (hasSession) return false;
-    const saved = localStorage.getItem('dr-visitor-profile');
-    const dismissed = localStorage.getItem('dr-visitor-dismissed');
-    return !saved && !dismissed;
-  });
-
-  // Favorites (persisted locally)
-  const [favoriteIds, setFavoriteIds] = useState<string[]>(() => {
-    try {
-      const raw = localStorage.getItem('dr-favorites');
-      return raw ? JSON.parse(raw) : [];
-    } catch {
-      return [];
-    }
-  });
-
-  // Portfolio Passport milestones (persisted locally)
-  const [unlockedPassport, setUnlockedPassport] = useState<PassportMilestoneId[]>(() => {
-    try {
-      const raw = localStorage.getItem('dr-passport');
-      return raw ? JSON.parse(raw) : [];
-    } catch {
-      return [];
-    }
-  });
-
-  const unlockMilestone = useCallback((id: PassportMilestoneId) => {
-    setUnlockedPassport((prev) => {
-      if (prev.includes(id)) return prev;
-      const next = [...prev, id];
-      try {
-        localStorage.setItem('dr-passport', JSON.stringify(next));
-      } catch {
-        // ignore
-      }
-      return next;
-    });
-  }, []);
-
-  const toggleFavorite = useCallback((id: string) => {
-    setFavoriteIds((prev) => {
-      const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id];
-      try {
-        localStorage.setItem('dr-favorites', JSON.stringify(next));
-      } catch {
-        // ignore
-      }
-      return next;
-    });
-  }, []);
-
-  const handleSelectProfile = useCallback(
-    (profile: VisitorProfileId) => {
-      setVisitorProfile(profile);
-      localStorage.setItem('dr-visitor-profile', profile);
-      localStorage.setItem('dr-visitor-dismissed', '1');
-      setJourneyOpen(false);
-      unlockMilestone('profile');
-    },
-    [unlockMilestone]
-  );
-
-  const handleSkipJourney = useCallback(() => {
-    localStorage.setItem('dr-visitor-dismissed', '1');
-    setJourneyOpen(false);
-  }, []);
-
-  // Sync 3-theme luxury system, custom accent override & animation toggle
+  // Instant theme DOM sync
   useEffect(() => {
     const root = document.documentElement;
     root.dataset.theme = theme;
@@ -338,34 +139,41 @@ export default function App() {
     localStorage.setItem('dr-theme', theme);
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
-      metaTheme.setAttribute(
-        'content',
-        theme === 'midnight' ? '#180D17' : theme === 'burgundy' ? '#FFFAF7' : '#FFF0F5'
-      );
+      metaTheme.setAttribute('content', theme === 'midnight' ? '#180D17' : '#FFF0F5');
     }
   }, [theme]);
-
-  useEffect(() => {
-    const root = document.documentElement;
-    const accent = portfolioData.siteSettings.customAccentHex?.trim();
-    if (accent && /^#[0-9a-fA-F]{6}$/.test(accent)) {
-      root.style.setProperty('--lux-accent-override', accent);
-    } else {
-      root.style.removeProperty('--lux-accent-override');
-    }
-    root.dataset.animations = portfolioData.siteSettings.enableAnimations === false ? 'off' : 'on';
-  }, [portfolioData.siteSettings.customAccentHex, portfolioData.siteSettings.enableAnimations]);
 
   useEffect(() => {
     document.documentElement.lang = lang;
     localStorage.setItem('dr-lang', lang);
   }, [lang]);
 
-  // Lenis smooth scroll
+  // Redirect #admin safely on public production builds where Admin Studio is disabled
+  useEffect(() => {
+    const checkHash = () => {
+      if (window.location.hash === '#admin') {
+        if (isAdminFeatureEnabled) {
+          setAdminOpen(true);
+        } else {
+          window.history.replaceState(null, '', '#top');
+        }
+      } else if (window.location.hash === '#digital-twin-3d') {
+        setOfficeOpen(true);
+      } else if (window.location.hash === '#cv') {
+        setDynamicCvOpen(true);
+      }
+    };
+    checkHash();
+    window.addEventListener('hashchange', checkHash);
+    return () => window.removeEventListener('hashchange', checkHash);
+  }, []);
+
+  // Subtle Lenis smooth scroll (disabled under prefers-reduced-motion)
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduced) return;
-    const lenis = new Lenis({ duration: 1.05, smoothWheel: true });
+    const lenis = new Lenis({ duration: 0.9, smoothWheel: true });
+    lenisRef.current = lenis;
     let rafId = 0;
     const raf = (time: number) => {
       lenis.raf(time);
@@ -374,281 +182,215 @@ export default function App() {
     rafId = requestAnimationFrame(raf);
     return () => {
       cancelAnimationFrame(rafId);
+      lenisRef.current = null;
       lenis.destroy();
     };
   }, []);
 
-  // Scroll progress
-  useEffect(() => {
-    const onScroll = () => {
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      setProgress(max > 0 ? (window.scrollY / max) * 100 : 0);
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
-  // Keyboard shortcuts: Ctrl+K (Command Palette), Ctrl+Shift+T (Analyst Terminal) & Ctrl/Cmd+Shift+A (private Admin Studio)
+  // Keyboard shortcuts
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setCommandOpen((o) => !o);
-      } else if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === 't') {
-        e.preventDefault();
-        setTerminalOpen((o) => !o);
-        unlockMilestone('assistant');
-      } else if ((e.metaKey || e.ctrlKey) && e.shiftKey && !e.altKey && (e.code === 'KeyA' || e.key.toLowerCase() === 'a')) {
-        // Private owner access to DR Admin Studio (never exposed in the public UI)
+      } else if (
+        isAdminFeatureEnabled &&
+        (e.metaKey || e.ctrlKey) &&
+        e.shiftKey &&
+        !e.altKey &&
+        (e.code === 'KeyA' || e.key.toLowerCase() === 'a')
+      ) {
         e.preventDefault();
         setAdminOpen((o) => !o);
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [unlockMilestone]);
+  }, []);
 
-  const navigateTo = useCallback((sectionId: string) => {
+  const openProject = useCallback((id: string | null) => {
+    setSelectedProjectId(id);
+    if (id) trackEvent('project_view', id);
+  }, []);
+
+  const navigateTo = useCallback((href: string) => {
     setViewMode('immersive');
-    setTimeout(() => {
-      const el = document.getElementById(sectionId);
+    window.setTimeout(() => {
+      const el = document.querySelector(href);
       if (el) el.scrollIntoView({ behavior: 'smooth' });
     }, 60);
   }, []);
 
-  const openProject = useCallback(
-    (projectId: string | null) => {
-      setSelectedProjectId(projectId);
-      if (projectId) {
-        unlockMilestone('project');
-        awardOnce(`proj-${projectId}`, 15, lang === 'fr' ? 'Étude de cas explorée' : 'Case study explored', 'portfolio-scout');
-        if (viewMode === 'recruiter') setViewMode('immersive');
+  useEffect(() => {
+    lenisRef.current?.scrollTo(0, { immediate: true });
+    window.scrollTo(0, 0);
+  }, [viewMode]);
+
+  const handleToggleRecruiter = useCallback(() => {
+    setViewMode((prev) => {
+      const next = prev === 'recruiter' ? 'immersive' : 'recruiter';
+      lenisRef.current?.scrollTo(0, { immediate: true });
+      window.scrollTo(0, 0);
+      if (next !== 'recruiter') {
+        window.history.replaceState(null, '', '#top');
       }
-    },
-    [unlockMilestone, viewMode]
+      return next;
+    });
+  }, []);
+
+  const openQuest = useCallback((start: 'title' | 'map' = 'title') => {
+    setQuestStartView(start);
+    setQuestOpen(true);
+  }, []);
+
+  const anyModalOpen = Boolean(
+    selectedProjectId || commandOpen || dynamicCvOpen || officeOpen || dayGameOpen || questOpen || adminOpen
   );
-
-  const activeProfileConfig = useMemo(
-    () => VISITOR_PROFILES.find((p) => p.id === visitorProfile) || null,
-    [visitorProfile]
-  );
-
-  const sectionOrder = activeProfileConfig?.sectionOrder || DEFAULT_ORDER;
-
-  const renderSection = (key: SectionKey) => {
-    switch (key) {
-      case 'dashboard':
-        return (
-          <IntelligenceDashboard
-            key="dashboard"
-            lang={lang}
-            onSelectProject={(id) => openProject(id)}
-            collectedFragments={gamification.vaultFragments}
-            onCollectFragment={handleCollectFragment}
-          />
-        );
-      case 'arcade':
-        return (
-          <Suspense
-            key="arcade"
-            fallback={<div className="py-20 text-center text-xs text-slate-500">Loading DR — Financial Arcade...</div>}
-          >
-            <FinancialArcade
-              lang={lang}
-              gamification={gamification}
-              onUpdateSettings={handleUpdateArcadeSettings}
-              onGameComplete={handleGameComplete}
-              onCollectFragment={handleCollectFragment}
-              onOpenVault={() => setVaultOpen(true)}
-              onSelectProject={(id) => openProject(id)}
-            />
-          </Suspense>
-        );
-      case 'challenge':
-        return (
-          <Suspense
-            key="challenge"
-            fallback={<div className="py-20 text-center text-xs text-slate-500">Loading Challenge...</div>}
-          >
-            <FinancialChallenge
-              lang={lang}
-              initialTab={activeProfileConfig?.recommendedChallenge || 'portfolio'}
-              onSelectProject={(id) => openProject(id)}
-              onCompleteChallenge={() => unlockMilestone('challenge')}
-              onCompleteQuiz={() => unlockMilestone('quiz')}
-            />
-          </Suspense>
-        );
-      case 'projects':
-        return (
-          <ProjectIntelligenceCenter
-            key="projects"
-            lang={lang}
-            selectedProjectId={selectedProjectId}
-            onSelectProject={openProject}
-            recommendedProjectIds={activeProfileConfig?.recommendedProjects || []}
-            favoriteIds={favoriteIds}
-            onToggleFavorite={toggleFavorite}
-            onSandboxInteract={() => {
-              unlockMilestone('sandbox');
-              awardOnce('sandbox-any', 20, lang === 'fr' ? 'Sandbox projet testé' : 'Project sandbox tested');
-            }}
-            collectedFragments={gamification.vaultFragments}
-            onCollectFragment={handleCollectFragment}
-          />
-        );
-      case 'skills':
-        return (
-          <SkillsIntelligenceMap
-            key="skills"
-            lang={lang}
-            onSelectProject={(id) => openProject(id)}
-            onExploreSkill={() => {
-              unlockMilestone('skill');
-              awardOnce('skill-any', 15, lang === 'fr' ? 'Compétence explorée' : 'Skill explored');
-            }}
-            collectedFragments={gamification.vaultFragments}
-            onCollectFragment={handleCollectFragment}
-          />
-        );
-      case 'lab':
-        return (
-          <div
-            key="lab"
-            onClick={() => unlockMilestone('lab')}
-            onInput={() => unlockMilestone('lab')}
-          >
-            <Suspense
-              fallback={<div className="py-20 text-center text-xs text-slate-500">Loading Financial Lab...</div>}
-            >
-              <FinancialLab lang={lang} />
-            </Suspense>
-          </div>
-        );
-      case 'timeline':
-        return (
-          <AcademicTimeline
-            key="timeline"
-            lang={lang}
-            onSelectProject={(id) => openProject(id)}
-            collectedFragments={gamification.vaultFragments}
-            onCollectFragment={handleCollectFragment}
-          />
-        );
-      case 'feedback':
-        return (
-          <FeedbackPanel
-            key="feedback"
-            lang={lang}
-            favoriteIds={favoriteIds}
-            onSelectProject={(id) => openProject(id)}
-          />
-        );
-      case 'contact':
-        return <FooterContact key="contact" lang={lang} />;
-      default:
-        return null;
-    }
-  };
 
   return (
-    <div className="min-h-screen luxury-shell selection:bg-rosegold/25">
+    <div className="luxury-shell min-h-screen relative">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[200] focus:px-4 focus:py-2 focus:rounded-xl focus:bg-burgundy focus:text-ivory focus:text-xs focus:font-semibold focus:shadow-lg"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[120] focus:px-4 focus:py-2 focus:rounded-full focus:bg-burgundy focus:text-ivory focus:text-xs focus:font-semibold"
       >
         {lang === 'fr' ? 'Aller au contenu principal' : 'Skip to main content'}
       </a>
+
       <Navbar
         lang={lang}
-        theme={theme}
-        viewMode={viewMode}
-        progress={progress}
-        visitorProfile={visitorProfile}
-        passportCount={unlockedPassport.length}
-        passportTotal={PASSPORT_MILESTONES.length}
         onToggleLang={() => setLang((l) => (l === 'fr' ? 'en' : 'fr'))}
-        onSelectTheme={(t) => setTheme(t)}
-        onToggleViewMode={() =>
-          setViewMode((m) => (m === 'immersive' ? 'recruiter' : 'immersive'))
-        }
-        onOpenCommand={() => setCommandOpen(true)}
-        onOpenJourney={() => setJourneyOpen(true)}
-        onOpenPassport={() => setPassportOpen(true)}
-        onOpenLive={() => setLiveOpen(true)}
-        xp={gamification.xp}
-        levelRank={levelInfo.current.rank}
-        vaultCount={gamification.vaultFragments.length}
-        vaultTotal={VAULT_FRAGMENTS.length}
-        onOpenXp={() => setXpHudOpen(true)}
-        onOpenVault={() => setVaultOpen(true)}
+        theme={theme}
+        onSelectTheme={setTheme}
+        viewMode={viewMode}
+        onToggleViewMode={handleToggleRecruiter}
       />
 
       {viewMode === 'recruiter' ? (
         <RecruiterMode
           lang={lang}
-          onExitRecruiter={() => setViewMode('immersive')}
-          onSelectProject={(id) => {
+          onExitRecruiter={() => {
             setViewMode('immersive');
-            openProject(id);
+            window.history.replaceState(null, '', '#top');
+            window.scrollTo({ top: 0, behavior: 'auto' });
           }}
+          onSelectProject={(id) => openProject(id)}
         />
       ) : (
         <main id="main-content">
+          {/* 1. Hero — Concrete Evidence, CV & Projects First */}
           <Hero
             lang={lang}
             theme={theme}
             onOpenRecruiter={() => setViewMode('recruiter')}
-            onOpenJourney={() => setJourneyOpen(true)}
-            onOpenLive={() => setLiveOpen(true)}
-            onOpenTerminal={() => {
-              setTerminalOpen(true);
-              unlockMilestone('assistant');
-            }}
             onOpenOffice={() => setOfficeOpen(true)}
-            onOpenDynamicCv={() => setDynamicCvOpen(true)}
           />
-          <VisitorProfileBanner
+
+          {/* 2. Flagship Case Studies & Verified Financial Sandboxes */}
+          <ProjectIntelligenceCenter
             lang={lang}
-            profileId={visitorProfile}
-            onChangeProfile={() => setJourneyOpen(true)}
-            onNavigate={navigateTo}
+            selectedProjectId={selectedProjectId}
+            onSelectProject={openProject}
+            favoriteIds={[]}
+            onToggleFavorite={() => {}}
           />
-          <DigitalTwinSection
+
+          {/* 3. Professional Experience, Education & Distinctions */}
+          <AcademicTimeline
             lang={lang}
-            onOpenOffice={() => setOfficeOpen(true)}
-            onOpenGame={() => {
-              setDayGameMission(undefined);
-              setDayGameOpen(true);
-            }}
-            onOpenDynamicCv={() => setDynamicCvOpen(true)}
+            onSelectProject={(id) => openProject(id)}
           />
-          <DouaeQuestSection
+
+          {/* 4. Skills Linked to Deliverables */}
+          <SkillsIntelligenceMap
             lang={lang}
-            save={questSave}
-            onEnterWorld={(screen) => openQuest(screen || 'title')}
+            onSelectProject={(id) => openProject(id)}
           />
-          {sectionOrder.map(renderSection)}
+
+          {/* 5. Interactive Quantitative Financial Laboratory */}
+          <Suspense fallback={<SectionFallback label={lang === 'fr' ? 'Chargement du laboratoire financier...' : 'Loading Financial Lab...'} />}>
+            <FinancialLab lang={lang} />
+          </Suspense>
+
+          {/* 6. Key Verified Indicators & Selected Tools */}
+          <IntelligenceDashboard
+            lang={lang}
+            onSelectProject={(id) => openProject(id)}
+          />
+
+          {/* 7. Optional Creative & Interactive Area (3D Digital Twin & Financial Games) */}
+          <section
+            id="creative-space"
+            aria-labelledby="creative-space-heading"
+            className="border-t pt-16"
+            style={{ borderColor: 'var(--lux-border)' }}
+          >
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
+              <p className="text-xs font-mono uppercase tracking-[0.22em]" style={{ color: 'var(--lux-primary)' }}>
+                {lang === 'fr' ? 'EXPÉRIENCES OPTIONNELLES' : 'OPTIONAL EXPERIENCES'}
+              </p>
+              <h2
+                id="creative-space-heading"
+                className="font-display text-3xl sm:text-4xl font-semibold mt-1"
+                style={{ color: 'var(--lux-ink)' }}
+              >
+                {lang === 'fr'
+                  ? 'Espace créatif : Univers 3D & Jeux financiers'
+                  : 'Creative Space: 3D Digital Twin & Financial Games'}
+              </h2>
+              <p className="text-sm sm:text-base mt-2 max-w-2xl" style={{ color: 'var(--lux-ink-muted)' }}>
+                {lang === 'fr'
+                  ? 'Une exploration ludique complémentaire (visite 3D interactive et défis financiers) — entièrement optionnelle après les réalisations professionnelles ci-dessus.'
+                  : 'An optional interactive complement (3D virtual tour and financial challenges) placed after the core professional evidence above.'}
+              </p>
+            </div>
+
+            <DigitalTwinSection
+              lang={lang}
+              onOpenOffice={() => setOfficeOpen(true)}
+              onOpenGame={() => {
+                setDayGameMission(undefined);
+                setDayGameOpen(true);
+              }}
+              onOpenDynamicCv={() => setDynamicCvOpen(true)}
+            />
+
+            <DouaeQuestSection
+              lang={lang}
+              save={questSave}
+              onEnterWorld={(screen) => openQuest(screen || 'title')}
+            />
+
+            <Suspense fallback={<SectionFallback />}>
+              <FinancialArcade
+                lang={lang}
+                gamification={gamification}
+                onUpdateSettings={(patch) => updateGamification((p) => ({ ...p, settings: { ...p.settings, ...patch } }))}
+                onGameComplete={handleCompleteArcadeGame}
+                onCollectFragment={handleCollectFragment}
+                onOpenVault={() => {}}
+                onSelectProject={(id) => openProject(id)}
+              />
+            </Suspense>
+
+            <Suspense fallback={<SectionFallback />}>
+              <FinancialChallenge
+                lang={lang}
+                onSelectProject={(id) => openProject(id)}
+                onCompleteChallenge={() => {}}
+                onCompleteQuiz={() => {}}
+              />
+            </Suspense>
+          </section>
+
+          {/* 8. Direct Availability & Contact */}
+          <FooterContact
+            lang={lang}
+            onOpenAssistant={() => setAssistantOpen(true)}
+          />
         </main>
       )}
 
-      {/* Overlays & Assistants */}
-      <VisitorJourneyModal
-        open={journeyOpen}
-        lang={lang}
-        currentProfile={visitorProfile}
-        onSelect={handleSelectProfile}
-        onSkip={handleSkipJourney}
-      />
-
-      <PortfolioPassport
-        open={passportOpen}
-        lang={lang}
-        unlocked={unlockedPassport}
-        onClose={() => setPassportOpen(false)}
-        onNavigate={navigateTo}
-      />
-
+      {/* Command Palette */}
       <CommandPalette
         open={commandOpen}
         lang={lang}
@@ -659,89 +401,52 @@ export default function App() {
         onSelectProject={(id) => openProject(id)}
         onSelectTheme={(t) => setTheme(t)}
         onToggleLang={() => setLang((l) => (l === 'fr' ? 'en' : 'fr'))}
-        onToggleViewMode={() =>
-          setViewMode((m) => (m === 'immersive' ? 'recruiter' : 'immersive'))
-        }
-        onOpenJourney={() => setJourneyOpen(true)}
-        onOpenPassport={() => setPassportOpen(true)}
-        onOpenLive={() => setLiveOpen(true)}
-        onOpenTerminal={() => {
-          setTerminalOpen(true);
-          unlockMilestone('assistant');
-        }}
-        onOpenVault={() => setVaultOpen(true)}
-        onOpenXp={() => setXpHudOpen(true)}
+        onToggleViewMode={handleToggleRecruiter}
+        onOpenJourney={() => {}}
+        onOpenPassport={() => {}}
+        onOpenLive={() => {}}
+        onOpenTerminal={() => {}}
+        onOpenVault={() => {}}
+        onOpenXp={() => {}}
         onOpenQuest={() => openQuest('title')}
       />
 
-      <XpHud
-        open={xpHudOpen}
-        onClose={() => setXpHudOpen(false)}
-        lang={lang}
-        state={gamification}
-        onUpdateSettings={handleUpdateArcadeSettings}
-        onReset={handleResetGamification}
-        onOpenVault={() => setVaultOpen(true)}
-        onNavigate={navigateTo}
-      />
-
-      {vaultOpen && (
-        <Suspense fallback={null}>
-          <SecretVault
-            open={vaultOpen}
-            onClose={() => setVaultOpen(false)}
-            lang={lang}
-            collectedFragments={gamification.vaultFragments}
-            onNavigate={navigateTo}
-          />
-        </Suspense>
+      {/* Dynamic CV Modal */}
+      {dynamicCvOpen && (
+        <DynamicCvModal
+          open={dynamicCvOpen}
+          initialLang={lang}
+          onClose={() => setDynamicCvOpen(false)}
+        />
       )}
 
-      {xpToast && (
-        <div
-          role="status"
-          className="fixed bottom-5 left-5 z-[85] px-4 py-2.5 rounded-xl border border-cyan-500/40 bg-slate-950/95 text-cyan-300 text-xs font-mono shadow-xl backdrop-blur-md"
-        >
-          {xpToast}
-        </div>
-      )}
-
-      <LocalAssistant
-        lang={lang}
-        onNavigate={navigateTo}
-        onSelectProject={(id) => {
-          trackEvent('project_view', id);
-          openProject(id);
-        }}
-        onOpenDynamicCv={() => setDynamicCvOpen(true)}
-        onOpenOffice={() => setOfficeOpen(true)}
-        onInteract={() => unlockMilestone('assistant')}
-      />
-
-      {lastSyncNotice && (
-        <div
-          role="status"
-          data-testid="realtime-sync-toast"
-          className="fixed top-20 right-4 z-[88] px-3.5 py-2 rounded-xl border border-emerald-500/40 bg-slate-950/95 text-emerald-300 text-xs font-mono shadow-xl backdrop-blur-md print:hidden"
-        >
-          ● {lastSyncNotice}
-        </div>
-      )}
-
+      {/* Optional 3D Digital Twin */}
       {officeOpen && (
         <Suspense fallback={null}>
           <DigitalTwinOffice
             open={officeOpen}
             lang={lang}
-            onClose={() => setOfficeOpen(false)}
-            onNavigate={navigateTo}
+            onClose={() => {
+              setOfficeOpen(false);
+              if (window.location.hash === '#digital-twin-3d') {
+                window.history.replaceState(null, '', '#digital-twin');
+              }
+            }}
+            onNavigate={(href) => {
+              setOfficeOpen(false);
+              navigateTo(href);
+            }}
             onSelectProject={(id) => {
-              trackEvent('project_view', id);
+              setOfficeOpen(false);
               openProject(id);
             }}
-            onOpenDynamicCv={() => setDynamicCvOpen(true)}
-            onOpenLive={() => setLiveOpen(true)}
+            onOpenDynamicCv={() => {
+              setOfficeOpen(false);
+              setDynamicCvOpen(true);
+            }}
+            onOpenLive={() => {}}
             onOpenGame={(missionIdx) => {
+              setOfficeOpen(false);
               setDayGameMission(missionIdx);
               setDayGameOpen(true);
             }}
@@ -749,6 +454,7 @@ export default function App() {
         </Suspense>
       )}
 
+      {/* Optional A Day With Douae */}
       {dayGameOpen && (
         <Suspense fallback={null}>
           <ADayWithDouae
@@ -757,76 +463,95 @@ export default function App() {
             lang={lang}
             onClose={() => setDayGameOpen(false)}
             onSelectProject={(id) => {
-              trackEvent('project_view', id);
+              setDayGameOpen(false);
               openProject(id);
             }}
-            onOpenDynamicCv={() => setDynamicCvOpen(true)}
-            onNavigate={navigateTo}
+            onOpenDynamicCv={() => {
+              setDayGameOpen(false);
+              setDynamicCvOpen(true);
+            }}
+            onNavigate={(href) => {
+              setDayGameOpen(false);
+              navigateTo(href);
+            }}
           />
         </Suspense>
       )}
 
-      {adminOpen && (
+      {/* Optional DOUAE QUEST */}
+      {questOpen && (
+        <Suspense fallback={null}>
+          <DouaeQuestModal
+            open={questOpen}
+            initialScreen={questStartView}
+            lang={lang}
+            save={questSave}
+            onUpdateSave={setQuestSave}
+            onClose={() => {
+              setQuestOpen(false);
+              setQuestSave(loadQuestSave());
+            }}
+            onSelectProject={(id: string) => {
+              setQuestOpen(false);
+              openProject(id);
+            }}
+            onNavigate={(href: string) => {
+              setQuestOpen(false);
+              navigateTo(href);
+            }}
+
+
+          />
+        </Suspense>
+      )}
+
+      {/* Admin Studio — Strictly gated behind isAdminFeatureEnabled (never exposed as local demo on public production build) */}
+      {isAdminFeatureEnabled && adminOpen && (
         <Suspense fallback={null}>
           <AdminStudio
             open={adminOpen}
             lang={lang}
-            onClose={() => setAdminOpen(false)}
+            onClose={() => {
+              setAdminOpen(false);
+              if (window.location.hash === '#admin') {
+                window.history.replaceState(null, '', '#top');
+              }
+            }}
             onOpenDynamicCv={() => setDynamicCvOpen(true)}
             onPreviewTheme={(t) => setTheme(t)}
           />
         </Suspense>
       )}
 
-      {dynamicCvOpen && (
-        <Suspense fallback={null}>
-          <DynamicCvModal
-            open={dynamicCvOpen}
-            initialLang={lang}
-            onClose={() => setDynamicCvOpen(false)}
-          />
-        </Suspense>
-      )}
+      {/* Local Assistant — automatically hidden when any modal is open or when #contact is in view */}
+      <LocalAssistant
+        lang={lang}
+        hidden={anyModalOpen}
+        externalOpen={assistantOpen}
+        onExternalOpenChange={setAssistantOpen}
+        onNavigate={navigateTo}
+        onSelectProject={(id) => openProject(id)}
+        onOpenDynamicCv={() => setDynamicCvOpen(true)}
+        onOpenOffice={() => setOfficeOpen(true)}
+      />
 
-      {liveOpen && (
-        <Suspense fallback={null}>
-          <LivePresentationMode
-            open={liveOpen}
-            lang={lang}
-            initialSessionCode={initialLiveCode}
-            onClose={() => setLiveOpen(false)}
-          />
-        </Suspense>
-      )}
-
-      {questOpen && (
-        <Suspense fallback={null}>
-          <DouaeQuestModal
-            open={questOpen}
-            initialScreen={questScreen}
-            lang={lang}
-            save={questSave}
-            onUpdateSave={updateQuestSave}
-            onClose={() => setQuestOpen(false)}
-            onSelectProject={(id) => openProject(id)}
-            onNavigate={navigateTo}
-          />
-        </Suspense>
-      )}
-
-      {terminalOpen && (
-        <Suspense fallback={null}>
-          <AnalystTerminal
-            open={terminalOpen}
-            lang={lang}
-            unlockedPassport={unlockedPassport}
-            onClose={() => setTerminalOpen(false)}
-            onNavigate={navigateTo}
-            onOpenLive={() => setLiveOpen(true)}
-            onSelectProject={(id) => openProject(id)}
-          />
-        </Suspense>
+      {isAdminFeatureEnabled && lastSyncNotice && (
+        <div
+          role="status"
+          data-testid="realtime-sync-toast"
+          className="fixed top-20 right-4 z-[88] px-3.5 py-2 rounded-xl border border-emerald-500/40 bg-midnight-950/95 text-emerald-300 text-xs font-mono shadow-xl backdrop-blur-md print:hidden"
+        >
+          ● {lastSyncNotice}
+        </div>
       )}
     </div>
+  );
+}
+
+export default function App() {
+  return (
+    <PortfolioStoreProvider>
+      <AppInner />
+    </PortfolioStoreProvider>
   );
 }

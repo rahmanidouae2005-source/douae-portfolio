@@ -1,3 +1,4 @@
+import { useFocusTrap } from '../hooks/useFocusTrap';
 import React, { useState } from 'react';
 import { Award, Download, FileText, Globe, Printer, X } from 'lucide-react';
 import { usePortfolioStore } from '../store/PortfolioStore';
@@ -30,6 +31,7 @@ export const DynamicCvModal: React.FC<DynamicCvModalProps> = ({ open, initialLan
     distinctions: true,
   });
 
+  const trapRef = useFocusTrap<HTMLDivElement>(open, onClose);
   if (!open) return null;
 
   const { profile } = data;
@@ -44,7 +46,7 @@ export const DynamicCvModal: React.FC<DynamicCvModalProps> = ({ open, initialLan
   return (
     <div
       className="fixed inset-0 z-[96] flex items-center justify-center bg-slate-950/85 backdrop-blur-md p-2 sm:p-4 print:static print:bg-white print:p-0"
-      role="dialog"
+      ref={trapRef} role="dialog"
       aria-modal="true"
       aria-label="CV Dynamique ATS"
       data-testid="dynamic-cv-modal"

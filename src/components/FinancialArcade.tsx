@@ -172,6 +172,7 @@ export const FinancialArcade: React.FC<FinancialArcadeProps> = ({
           <button
             type="button"
             data-testid="arcade-notimer-btn"
+            aria-label={lang === 'fr' ? 'Mode sans chrono' : 'No-timer mode'}
             onClick={() => onUpdateSettings({ noTimer: !settings.noTimer })}
             className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-[11px] font-mono transition ${
               settings.noTimer
@@ -186,6 +187,7 @@ export const FinancialArcade: React.FC<FinancialArcadeProps> = ({
           <button
             type="button"
             data-testid="arcade-sound-btn"
+            aria-label={lang === 'fr' ? 'Activer ou couper le son' : 'Toggle sound'}
             onClick={() => onUpdateSettings({ soundEnabled: !settings.soundEnabled })}
             className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-[11px] font-mono transition ${
               settings.soundEnabled
@@ -199,6 +201,7 @@ export const FinancialArcade: React.FC<FinancialArcadeProps> = ({
 
           <button
             type="button"
+            aria-label={lang === 'fr' ? 'Activer ou désactiver les vibrations' : 'Toggle haptic feedback'}
             onClick={() => onUpdateSettings({ hapticEnabled: !settings.hapticEnabled })}
             className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-[11px] font-mono transition ${
               settings.hapticEnabled

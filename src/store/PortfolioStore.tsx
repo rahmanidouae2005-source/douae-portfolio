@@ -21,6 +21,8 @@ import {
 } from '../data/types';
 import { getSupabaseClientAsync, isSupabaseConfigured } from '../services/supabaseClient';
 
+export const isAdminFeatureEnabled = import.meta.env.DEV || isSupabaseConfigured;
+
 export type ContentStatus = 'published' | 'draft' | 'archived';
 
 export interface ManagedProfile {
@@ -337,6 +339,7 @@ export function createSeedData(): PortfolioDataState {
 }
 
 function loadLocalData(): PortfolioDataState {
+  if (!isAdminFeatureEnabled) return createSeedData();
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return createSeedData();

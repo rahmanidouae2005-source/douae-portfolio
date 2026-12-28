@@ -132,7 +132,9 @@ export const HeroCanvas: React.FC<HeroCanvasProps> = ({ theme, animationsEnabled
     };
 
     let rafId = 0;
+    let isVisible = true;
     const renderFrame = (timeMs: number) => {
+      if (!isVisible) { rafId = 0; return; }
       const t = shouldAnimate ? timeMs * 0.001 : 0.6;
       const pal = PALETTES[theme] || PALETTES.ballet;
 
@@ -201,9 +203,21 @@ export const HeroCanvas: React.FC<HeroCanvasProps> = ({ theme, animationsEnabled
       }
     };
 
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries[0]?.isIntersecting ?? true;
+        isVisible = visible;
+        if (visible && shouldAnimate && !rafId) {
+          rafId = window.requestAnimationFrame(renderFrame);
+        }
+      },
+      { threshold: 0.01 }
+    );
+    observer.observe(canvas);
     rafId = window.requestAnimationFrame(renderFrame);
 
     return () => {
+      observer.disconnect();
       window.cancelAnimationFrame(rafId);
       window.removeEventListener('resize', handleResize);
       window.removeEventListener('mousemove', handleMove);
