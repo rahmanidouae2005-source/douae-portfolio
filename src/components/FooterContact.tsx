@@ -28,7 +28,9 @@ const INTENTIONS = [
 ];
 
 const CONTACT_EMAIL = 'rahmanidouae2005@gmail.com';
-const FORMSUBMIT_ENDPOINT = `https://formsubmit.co/ajax/${CONTACT_EMAIL}`;
+// Web3Forms public client-side access key (designed to be embedded in front-end code).
+const WEB3FORMS_ENDPOINT = 'https://api.web3forms.com/submit';
+const WEB3FORMS_ACCESS_KEY = 'b901f4a0-559c-4634-926b-a829c4e195be';
 const SEND_TIMEOUT_MS = 20000;
 
 type SendStatus = 'idle' | 'sending' | 'sent' | 'error';
@@ -159,20 +161,21 @@ export const FooterContact: React.FC<FooterContactProps> = React.memo(({ lang, o
     const controller = new AbortController();
     const timer = window.setTimeout(() => controller.abort(), SEND_TIMEOUT_MS);
     try {
-      const res = await fetch(FORMSUBMIT_ENDPOINT, {
+      const fullSubject = subject;
+      const res = await fetch(WEB3FORMS_ENDPOINT, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({
-          name,
-          email,
-          _replyto: email,
-          _subject: subject,
-          motif: activeIntention.fr,
-          organisation: organization.trim() || '—',
-          message: message.trim(),
-          _template: 'table',
-          _captcha: 'false',
-          _honey: '',
+          access_key: WEB3FORMS_ACCESS_KEY,
+          from_name: 'Portfolio Douae Rahmani',
+          subject: fullSubject,
+          name: name.trim(),
+          email: email.trim(),
+          replyto: email.trim(),
+          message: organization.trim()
+            ? `${message.trim()}\n\n${lang === 'fr' ? 'Entreprise / Organisation' : 'Company / Organization'}: ${organization.trim()}`
+            : message.trim(),
+          botcheck: honey,
         }),
         signal: controller.signal,
       });
@@ -184,7 +187,7 @@ export const FooterContact: React.FC<FooterContactProps> = React.memo(({ lang, o
         payload = null;
       }
 
-      const confirmed = res.ok && !!payload && (payload.success === true || payload.success === 'true');
+      const confirmed = res.ok && !!payload && payload.success === true;
       if (!confirmed) {
         const detail = payload && typeof payload.message === 'string' ? payload.message : '';
         const needsActivation = /activat/i.test(detail);
@@ -495,7 +498,7 @@ export const FooterContact: React.FC<FooterContactProps> = React.memo(({ lang, o
               {/* Honeypot anti-spam (hidden from humans and assistive tech) */}
               <input
                 type="text"
-                name="_honey"
+                name="botcheck"
                 value={honey}
                 onChange={(e) => setHoney(e.target.value)}
                 tabIndex={-1}
