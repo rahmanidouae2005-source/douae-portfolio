@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
   Check,
@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import { usePortfolioStore } from '../store/PortfolioStore';
 import { Lang } from '../data/types';
-import { DrMonogram } from './DrMonogram';
+import { DrMonogram, MinimalBotanicalAccent } from './DrMonogram';
 
 interface FooterContactProps {
   lang: Lang;
@@ -39,7 +39,49 @@ export const FooterContact: React.FC<FooterContactProps> = React.memo(({ lang, o
   const base = import.meta.env.BASE_URL;
   const recipient = PROFILE.email || CONTACT_EMAIL;
 
-  const [envelopeOpen, setEnvelopeOpen] = useState(true);
+  const [envelopeOpen, setEnvelopeOpen] = useState(false);
+  const [envelopeOpening, setEnvelopeOpening] = useState(false);
+  const openTimer = useRef<number | null>(null);
+  const formRef = useRef<HTMLFormElement | null>(null);
+  const animOn = data.siteSettings.enableAnimations !== false;
+
+  useEffect(() => () => {
+    if (openTimer.current !== null) window.clearTimeout(openTimer.current);
+  }, []);
+
+  // Smoothly lift the flap & break the DR wax seal, then reveal the correspondence form.
+  const openEnvelope = () => {
+    if (envelopeOpen || envelopeOpening) return;
+    const reduceMotion =
+      !animOn || (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+    if (reduceMotion) {
+      setEnvelopeOpen(true);
+      return;
+    }
+    setEnvelopeOpening(true);
+    openTimer.current = window.setTimeout(() => {
+      setEnvelopeOpening(false);
+      setEnvelopeOpen(true);
+      openTimer.current = null;
+    }, 620);
+  };
+
+  const closeEnvelope = () => {
+    if (openTimer.current !== null) {
+      window.clearTimeout(openTimer.current);
+      openTimer.current = null;
+    }
+    setEnvelopeOpening(false);
+    setEnvelopeOpen(false);
+  };
+
+  // Move keyboard focus into the revealed form (without scrolling the page).
+  useEffect(() => {
+    if (envelopeOpen && formRef.current) {
+      const first = formRef.current.querySelector<HTMLElement>('#contact-name');
+      first?.focus({ preventScroll: true });
+    }
+  }, [envelopeOpen]);
   const [intentionId, setIntentionId] = useState('pfe');
   const [senderName, setSenderName] = useState('');
   const [organization, setOrganization] = useState('');
@@ -181,7 +223,7 @@ export const FooterContact: React.FC<FooterContactProps> = React.memo(({ lang, o
   return (
     <footer
       id="contact"
-      className="relative pt-16 pb-12 sm:pt-20 sm:pb-16 border-t"
+      className="relative pt-16 pb-24 sm:pt-20 sm:pb-16 border-t scroll-mt-20"
       style={{ borderColor: 'var(--lux-border)' }}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
@@ -295,17 +337,18 @@ export const FooterContact: React.FC<FooterContactProps> = React.memo(({ lang, o
         {/* Optional Message Composer Card — Stacked masthead prevents ANY 360px clipping */}
         <div
           data-testid="digital-envelope"
-          className="bento-card p-5 sm:p-8"
+          className="bento-card p-5 sm:p-8 relative overflow-hidden scroll-mt-24"
         >
+          <MinimalBotanicalAccent className="w-28 h-28 absolute -bottom-4 -right-4 opacity-50 pointer-events-none" />
           <div
             className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b"
             style={{ borderColor: 'var(--lux-border)' }}
           >
-            <div className="flex items-center gap-3 min-w-0">
-              <DrMonogram size={34} animated={false} />
+            <div className="relative z-10 flex items-center gap-3 min-w-0">
+              <DrMonogram size={36} animated={animOn} />
               <div className="min-w-0">
                 <p className="text-[11px] font-mono uppercase tracking-[0.18em]" style={{ color: 'var(--lux-primary)' }}>
-                  {lang === 'fr' ? 'ENVOYER UN MESSAGE À DOUAE' : 'SEND A MESSAGE TO DOUAE'}
+                  {lang === 'fr' ? 'CARTE DE CORRESPONDANCE' : 'CORRESPONDENCE CARD'}
                 </p>
                 <p className="text-xs break-all" style={{ color: 'var(--lux-ink-muted)' }}>
                   {PROFILE.email}
@@ -317,8 +360,9 @@ export const FooterContact: React.FC<FooterContactProps> = React.memo(({ lang, o
               type="button"
               data-testid="envelope-toggle-btn"
               aria-expanded={envelopeOpen}
-              onClick={() => setEnvelopeOpen((v) => !v)}
-              className="self-start sm:self-auto shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold border transition"
+              aria-controls="envelope-content"
+              onClick={() => (envelopeOpen ? closeEnvelope() : openEnvelope())}
+              className="relative z-10 self-start sm:self-auto shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold border transition"
               style={{
                 backgroundColor: 'var(--lux-surface-soft)',
                 borderColor: 'var(--lux-border-strong)',
@@ -329,13 +373,125 @@ export const FooterContact: React.FC<FooterContactProps> = React.memo(({ lang, o
               <span>
                 {envelopeOpen
                   ? lang === 'fr' ? 'Refermer' : 'Close'
-                  : lang === 'fr' ? 'Écrire un message' : 'Write a message'}
+                  : lang === 'fr' ? 'Ouvrir l’enveloppe' : 'Open Envelope'}
               </span>
             </button>
           </div>
 
-          {envelopeOpen && (
-            <form onSubmit={handleSubmit} noValidate className="mt-5 space-y-4" data-testid="contact-form">
+          <div id="envelope-content" className="relative z-10">
+          {!envelopeOpen ? (
+            /* Closed luxury digital envelope — DR wax seal & animated flap */
+            <div className="py-6 sm:py-8 flex flex-col items-center text-center" data-testid="envelope-closed">
+              <button
+                type="button"
+                data-testid="envelope-seal-btn"
+                onClick={openEnvelope}
+                disabled={envelopeOpening}
+                aria-expanded={envelopeOpen}
+                aria-controls="envelope-content"
+                className="group relative w-full max-w-md aspect-[16/10] rounded-2xl border transition-all duration-500 hover:shadow-luxury-glow focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
+                style={{
+                  background: 'linear-gradient(155deg, var(--lux-surface-soft), var(--lux-surface-solid))',
+                  borderColor: 'var(--lux-border-strong)',
+                  boxShadow: '0 18px 40px -24px rgba(107, 29, 58, 0.45)',
+                  perspective: '900px',
+                }}
+                aria-label={lang === 'fr' ? 'Ouvrir l’enveloppe digitale' : 'Open digital envelope'}
+              >
+                <svg viewBox="0 0 400 250" className="w-full h-full overflow-visible" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="dr-letter-paper" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#FFFDFB" />
+                      <stop offset="100%" stopColor="#FBEFF1" />
+                    </linearGradient>
+                    <radialGradient id="dr-wax-seal" cx="38%" cy="32%" r="75%">
+                      <stop offset="0%" stopColor="#A83A5E" />
+                      <stop offset="55%" stopColor="var(--lux-primary-deep)" />
+                      <stop offset="100%" stopColor="#4A1228" />
+                    </radialGradient>
+                  </defs>
+
+                  {/* Letter sliding out of the envelope while it opens */}
+                  <g
+                    style={{
+                      transform: envelopeOpening ? 'translateY(-58px)' : 'translateY(0)',
+                      opacity: envelopeOpening ? 1 : 0,
+                      transition: 'transform 600ms cubic-bezier(0.22, 1, 0.36, 1) 120ms, opacity 250ms ease 120ms',
+                    }}
+                  >
+                    <rect x="52" y="34" width="296" height="170" rx="8" fill="url(#dr-letter-paper)" stroke="var(--lux-champagne)" strokeWidth="1.2" />
+                    <text x="200" y="92" textAnchor="middle" fill="var(--lux-primary-deep)" fontSize="22" fontFamily="Cormorant Garamond, Georgia, serif" fontStyle="italic">
+                      {lang === 'fr' ? 'Pour Douae Rahmani' : 'For Douae Rahmani'}
+                    </text>
+                    <line x1="120" y1="112" x2="280" y2="112" stroke="var(--lux-champagne)" strokeWidth="1" />
+                  </g>
+
+                  {/* Envelope body lines */}
+                  <path d="M12 238 L155 130 M388 238 L245 130" stroke="var(--lux-border-strong)" strokeWidth="1.2" fill="none" />
+                  <path d="M12 12 L150 120 M388 12 L250 120" stroke="var(--lux-border-strong)" strokeWidth="0.8" fill="none" opacity="0.5" />
+
+                  {/* Top flap (lifts open) */}
+                  <g
+                    style={{
+                      transformOrigin: '200px 12px',
+                      transformBox: 'view-box',
+                      transform: envelopeOpening ? 'scaleY(-0.92)' : 'scaleY(1)',
+                      transition: 'transform 600ms cubic-bezier(0.65, 0, 0.35, 1)',
+                    }}
+                  >
+                    <path
+                      d="M8 12 L200 142 L392 12 Z"
+                      fill="var(--lux-ballet)"
+                      fillOpacity="0.48"
+                      stroke="var(--lux-primary)"
+                      strokeWidth="1.4"
+                      className="transition-transform duration-500 origin-top group-hover:-translate-y-1.5"
+                    />
+                  </g>
+
+                  {/* Wax seal DR (breaks when opening) */}
+                  <g
+                    style={{
+                      transformOrigin: '200px 138px',
+                      transformBox: 'view-box',
+                      transform: envelopeOpening ? 'scale(1.25)' : 'scale(1)',
+                      opacity: envelopeOpening ? 0 : 1,
+                      transition: 'transform 380ms ease, opacity 380ms ease',
+                    }}
+                  >
+                    <circle cx="200" cy="138" r="28" fill="url(#dr-wax-seal)" stroke="var(--lux-champagne)" strokeWidth="2.2" />
+                    <circle cx="200" cy="138" r="22.5" fill="none" stroke="var(--lux-champagne)" strokeWidth="0.8" strokeOpacity="0.7" strokeDasharray="2 2.4" />
+                    <text
+                      x="200"
+                      y="144"
+                      textAnchor="middle"
+                      fill="#FFF8F5"
+                      fontSize="16"
+                      fontFamily="Cormorant Garamond, Georgia, serif"
+                      fontWeight="600"
+                      letterSpacing="2"
+                    >
+                      DR
+                    </text>
+                  </g>
+                </svg>
+              </button>
+
+              <p className="editorial-italic text-xl mt-5" style={{ color: 'var(--lux-ink)' }}>
+                {envelopeOpening
+                  ? lang === 'fr' ? 'Ouverture de l’enveloppe…' : 'Opening the envelope…'
+                  : lang === 'fr'
+                    ? 'Cliquez sur le sceau pour ouvrir l’enveloppe de correspondance'
+                    : 'Click the wax seal to open the correspondence envelope'}
+              </p>
+              <p className="text-xs mt-1.5 max-w-md" style={{ color: 'var(--lux-ink-muted)' }}>
+                {lang === 'fr'
+                  ? 'Rédigez votre message : il est transmis directement dans la boîte Gmail de Douae.'
+                  : 'Write your message: it is delivered directly to Douae’s Gmail inbox.'}
+              </p>
+            </div>
+          ) : (
+            <form ref={formRef} onSubmit={handleSubmit} noValidate className="mt-5 space-y-4 animate-envelope-reveal" data-testid="contact-form">
               {/* Honeypot anti-spam (hidden from humans and assistive tech) */}
               <input
                 type="text"
@@ -523,6 +679,7 @@ export const FooterContact: React.FC<FooterContactProps> = React.memo(({ lang, o
               )}
             </form>
           )}
+          </div>
         </div>
 
         {/* Footer Bottom Line */}

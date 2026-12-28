@@ -2,6 +2,11 @@
 
 Toutes les évolutions majeures du portfolio, du socle initial jusqu'à la version **v9.0.0 Release Candidate**.
 
+## [10.0.3] — 2026-12-28 (Retour de l’enveloppe digitale)
+- **Enveloppe interactive restaurée** dans la section Contact : fermée par défaut, sceau de cire bordeaux / rose gold « DR », rabat animé et lettre qui se soulève, bouton « Ouvrir l’enveloppe » / « Open Envelope », en-tête « Carte de correspondance » et accent botanique (style v9). Clic sur le sceau ou sur le bouton pour ouvrir ; « Refermer » referme l’enveloppe. Ouverture instantanée si les animations sont désactivées ou si `prefers-reduced-motion` est actif.
+- **Envoi direct vers Gmail conservé (v10.0.2)** : POST FormSubmit AJAX, `_replyto`, validation, état de chargement, confirmation honnête, secours Gmail Web / messagerie, et boutons rapides (mailto, Copier, Écrire via Gmail, LinkedIn, Télécharger le CV).
+- Mobile : `scroll-mt-24` sur la carte enveloppe pour que l’en-tête reste sous la barre de navigation fixe, et marge basse supplémentaire sur mobile.
+
 ## [10.0.2] — 2026-12-28 (Contact direct vers Gmail)
 - **Formulaire de contact** : l’envoi ne passe plus par l’application de messagerie du visiteur (`mailto:`). Le formulaire envoie un POST JSON vers FormSubmit (`https://formsubmit.co/ajax/rahmanidouae2005@gmail.com`) avec `_replyto` = e-mail du visiteur, afin que Douae puisse répondre directement depuis Gmail.
 - Succès affiché uniquement si la réponse HTTP est OK et `success` vaut `true` / `"true"`. En cas d’échec : alerte honnête + liens de secours « Ouvrir dans Gmail Web » et `mailto:`, texte conservé.
