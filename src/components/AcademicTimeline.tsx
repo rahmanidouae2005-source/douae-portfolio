@@ -33,8 +33,8 @@ export const AcademicTimeline: React.FC<AcademicTimelineProps> = ({
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
-            <p className="font-mono text-xs uppercase tracking-[0.2em] text-cyan-600 dark:text-cyan-400">
-              {lang === 'fr' ? '05 · Parcours, Distinction & Certifications' : '05 · Career, Distinction & Certifications'}
+            <p className="font-mono text-xs uppercase tracking-[0.2em] text-deeprose dark:text-dusty">
+              {lang === 'fr' ? '02 · Parcours, Distinction & Certifications' : '02 · Career, Distinction & Certifications'}
             </p>
             <h2 className="font-display text-3xl sm:text-4xl font-bold text-slate-950 dark:text-white mt-1">
               {lang === 'fr' ? 'Parcours Académique & Professionnel' : 'Academic & Career Timeline'}

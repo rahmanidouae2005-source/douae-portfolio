@@ -166,7 +166,7 @@ export const FinancialLab: React.FC<FinancialLabProps> = ({ lang }) => {
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-mono text-xs uppercase tracking-[0.2em] text-cyan-600 dark:text-cyan-400">
+              <span className="font-mono text-xs uppercase tracking-[0.2em] text-deeprose dark:text-dusty">
                 {lang === 'fr' ? '04 · Laboratoire interactif' : '04 · Interactive Laboratory'}
               </span>
               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">

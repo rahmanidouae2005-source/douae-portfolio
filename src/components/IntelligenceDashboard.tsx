@@ -65,8 +65,8 @@ export const IntelligenceDashboard: React.FC<IntelligenceDashboardProps> = ({
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
-            <p className="font-mono text-xs uppercase tracking-[0.2em] text-cyan-600 dark:text-cyan-400">
-              {lang === 'fr' ? '01 · Tableau de bord analytique' : '01 · Analytical Overview'}
+            <p className="font-mono text-xs uppercase tracking-[0.2em] text-deeprose dark:text-dusty">
+              {lang === 'fr' ? '05 · Tableau de bord analytique' : '05 · Analytical Overview'}
             </p>
             {onCollectFragment && <div className="mt-2"><VaultFragmentTrigger fragmentId="SIGMA-01" code="Σ-01" collected={collectedFragments.includes('SIGMA-01')} lang={lang} onCollect={onCollectFragment} /></div>}
             <h2 className="font-display text-3xl sm:text-4xl font-bold text-slate-950 dark:text-white mt-1">

@@ -58,15 +58,25 @@ export const LocalAssistant: React.FC<LocalAssistantProps> = ({
   const dialogRef = useFocusTrap<HTMLDivElement>(open, () => setOpen(false));
 
   useEffect(() => {
-    const target = document.getElementById('contact');
-    if (!target) return;
-    const obs = new IntersectionObserver(
-      (entries) => setContactVisible(entries[0]?.isIntersecting ?? false),
-      { threshold: 0.08 }
-    );
-    obs.observe(target);
-    return () => obs.disconnect();
-  }, []);
+    const checkContact = () => {
+      const target = document.getElementById('contact');
+      if (!target) {
+        setContactVisible(false);
+        return;
+      }
+      const rect = target.getBoundingClientRect();
+      const vh = window.innerHeight || document.documentElement.clientHeight;
+      const visiblePx = Math.min(rect.bottom, vh) - Math.max(rect.top, 0);
+      setContactVisible(visiblePx > 40);
+    };
+    checkContact();
+    window.addEventListener('scroll', checkContact, { passive: true });
+    window.addEventListener('resize', checkContact, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', checkContact);
+      window.removeEventListener('resize', checkContact);
+    };
+  }, [hidden]);
   const [input, setInput] = useState('');
   const [messages, setMessages] = useState<ChatMsg[]>(() => [
     {
@@ -237,7 +247,7 @@ export const LocalAssistant: React.FC<LocalAssistantProps> = ({
           onInteract?.();
         }}
         aria-label="Ask Douae"
-        className="fixed bottom-5 right-5 z-[80] inline-flex items-center gap-2 px-4 py-3 rounded-2xl bg-slate-900 dark:bg-cyan-500 text-white dark:text-slate-950 font-semibold text-xs shadow-2xl border border-cyan-500/40 hover:scale-[1.02] transition print:hidden"
+        className="fixed bottom-5 right-5 z-[80] inline-flex items-center gap-2 px-4 py-3 rounded-2xl bg-burgundy dark:bg-sigpink text-ivory dark:text-midnight-950 font-semibold text-xs shadow-2xl border border-champagne/40 hover:scale-[1.02] transition print:hidden"
       >
         <Bot className="w-4 h-4" />
         <span>Ask Douae</span>
