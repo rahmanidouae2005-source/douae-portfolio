@@ -200,6 +200,37 @@ export const Hero: React.FC<HeroProps> = React.memo(({
             </figure>
           </div>
         </div>
+        {/* Quiet Quantitative & Stack Editorial Ribbon */}
+        <div
+          className="mt-12 pt-5 border-t flex flex-wrap items-center justify-between gap-x-6 gap-y-2.5 text-xs"
+          style={{ borderColor: 'var(--lux-border)' }}
+        >
+          <a
+            href="#skills"
+            className="font-mono tracking-wider transition-colors"
+            style={{ color: 'var(--lux-primary)' }}
+          >
+            {lang === 'fr' ? 'SOCLE TECHNIQUE & QUANTITATIF' : 'QUANTITATIVE & TECHNICAL STACK'}
+          </a>
+          <div
+            className="flex flex-wrap items-center gap-x-4 gap-y-1.5 font-mono tabular-nums"
+            style={{ color: 'var(--lux-ink-muted)' }}
+          >
+            <span>Python <span className="opacity-65">(Pandas, NumPy)</span></span>
+            <span aria-hidden="true" className="opacity-40">·</span>
+            <span>R</span>
+            <span aria-hidden="true" className="opacity-40">·</span>
+            <span>Excel <span className="opacity-65">(TCD, KPI)</span></span>
+            <span aria-hidden="true" className="opacity-40">·</span>
+            <span>SPSS</span>
+            <span aria-hidden="true" className="opacity-40">·</span>
+            <span>Sage</span>
+            <span aria-hidden="true" className="opacity-40">·</span>
+            <span>SIMPL</span>
+            <span aria-hidden="true" className="opacity-40">·</span>
+            <span style={{ color: 'var(--lux-primary-deep)' }}>CAR[-2,+2] +0,80 %</span>
+          </div>
+        </div>
       </div>
     </section>
   );

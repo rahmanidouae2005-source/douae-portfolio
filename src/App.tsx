@@ -1,4 +1,5 @@
 import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
+import { ArrowUp } from 'lucide-react';
 import Lenis from 'lenis';
 import { Lang, Theme, ViewMode } from './data/types';
 import { Navbar } from './components/Navbar';
@@ -66,6 +67,14 @@ function AppInner() {
   });
 
   const [viewMode, setViewMode] = useState<ViewMode>('immersive');
+  const [showBackToTop, setShowBackToTop] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setShowBackToTop(window.scrollY > 480);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
   const lenisRef = useRef<Lenis | null>(null);
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
   const [commandOpen, setCommandOpen] = useState(false);
@@ -524,6 +533,23 @@ function AppInner() {
       )}
 
       {/* Local Assistant — automatically hidden when any modal is open or when #contact is in view */}
+      {showBackToTop && (
+        <button
+          type="button"
+          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          aria-label={lang === 'fr' ? 'Revenir en haut de page' : 'Back to top'}
+          className="fixed bottom-5 left-5 z-40 w-10 h-10 rounded-full border inline-flex items-center justify-center transition-colors hover:border-burgundy"
+          style={{
+            backgroundColor: 'var(--lux-surface-solid)',
+            borderColor: 'var(--lux-border-strong)',
+            color: 'var(--lux-ink)',
+            boxShadow: 'var(--lux-shadow)',
+          }}
+        >
+          <ArrowUp className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+        </button>
+      )}
+
       <LocalAssistant
         lang={lang}
         hidden={anyModalOpen}

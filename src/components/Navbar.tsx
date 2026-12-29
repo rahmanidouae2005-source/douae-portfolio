@@ -65,6 +65,28 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
   onToggleViewMode,
 }) => {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState<string>('');
+
+  useEffect(() => {
+    if (viewMode === 'recruiter' || typeof window === 'undefined' || !('IntersectionObserver' in window)) return;
+    const ids = ['projects', 'timeline', 'skills', 'lab', 'creative-space', 'contact'];
+    const els = ids.map((id) => document.getElementById(id)).filter((el): el is HTMLElement => Boolean(el));
+    if (els.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible[0]?.target?.id) {
+          setActiveSection('#' + visible[0].target.id);
+        }
+      },
+      { rootMargin: '-25% 0px -55% 0px', threshold: [0.05, 0.2, 0.5] }
+    );
+    els.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, [viewMode]);
   const baseUrl = import.meta.env.BASE_URL;
 
   const navLinks = [
@@ -122,16 +144,31 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
             aria-label={lang === 'fr' ? 'Navigation principale' : 'Primary navigation'}
             className="hidden lg:flex items-center gap-1"
           >
-            {navLinks.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                className="px-3 py-1.5 rounded-lg text-sm font-normal transition-colors hover:bg-ballet/30 dark:hover:bg-burgundy/25"
-                style={{ color: 'var(--lux-ink)' }}
-              >
-                {link.label}
-              </a>
-            ))}
+            {navLinks.map((link) => {
+              const isActive = activeSection === link.href;
+              return (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  aria-current={isActive ? 'location' : undefined}
+                  className="relative px-3 py-1.5 rounded-lg text-sm transition-colors hover:bg-ballet/30 dark:hover:bg-burgundy/25"
+                  style={{
+                    color: isActive ? 'var(--lux-primary-deep)' : 'var(--lux-ink)',
+                    fontWeight: isActive ? 500 : 400,
+                    backgroundColor: isActive ? 'var(--lux-surface-soft)' : 'transparent',
+                  }}
+                >
+                  {link.label}
+                  {isActive && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-x-3 bottom-0.5 h-[1.5px] rounded-full"
+                      style={{ backgroundColor: 'var(--lux-primary-deep)' }}
+                    />
+                  )}
+                </a>
+              );
+            })}
           </nav>
         )}
 
