@@ -93,7 +93,7 @@ export const SkillsIntelligenceMap: React.FC<SkillsIntelligenceMapProps> = ({
 
   return (
     <section
-      id="GLM-03"
+      id="skills"
       className="py-20 sm:py-24 border-b"
       style={{ borderColor: 'var(--lux-border)' }}
     >
