@@ -65,11 +65,11 @@ export const IntelligenceDashboard: React.FC<IntelligenceDashboardProps> = ({
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
-            <p className="font-mono text-xs uppercase tracking-[0.2em] text-deeprose dark:text-dusty">
+            <p className="font-mono text-xs  text-deeprose dark:text-dusty">
               {lang === 'fr' ? '05 · Tableau de bord analytique' : '05 · Analytical Overview'}
             </p>
             {onCollectFragment && <div className="mt-2"><VaultFragmentTrigger fragmentId="SIGMA-01" code="Σ-01" collected={collectedFragments.includes('SIGMA-01')} lang={lang} onCollect={onCollectFragment} /></div>}
-            <h2 className="font-display text-3xl sm:text-4xl font-bold text-slate-950 dark:text-white mt-1">
+            <h2 className="font-display text-3xl sm:text-4xl font-medium text-slate-950 dark:text-white mt-1">
               {lang === 'fr' ? 'Professional Intelligence Dashboard' : 'Professional Intelligence Dashboard'}
             </h2>
           </div>
@@ -140,7 +140,7 @@ export const IntelligenceDashboard: React.FC<IntelligenceDashboardProps> = ({
               <span>DISTINCTION</span>
               <Award className="w-4 h-4" />
             </div>
-            <div className="mt-3 font-display text-2xl font-bold text-slate-950 dark:text-white">
+            <div className="mt-3 font-display text-2xl font-medium text-slate-950 dark:text-white">
               3<sup className="text-sm">e</sup> {lang === 'fr' ? 'place' : 'place'}
             </div>
             <div className="text-xs text-slate-600 dark:text-slate-400 mt-1">

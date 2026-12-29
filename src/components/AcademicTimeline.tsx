@@ -33,10 +33,10 @@ export const AcademicTimeline: React.FC<AcademicTimelineProps> = ({
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
-            <p className="font-mono text-xs uppercase tracking-[0.2em] text-deeprose dark:text-dusty">
+            <p className="font-mono text-xs  text-deeprose dark:text-dusty">
               {lang === 'fr' ? '02 · Parcours, Distinction & Certifications' : '02 · Career, Distinction & Certifications'}
             </p>
-            <h2 className="font-display text-3xl sm:text-4xl font-bold text-slate-950 dark:text-white mt-1">
+            <h2 className="font-display text-3xl sm:text-4xl font-medium text-slate-950 dark:text-white mt-1">
               {lang === 'fr' ? 'Parcours Académique & Professionnel' : 'Academic & Career Timeline'}
             </h2>
             {onCollectFragment && <div className="mt-2"><VaultFragmentTrigger fragmentId="FMA-04" code="★-04" collected={collectedFragments.includes('FMA-04')} lang={lang} onCollect={onCollectFragment} /></div>}
@@ -124,7 +124,7 @@ export const AcademicTimeline: React.FC<AcademicTimelineProps> = ({
                         </span>
                       )}
                     </div>
-                    <h3 className="font-display text-lg font-bold text-slate-950 dark:text-white">
+                    <h3 className="font-display text-lg font-medium text-slate-950 dark:text-white">
                       {step.title[lang]}
                     </h3>
                     <div className="text-xs font-medium text-indigo-600 dark:text-indigo-300">
@@ -153,16 +153,17 @@ export const AcademicTimeline: React.FC<AcademicTimelineProps> = ({
             {/* Certifications */}
             <div className="bento-card p-6 space-y-4">
               <div className="flex items-center justify-between">
-                <h3 className="font-display text-xl font-bold text-slate-950 dark:text-white">
+                <h3 className="font-display text-xl font-medium text-slate-950 dark:text-white">
                   {lang === 'fr' ? 'Certifications (5)' : 'Certifications (5)'}
                 </h3>
                 <GraduationCap className="w-5 h-5 text-cyan-500" />
               </div>
-              <div className="space-y-3">
+              <div className="divide-y" style={{ borderColor: 'var(--lux-border)' }}>
                 {CERTIFICATIONS.map((c) => (
                   <div
                     key={c.id}
-                    className="p-3.5 rounded-xl bg-slate-50 dark:bg-midnight-950/70 border border-slate-200/80 dark:border-slate-800"
+                    className="py-3.5 first:pt-0 last:pb-0"
+                    style={{ borderColor: 'var(--lux-border)' }}
                   >
                     <div className="text-sm font-semibold text-slate-900 dark:text-white">
                       {c.title[lang]}
@@ -181,7 +182,7 @@ export const AcademicTimeline: React.FC<AcademicTimelineProps> = ({
             {/* Engagements */}
             <div className="bento-card p-6 space-y-4">
               <div className="flex items-center justify-between">
-                <h3 className="font-display text-xl font-bold text-slate-950 dark:text-white">
+                <h3 className="font-display text-xl font-medium text-slate-950 dark:text-white">
                   {lang === 'fr' ? 'Engagements & Leadership' : 'Leadership & Volunteering'}
                 </h3>
                 <Users className="w-5 h-5 text-indigo-400" />

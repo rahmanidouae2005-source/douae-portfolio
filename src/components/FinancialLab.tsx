@@ -166,7 +166,7 @@ export const FinancialLab: React.FC<FinancialLabProps> = ({ lang }) => {
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-mono text-xs uppercase tracking-[0.2em] text-deeprose dark:text-dusty">
+              <span className="font-mono text-xs  text-deeprose dark:text-dusty">
                 {lang === 'fr' ? '04 · Laboratoire interactif' : '04 · Interactive Laboratory'}
               </span>
               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
@@ -176,7 +176,7 @@ export const FinancialLab: React.FC<FinancialLabProps> = ({ lang }) => {
                   : 'Educational simulated data'}
               </span>
             </div>
-            <h2 className="font-display text-3xl sm:text-4xl font-bold text-slate-950 dark:text-white mt-1">
+            <h2 className="font-display text-3xl sm:text-4xl font-medium text-slate-950 dark:text-white mt-1">
               Financial Interactive Lab
             </h2>
           </div>
@@ -220,7 +220,7 @@ export const FinancialLab: React.FC<FinancialLabProps> = ({ lang }) => {
         {tab === 'markowitz' && (
           <div className="bento-card p-5 sm:p-7 grid grid-cols-1 lg:grid-cols-12 gap-7">
             <div className="lg:col-span-5 space-y-4">
-              <h3 className="font-display text-xl font-bold text-slate-950 dark:text-white">
+              <h3 className="font-display text-xl font-medium text-slate-950 dark:text-white">
                 {lang === 'fr' ? 'Simulateur de Portefeuille & Frontière Efficiente' : 'Portfolio & Efficient Frontier Simulator'}
               </h3>
               <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
@@ -285,7 +285,7 @@ export const FinancialLab: React.FC<FinancialLabProps> = ({ lang }) => {
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                 <div className="p-3.5 rounded-xl bg-slate-100/80 dark:bg-midnight-950/80 border border-slate-200 dark:border-slate-800">
                   <div className="text-[10px] font-mono text-slate-500">MAX SHARPE</div>
-                  <div className="font-display text-xl font-bold text-cyan-600 dark:text-cyan-300">
+                  <div className="font-display text-xl font-medium text-cyan-600 dark:text-cyan-300">
                     {markowitz.maxSharpe.sharpe.toFixed(2)}
                   </div>
                   <div className="text-[11px] font-mono text-slate-500">
@@ -296,13 +296,13 @@ export const FinancialLab: React.FC<FinancialLabProps> = ({ lang }) => {
                   <div className="text-[10px] font-mono text-slate-500">
                     {lang === 'fr' ? 'PORT. TANGENT (E[R]/σ)' : 'TANGENCY (E[R]/σ)'}
                   </div>
-                  <div className="font-display text-xl font-bold text-slate-900 dark:text-white">
+                  <div className="font-display text-xl font-medium text-slate-900 dark:text-white">
                     {markowitz.maxSharpe.expectedReturn.toFixed(1)}% / {markowitz.maxSharpe.volatility.toFixed(1)}%
                   </div>
                 </div>
                 <div className="p-3.5 rounded-xl bg-slate-100/80 dark:bg-midnight-950/80 border border-slate-200 dark:border-slate-800 col-span-2 sm:col-span-1">
                   <div className="text-[10px] font-mono text-slate-500">MIN VARIANCE (σ)</div>
-                  <div className="font-display text-xl font-bold text-indigo-500 dark:text-indigo-300">
+                  <div className="font-display text-xl font-medium text-indigo-500 dark:text-indigo-300">
                     {markowitz.minVar.volatility.toFixed(1)}%
                   </div>
                   <div className="text-[11px] font-mono text-slate-500">
@@ -366,7 +366,7 @@ export const FinancialLab: React.FC<FinancialLabProps> = ({ lang }) => {
           <div className="bento-card p-5 sm:p-7 grid grid-cols-1 lg:grid-cols-12 gap-7">
             <div className="lg:col-span-5 space-y-4">
               <div className="flex items-center justify-between gap-2">
-                <h3 className="font-display text-xl font-bold text-slate-950 dark:text-white">
+                <h3 className="font-display text-xl font-medium text-slate-950 dark:text-white">
                   VaR / CVaR &amp; Monte-Carlo (GBM)
                 </h3>
                 <button
@@ -540,7 +540,7 @@ export const FinancialLab: React.FC<FinancialLabProps> = ({ lang }) => {
         {tab === 'npv' && (
           <div className="bento-card p-5 sm:p-7 grid grid-cols-1 lg:grid-cols-12 gap-7">
             <div className="lg:col-span-5 space-y-4">
-              <h3 className="font-display text-xl font-bold text-slate-950 dark:text-white">
+              <h3 className="font-display text-xl font-medium text-slate-950 dark:text-white">
                 {lang === 'fr' ? 'Simulateur VAN, TRI & Sensibilité WACC' : 'NPV, IRR & WACC Sensitivity Simulator'}
               </h3>
               <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
@@ -663,7 +663,7 @@ export const FinancialLab: React.FC<FinancialLabProps> = ({ lang }) => {
         {tab === 'risk' && (
           <div className="bento-card p-5 sm:p-7 grid grid-cols-1 lg:grid-cols-12 gap-7">
             <div className="lg:col-span-5 space-y-4">
-              <h3 className="font-display text-xl font-bold text-slate-950 dark:text-white">
+              <h3 className="font-display text-xl font-medium text-slate-950 dark:text-white">
                 {lang === 'fr' ? 'Matrice Dynamique des Risques (5×5)' : 'Dynamic Risk & Control Matrix (5×5)'}
               </h3>
               <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">

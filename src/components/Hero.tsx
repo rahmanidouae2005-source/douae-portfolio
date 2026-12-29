@@ -2,8 +2,6 @@ import React from 'react';
 import {
   ArrowDownRight,
   Award,
-  Briefcase,
-  Compass,
   Download,
 } from 'lucide-react';
 import { usePortfolioStore } from '../store/PortfolioStore';
@@ -41,40 +39,45 @@ export const Hero: React.FC<HeroProps> = React.memo(({
   return (
     <section
       id="top"
-      className="relative overflow-hidden pt-24 pb-14 sm:pt-28 sm:pb-20"
+      className="relative overflow-hidden pt-28 pb-16 sm:pt-32 sm:pb-24 border-b"
+      style={{
+        backgroundColor: 'var(--lux-bg-alt)',
+        borderColor: 'var(--lux-border)',
+      }}
     >
-      <div className="absolute inset-0 pointer-events-none opacity-80">
+      <div className="absolute inset-0 pointer-events-none opacity-45">
         <HeroCanvas theme={theme} animationsEnabled={animOn} />
       </div>
 
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-          {/* Left Column — Clear Professional Identity */}
-          <div className="lg:col-span-7 space-y-5">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-mono font-medium border"
-              style={{
-                backgroundColor: 'var(--lux-surface)',
-                borderColor: 'var(--lux-border-strong)',
-                color: 'var(--lux-primary-deep)',
-              }}
+      <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+          {/* Left Column — Editorial Identity */}
+          <div className="lg:col-span-7 space-y-6">
+            <div
+              className="inline-flex items-center gap-2.5 text-sm font-mono tabular-nums"
+              style={{ color: 'var(--lux-primary-deep)' }}
             >
-              <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
-              <span className="dark:text-ivory">
+              <span
+                className="w-1.5 h-1.5 rounded-full shrink-0"
+                style={{ backgroundColor: 'var(--lux-primary)' }}
+                aria-hidden="true"
+              />
+              <span className="dark:text-ballet">
                 {lang === 'fr'
-                  ? 'STAGE PFE · 4 MOIS · DÈS LE 1ER FÉVRIER 2027'
-                  : 'FINAL-YEAR INTERNSHIP (PFE) · 4 MONTHS · FROM FEB 1, 2027'}
+                  ? 'Stage PFE · 4 mois · Dès le 1er février 2027'
+                  : 'Final-year internship (PFE) · 4 months · From Feb 1, 2027'}
               </span>
             </div>
 
-            <div className="space-y-2">
+            <div className="space-y-3">
               <h1
-                className="font-display text-5xl sm:text-6xl lg:text-[4.5rem] font-semibold leading-[1.03] tracking-tight"
+                className="font-display text-5xl sm:text-6xl lg:text-[4.5rem] font-medium leading-[1.02] tracking-tight"
                 style={{ color: 'var(--lux-ink)' }}
               >
                 {PROFILE.name}
               </h1>
               <p
-                className="font-display text-2xl sm:text-3xl font-medium"
+                className="font-display text-2xl sm:text-[1.75rem] font-normal leading-snug"
                 style={{ color: 'var(--lux-primary)' }}
               >
                 {lang === 'fr'
@@ -84,7 +87,7 @@ export const Hero: React.FC<HeroProps> = React.memo(({
             </div>
 
             <p
-              className="text-base sm:text-lg leading-relaxed max-w-2xl"
+              className="text-base leading-relaxed max-w-xl"
               style={{ color: 'var(--lux-ink-muted)' }}
             >
               {lang === 'fr'
@@ -92,9 +95,20 @@ export const Hero: React.FC<HeroProps> = React.memo(({
                 : 'Final-year financial engineering student at EMSI Tangier. I build quantitative models in Python and financial reporting tools. My work includes an internship at Tanger Med Special Agency (TMSA) and an event study covering 12 listed financial institutions.'}
             </p>
 
-            {/* Single verifiable distinction */}
-            <div className="flex items-start gap-2.5 text-sm" style={{ color: 'var(--lux-ink)' }}>
-              <Award className="w-4 h-4 mt-0.5 shrink-0" style={{ color: 'var(--lux-primary)' }} />
+            {/* Single verifiable distinction — ruled editorial note */}
+            <div
+              className="flex items-start gap-3 pt-4 border-t text-sm max-w-xl"
+              style={{
+                borderColor: 'var(--lux-border)',
+                color: 'var(--lux-ink)',
+              }}
+            >
+              <Award
+                className="w-4 h-4 mt-0.5 shrink-0"
+                strokeWidth={1.75}
+                style={{ color: 'var(--lux-primary)' }}
+                aria-hidden="true"
+              />
               <span>
                 {lang === 'fr'
                   ? '3e place — Olympiades Forum Assur’Carrière 2026 (Fédération Marocaine de l’Assurance · Atlantic Re)'
@@ -102,92 +116,86 @@ export const Hero: React.FC<HeroProps> = React.memo(({
               </span>
             </div>
 
-            {/* Primary & Secondary Actions */}
+            {/* Clear Primary + Secondary CTA hierarchy */}
             <div className="flex flex-wrap items-center gap-3 pt-2">
               <a
                 href="#projects"
                 data-testid="hero-projects-cta"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-sm font-semibold text-white shadow-luxury-glow transition-transform hover:scale-[1.02] active:scale-[0.99]"
-                style={{
-                  background: 'linear-gradient(135deg, var(--lux-primary-deep), var(--lux-primary))',
-                }}
+                className="btn-luxury-primary inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-medium"
               >
                 {lang === 'fr' ? 'Voir mes projets' : 'View my projects'}
-                <ArrowDownRight className="w-4 h-4" />
+                <ArrowDownRight className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
               </a>
 
               <a
                 href={`${baseUrl}CV_Douae_RAHMANI.pdf`}
                 download="CV_Douae_RAHMANI.pdf"
                 data-testid="hero-cv-cta"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-full text-sm font-semibold border transition"
-                style={{
-                  backgroundColor: 'var(--lux-surface)',
-                  borderColor: 'var(--lux-border-strong)',
-                  color: 'var(--lux-ink)',
-                }}
+                className="btn-luxury-outline inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-medium"
               >
-                <Download className="w-4 h-4" style={{ color: 'var(--lux-primary)' }} />
+                <Download className="w-4 h-4" strokeWidth={1.75} style={{ color: 'var(--lux-primary)' }} aria-hidden="true" />
                 {lang === 'fr' ? 'Télécharger mon CV' : 'Download Resume'}
               </a>
 
-              <button
-                type="button"
-                onClick={onOpenRecruiter}
-                data-testid="hero-recruiter-cta"
-                className="inline-flex items-center gap-2 px-4 py-3 rounded-full text-sm font-medium border transition"
-                style={{
-                  backgroundColor: 'var(--lux-surface-soft)',
-                  borderColor: 'var(--lux-border)',
-                  color: 'var(--lux-ink)',
-                }}
-              >
-                <Briefcase className="w-4 h-4" style={{ color: 'var(--lux-primary)' }} />
-                {lang === 'fr' ? 'Vue Recruteur' : 'Recruiter View'}
-              </button>
-
-              <button
-                type="button"
-                onClick={handleOpenCreative}
-                data-testid="discover-my-world-btn"
-                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-mono font-medium underline underline-offset-4 transition"
-                style={{ color: 'var(--lux-primary)' }}
-              >
-                <Compass className="w-3.5 h-3.5" />
-                {lang === 'fr' ? 'Explorer l’univers 3D' : 'Explore 3D Space'}
-              </button>
+              <div className="flex items-center gap-4 sm:pl-2 text-sm">
+                <button
+                  type="button"
+                  onClick={onOpenRecruiter}
+                  data-testid="hero-recruiter-cta"
+                  className="font-medium underline underline-offset-4 decoration-1 transition-colors"
+                  style={{ color: 'var(--lux-ink)' }}
+                >
+                  {lang === 'fr' ? 'Vue Recruteur' : 'Recruiter View'}
+                </button>
+                <span aria-hidden="true" style={{ color: 'var(--lux-border-strong)' }}>·</span>
+                <button
+                  type="button"
+                  onClick={handleOpenCreative}
+                  data-testid="discover-my-world-btn"
+                  className="font-medium underline underline-offset-4 decoration-1 transition-colors"
+                  style={{ color: 'var(--lux-primary)' }}
+                >
+                  {lang === 'fr' ? 'Univers 3D' : '3D Space'}
+                </button>
+              </div>
             </div>
           </div>
 
-          {/* Right Column — Clean Portrait without redundant biography */}
+          {/* Right Column — Archival Portrait Moment */}
           <div className="lg:col-span-5 flex justify-center lg:justify-end">
-            <figure className="relative w-full max-w-sm">
+            <figure className="relative w-full max-w-[360px]">
               <div
-                className="rounded-3xl overflow-hidden border shadow-luxury-card"
+                className="p-2 rounded-2xl border"
                 style={{
                   borderColor: 'var(--lux-border-strong)',
                   backgroundColor: 'var(--lux-surface-solid)',
+                  boxShadow: 'var(--lux-shadow)',
                 }}
               >
-                <picture>
-                  <source srcSet={`${baseUrl}portrait-douae.webp`} type="image/webp" />
-                  <img
-                    src={`${baseUrl}portrait-douae.jpg`}
-                    alt={lang === 'fr'
-                      ? 'Portrait professionnel de Douae Rahmani, élève-ingénieure en génie financier à l’EMSI Tanger'
-                      : 'Professional portrait of Douae Rahmani, financial engineering student at EMSI Tangier'}
-                    width={480}
-                    height={580}
-                    fetchPriority="high"
-                    className="w-full h-auto object-cover aspect-[4/5]"
-                  />
-                </picture>
+                <div className="rounded-lg overflow-hidden">
+                  <picture>
+                    <source srcSet={`${baseUrl}portrait-douae.webp`} type="image/webp" />
+                    <img
+                      src={`${baseUrl}portrait-douae.jpg`}
+                      alt={lang === 'fr'
+                        ? 'Portrait professionnel de Douae Rahmani, élève-ingénieure en génie financier à l’EMSI Tanger'
+                        : 'Professional portrait of Douae Rahmani, financial engineering student at EMSI Tangier'}
+                      width={480}
+                      height={580}
+                      fetchPriority="high"
+                      className="w-full h-auto object-cover aspect-[4/5]"
+                    />
+                  </picture>
+                </div>
               </div>
               <figcaption
-                className="mt-3 text-center text-xs font-mono"
+                className="mt-3 flex items-center justify-between text-xs px-1"
                 style={{ color: 'var(--lux-ink-muted)' }}
               >
-                EMSI Tanger · {lang === 'fr' ? '5e année Génie Financier — Actuariat & Finance' : '5th Year Financial Engineering — Actuarial & Finance'}
+                <span>EMSI Tanger</span>
+                <span className="font-mono tabular-nums">
+                  {lang === 'fr' ? '5e année · Actuariat & Finance' : '5th Year · Actuarial & Finance'}
+                </span>
               </figcaption>
             </figure>
           </div>

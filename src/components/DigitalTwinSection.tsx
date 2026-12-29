@@ -204,7 +204,7 @@ export const DigitalTwinSection: React.FC<DigitalTwinSectionProps> = ({
                 }}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-champagne">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-mono  text-champagne">
                     <Database className="w-3.5 h-3.5" />
                     {configured ? `Realtime · ${syncMode}` : 'Central Store Live Sync'}
                   </span>
@@ -222,7 +222,7 @@ export const DigitalTwinSection: React.FC<DigitalTwinSectionProps> = ({
 
                 <div className="grid grid-cols-3 gap-2 text-center">
                   <div className="rounded-2xl p-2.5 bg-midnight-950/90 text-ivory border border-sigpink/25">
-                    <div className="font-display text-xl font-bold text-sigpink">
+                    <div className="font-display text-xl font-medium text-sigpink">
                       {publishedProjects.length}
                     </div>
                     <div className="text-[10px] text-ballet/80">
@@ -230,7 +230,7 @@ export const DigitalTwinSection: React.FC<DigitalTwinSectionProps> = ({
                     </div>
                   </div>
                   <div className="rounded-2xl p-2.5 bg-midnight-950/90 text-ivory border border-champagne/30">
-                    <div className="font-display text-xl font-bold text-champagne">
+                    <div className="font-display text-xl font-medium text-champagne">
                       {publishedCertifications.length}
                     </div>
                     <div className="text-[10px] text-ballet/80">
@@ -238,7 +238,7 @@ export const DigitalTwinSection: React.FC<DigitalTwinSectionProps> = ({
                     </div>
                   </div>
                   <div className="rounded-2xl p-2.5 bg-midnight-950/90 text-ivory border border-sigpink/25">
-                    <div className="font-display text-xl font-bold text-ballet">
+                    <div className="font-display text-xl font-medium text-ballet">
                       {publishedSkills.length}
                     </div>
                     <div className="text-[10px] text-ballet/80">Skills</div>

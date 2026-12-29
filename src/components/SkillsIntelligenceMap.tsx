@@ -253,7 +253,7 @@ export const SkillsIntelligenceMap: React.FC<SkillsIntelligenceMapProps> = ({
           {/* Right Evidence Card */}
           <div className="lg:col-span-5 bento-card p-6 flex flex-col justify-between space-y-5">
             <div className="space-y-4">
-              <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-cyan-500">
+              <div className="inline-flex items-center gap-2 text-xs font-semibold  text-cyan-500">
                 <CheckCircle2 className="w-4 h-4" />
                 <span>
                   {SKILL_DOMAINS.find((d) => d.id === activeNode.domainId)?.label[lang]}

@@ -325,12 +325,12 @@ function AppInner() {
             style={{ borderColor: 'var(--lux-border)' }}
           >
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
-              <p className="text-xs font-mono uppercase tracking-[0.22em]" style={{ color: 'var(--lux-primary)' }}>
+              <p className="text-xs font-mono " style={{ color: 'var(--lux-primary)' }}>
                 {lang === 'fr' ? 'EXPÉRIENCES OPTIONNELLES' : 'OPTIONAL EXPERIENCES'}
               </p>
               <h2
                 id="creative-space-heading"
-                className="font-display text-3xl sm:text-4xl font-semibold mt-1"
+                className="font-display text-3xl sm:text-4xl font-medium mt-1"
                 style={{ color: 'var(--lux-ink)' }}
               >
                 {lang === 'fr'

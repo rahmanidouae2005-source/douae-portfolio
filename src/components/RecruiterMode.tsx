@@ -81,7 +81,7 @@ export const RecruiterMode: React.FC<RecruiterModeProps> = ({
                 ref={headingRef}
                 tabIndex={-1}
                 data-testid="recruiter-heading"
-                className="font-display text-3xl sm:text-4xl font-semibold focus:outline-none"
+                className="font-display text-3xl sm:text-4xl font-medium focus:outline-none"
                 style={{ color: 'var(--lux-ink)' }}
               >
                 {PROFILE.name}
@@ -97,7 +97,7 @@ export const RecruiterMode: React.FC<RecruiterModeProps> = ({
               href={`${baseUrl}CV_Douae_RAHMANI.pdf`}
               download="CV_Douae_RAHMANI.pdf"
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-semibold text-white"
-              style={{ background: 'linear-gradient(135deg, var(--lux-primary-deep), var(--lux-primary))' }}
+              style={{ backgroundColor: 'var(--lux-primary-deep)' }}
             >
               <Download className="w-4 h-4" />
               {lang === 'fr' ? 'Télécharger le CV' : 'Download Resume'}

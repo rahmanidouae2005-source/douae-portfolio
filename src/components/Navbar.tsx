@@ -4,7 +4,6 @@ import {
   Download,
   Menu,
   Moon,
-  Sparkles,
   Sun,
   X,
 } from 'lucide-react';
@@ -51,7 +50,7 @@ const ScrollProgressBar: React.FC = () => {
       className="h-[2px] w-full origin-left"
       style={{
         transform: 'scaleX(0)',
-        background: 'linear-gradient(90deg, var(--lux-primary-deep), var(--lux-primary), var(--lux-champagne))',
+        backgroundColor: 'var(--lux-primary-deep)',
       }}
     />
   );
@@ -89,30 +88,30 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
 
   return (
     <header
-      className="fixed top-0 inset-x-0 z-50 backdrop-blur-md border-b"
+      className="fixed top-0 inset-x-0 z-50 border-b"
       style={{
-        backgroundColor: 'var(--lux-surface)',
+        backgroundColor: 'var(--lux-surface-solid)',
         borderColor: 'var(--lux-border)',
       }}
     >
       <ScrollProgressBar />
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <div className="max-w-7xl mx-auto px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
         {/* Brand */}
         <a
           href="#top"
           onClick={() => {
             if (viewMode === 'recruiter') onToggleViewMode();
           }}
-          className="flex items-center gap-2.5 shrink-0"
+          className="flex items-center gap-3 shrink-0"
           aria-label="Douae Rahmani — Accueil"
         >
           <DrMonogram size={32} animated={false} />
           <div className="hidden sm:block leading-tight">
-            <span className="font-display text-base font-semibold block" style={{ color: 'var(--lux-ink)' }}>
+            <span className="font-display text-lg font-medium block leading-none" style={{ color: 'var(--lux-ink)' }}>
               Douae Rahmani
             </span>
-            <span className="text-[10px] font-mono uppercase tracking-wider" style={{ color: 'var(--lux-primary)' }}>
-              {lang === 'fr' ? 'Génie Financier & Actuariat' : 'Financial Eng. & Actuarial'}
+            <span className="text-xs block mt-0.5" style={{ color: 'var(--lux-ink-muted)' }}>
+              {lang === 'fr' ? 'Génie financier & actuariat' : 'Financial eng. & actuarial'}
             </span>
           </div>
         </a>
@@ -127,7 +126,7 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
               <a
                 key={link.href}
                 href={link.href}
-                className="px-3 py-1.5 rounded-full text-xs font-medium transition hover:bg-ballet/40 dark:hover:bg-burgundy/30"
+                className="px-3 py-1.5 rounded-lg text-sm font-normal transition-colors hover:bg-ballet/30 dark:hover:bg-burgundy/25"
                 style={{ color: 'var(--lux-ink)' }}
               >
                 {link.label}
@@ -136,47 +135,40 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
           </nav>
         )}
 
-        {/* Right Utility Controls */}
-        <div className="flex items-center gap-1.5 sm:gap-2">
+        {/* Right Utility Controls — unified rounded-lg radius */}
+        <div className="flex items-center gap-2">
           <a
             href={`${baseUrl}CV_Douae_RAHMANI.pdf`}
             download="CV_Douae_RAHMANI.pdf"
             aria-label={lang === 'fr' ? 'Télécharger le CV en PDF' : 'Download Resume PDF'}
-            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition"
+            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors"
             style={{
               borderColor: 'var(--lux-border-strong)',
-              color: 'var(--lux-primary-deep)',
-              backgroundColor: 'var(--lux-surface-soft)',
+              color: 'var(--lux-ink)',
+              backgroundColor: 'var(--lux-surface-solid)',
             }}
           >
-            <Download className="w-3.5 h-3.5" />
+            <Download className="w-3.5 h-3.5" strokeWidth={1.75} style={{ color: 'var(--lux-primary)' }} aria-hidden="true" />
             <span>CV</span>
           </a>
 
-          {/* Single Unified Recruiter View Toggle — ALWAYS has an accessible name */}
+          {/* Single Unified Recruiter View Toggle */}
           <button
             type="button"
             data-testid="recruiter-mode-toggle"
             onClick={onToggleViewMode}
             aria-label={recruiterLabel}
             aria-pressed={viewMode === 'recruiter'}
-            className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-semibold border transition ${
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
               viewMode === 'recruiter'
-                ? 'border-deeprose bg-burgundy text-ivory'
-                : 'border-ballet/80 dark:border-midnight-700 text-burgundy dark:text-ballet hover:border-deeprose'
+                ? 'border-burgundy bg-burgundy text-ivory'
+                : 'border-[var(--lux-border-strong)] text-[var(--lux-ink)] hover:border-deeprose'
             }`}
           >
-            {viewMode === 'recruiter' ? (
-              <>
-                <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
-                <span className="hidden sm:inline">{lang === 'fr' ? 'Portfolio' : 'Portfolio'}</span>
-              </>
-            ) : (
-              <>
-                <Briefcase className="w-3.5 h-3.5" aria-hidden="true" />
-                <span className="hidden sm:inline">{lang === 'fr' ? 'Recruteur' : 'Recruiter'}</span>
-              </>
-            )}
+            <Briefcase className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
+            <span className="hidden sm:inline">
+              {viewMode === 'recruiter' ? 'Portfolio' : lang === 'fr' ? 'Recruteur' : 'Recruiter'}
+            </span>
           </button>
 
           {/* Language Toggle */}
@@ -184,18 +176,18 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
             type="button"
             onClick={onToggleLang}
             aria-label={lang === 'fr' ? 'Switch language to English' : 'Passer la langue en français'}
-            className="min-w-[34px] min-h-[34px] px-2 py-1 rounded-full border text-xs font-mono font-semibold transition"
+            className="min-w-[34px] min-h-[34px] px-2 py-1 rounded-lg border text-xs font-mono font-medium transition-colors"
             style={{ borderColor: 'var(--lux-border-strong)', color: 'var(--lux-ink)' }}
           >
             {lang.toUpperCase()}
           </button>
 
-          {/* 2-Theme Accessible Switcher (Ballet Rose Light / Midnight Muse Dark) */}
+          {/* 2-Theme Accessible Switcher */}
           <div
             data-testid="theme-selector"
             role="group"
             aria-label={lang === 'fr' ? 'Choix du thème visuel' : 'Visual theme selector'}
-            className="inline-flex items-center gap-0.5 p-0.5 rounded-full border"
+            className="inline-flex items-center gap-0.5 p-0.5 rounded-lg border"
             style={{
               backgroundColor: 'var(--lux-surface-soft)',
               borderColor: 'var(--lux-border)',
@@ -207,11 +199,11 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
               onClick={() => onSelectTheme('ballet')}
               aria-label={lang === 'fr' ? 'Thème clair Ballet Rose' : 'Ballet Rose light theme'}
               aria-pressed={!isDark}
-              className={`min-w-[30px] min-h-[30px] rounded-full inline-flex items-center justify-center transition ${
-                !isDark ? 'bg-burgundy text-ivory shadow-sm' : 'text-ballet/80 hover:text-ivory'
+              className={`min-w-[28px] min-h-[28px] rounded-md inline-flex items-center justify-center transition-colors ${
+                !isDark ? 'bg-burgundy text-ivory' : 'text-ballet/80 hover:text-ivory'
               }`}
             >
-              <Sun className="w-3.5 h-3.5" aria-hidden="true" />
+              <Sun className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
             </button>
             <button
               type="button"
@@ -219,11 +211,11 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
               onClick={() => onSelectTheme('midnight')}
               aria-label={lang === 'fr' ? 'Thème sombre Midnight Muse' : 'Midnight Muse dark theme'}
               aria-pressed={isDark}
-              className={`min-w-[30px] min-h-[30px] rounded-full inline-flex items-center justify-center transition ${
-                isDark ? 'bg-dusty text-midnight-950 shadow-sm' : 'text-burgundy/75 hover:text-burgundy'
+              className={`min-w-[28px] min-h-[28px] rounded-md inline-flex items-center justify-center transition-colors ${
+                isDark ? 'bg-dusty text-midnight-950' : 'text-burgundy/75 hover:text-burgundy'
               }`}
             >
-              <Moon className="w-3.5 h-3.5" aria-hidden="true" />
+              <Moon className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
             </button>
           </div>
 
@@ -239,7 +231,7 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
               className="lg:hidden min-w-[34px] min-h-[34px] p-1.5 rounded-lg border inline-flex items-center justify-center"
               style={{ borderColor: 'var(--lux-border-strong)', color: 'var(--lux-ink)' }}
             >
-              {mobileOpen ? <X className="w-4 h-4" aria-hidden="true" /> : <Menu className="w-4 h-4" aria-hidden="true" />}
+              {mobileOpen ? <X className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" /> : <Menu className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />}
             </button>
           )}
         </div>
@@ -250,7 +242,7 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
         <nav
           id="mobile-nav-drawer"
           aria-label={lang === 'fr' ? 'Navigation mobile' : 'Mobile navigation'}
-          className="lg:hidden px-4 pb-4 pt-3 border-t space-y-2"
+          className="lg:hidden px-6 pb-5 pt-4 border-t space-y-3"
           style={{
             backgroundColor: 'var(--lux-surface-solid)',
             borderColor: 'var(--lux-border)',
@@ -262,7 +254,7 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
                 key={l.href}
                 href={l.href}
                 onClick={() => setMobileOpen(false)}
-                className="px-3 py-2.5 rounded-xl text-xs font-medium text-center border"
+                className="px-3 py-2.5 rounded-lg text-sm font-normal text-center border"
                 style={{
                   backgroundColor: 'var(--lux-surface-soft)',
                   borderColor: 'var(--lux-border)',
@@ -277,10 +269,9 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
             href={`${baseUrl}CV_Douae_RAHMANI.pdf`}
             download="CV_Douae_RAHMANI.pdf"
             onClick={() => setMobileOpen(false)}
-            className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold text-white"
-            style={{ background: 'linear-gradient(135deg, var(--lux-primary-deep), var(--lux-primary))' }}
+            className="btn-luxury-primary w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium"
           >
-            <Download className="w-3.5 h-3.5" />
+            <Download className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
             {lang === 'fr' ? 'Télécharger le CV (PDF)' : 'Download Resume (PDF)'}
           </a>
         </nav>

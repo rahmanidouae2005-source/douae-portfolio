@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useFocusTrap } from '../hooks/useFocusTrap';
-import { ArrowUpRight, Bot, Send, Sparkles, X } from 'lucide-react';
+import { MessageSquare, ArrowUpRight, Send, X } from 'lucide-react';
 import { usePortfolioStore } from '../store/PortfolioStore';
 import { Lang } from '../data/types';
 
@@ -247,11 +247,10 @@ export const LocalAssistant: React.FC<LocalAssistantProps> = ({
           onInteract?.();
         }}
         aria-label="Ask Douae"
-        className="fixed bottom-5 right-5 z-[80] inline-flex items-center gap-2 px-4 py-3 rounded-2xl bg-burgundy dark:bg-sigpink text-ivory dark:text-midnight-950 font-semibold text-xs shadow-2xl border border-champagne/40 hover:scale-[1.02] transition print:hidden"
+        className="fixed bottom-5 right-5 z-[80] inline-flex items-center gap-2 px-3.5 py-2.5 rounded-lg bg-burgundy dark:bg-sigpink text-ivory dark:text-midnight-950 font-medium text-xs border border-burgundy/40 dark:border-sigpink/40 transition-colors hover:bg-[#5C1B36] print:hidden"
       >
-        <Bot className="w-4 h-4" />
+        <MessageSquare className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
         <span>Ask Douae</span>
-        <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
       </button>
       )}
 
@@ -266,7 +265,7 @@ export const LocalAssistant: React.FC<LocalAssistantProps> = ({
         >
           <div className="px-4 py-3 border-b border-slate-800 bg-slate-900/90 flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-cyan-400" />
+              <MessageSquare className="w-4 h-4 text-sigpink" strokeWidth={1.75} aria-hidden="true" />
               <div>
                 <p className="text-xs font-bold text-white">Ask Douae · Synchronisé</p>
                 <p className="text-[10px] text-slate-400">

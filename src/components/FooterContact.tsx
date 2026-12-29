@@ -232,10 +232,10 @@ export const FooterContact: React.FC<FooterContactProps> = React.memo(({ lang, o
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         {/* Section Header */}
         <div className="max-w-2xl">
-          <p className="text-xs font-mono uppercase tracking-[0.22em]" style={{ color: 'var(--lux-primary)' }}>
+          <p className="text-xs font-mono " style={{ color: 'var(--lux-primary)' }}>
             {lang === 'fr' ? 'STAGE PFE · FÉVRIER 2027' : 'PFE INTERNSHIP · FEBRUARY 2027'}
           </p>
-          <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-semibold mt-2" style={{ color: 'var(--lux-ink)' }}>
+          <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-medium mt-2" style={{ color: 'var(--lux-ink)' }}>
             {lang === 'fr' ? 'Disponibilité et contact' : 'Availability & Contact'}
           </h2>
           <p className="text-sm sm:text-base mt-3 leading-relaxed" style={{ color: 'var(--lux-ink-muted)' }}>
@@ -252,8 +252,8 @@ export const FooterContact: React.FC<FooterContactProps> = React.memo(({ lang, o
           <div className="flex flex-wrap items-center gap-2.5">
             <a
               href={`mailto:${PROFILE.email}`}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-white"
-              style={{ background: 'linear-gradient(135deg, var(--lux-primary-deep), var(--lux-primary))' }}
+              className="inline-flex items-center gap-2 px-4 py-2.5 btn-luxury-primary rounded-lg text-xs sm:text-sm font-medium"
+              
             >
               <Mail className="w-4 h-4 shrink-0" />
               <span className="break-all">{PROFILE.email}</span>
@@ -263,7 +263,7 @@ export const FooterContact: React.FC<FooterContactProps> = React.memo(({ lang, o
               type="button"
               data-testid="copy-email-btn"
               onClick={handleCopyEmail}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-xs sm:text-sm font-medium border transition"
+              className="inline-flex items-center gap-2 px-4 py-2.5 btn-luxury-outline rounded-lg text-xs sm:text-sm font-medium"
               style={{
                 backgroundColor: 'var(--lux-surface-soft)',
                 borderColor: 'var(--lux-border-strong)',
@@ -281,7 +281,7 @@ export const FooterContact: React.FC<FooterContactProps> = React.memo(({ lang, o
               target="_blank"
               rel="noopener noreferrer"
               data-testid="gmail-web-compose"
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs sm:text-sm font-medium border transition"
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 btn-luxury-outline rounded-lg text-xs sm:text-sm font-medium"
               style={{ borderColor: 'var(--lux-border-strong)', color: 'var(--lux-ink)' }}
             >
               <MailOpen className="w-3.5 h-3.5 shrink-0" />
@@ -292,7 +292,7 @@ export const FooterContact: React.FC<FooterContactProps> = React.memo(({ lang, o
               href={PROFILE.linkedin}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs sm:text-sm font-medium border transition"
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 btn-luxury-outline rounded-lg text-xs sm:text-sm font-medium"
               style={{ borderColor: 'var(--lux-border-strong)', color: 'var(--lux-ink)' }}
             >
               LinkedIn
@@ -302,7 +302,7 @@ export const FooterContact: React.FC<FooterContactProps> = React.memo(({ lang, o
             <a
               href={`${base}CV_Douae_RAHMANI.pdf`}
               download="CV_Douae_RAHMANI.pdf"
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs sm:text-sm font-medium border transition"
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 btn-luxury-outline rounded-lg text-xs sm:text-sm font-medium"
               style={{ borderColor: 'var(--lux-border-strong)', color: 'var(--lux-ink)' }}
             >
               <Download className="w-3.5 h-3.5 shrink-0" />
@@ -313,7 +313,7 @@ export const FooterContact: React.FC<FooterContactProps> = React.memo(({ lang, o
               <button
                 type="button"
                 onClick={onOpenAssistant}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs sm:text-sm font-medium border transition"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 btn-luxury-outline rounded-lg text-xs sm:text-sm font-medium"
                 style={{ borderColor: 'var(--lux-border)', color: 'var(--lux-primary)' }}
               >
                 <MessageSquare className="w-3.5 h-3.5 shrink-0" />
@@ -351,7 +351,7 @@ export const FooterContact: React.FC<FooterContactProps> = React.memo(({ lang, o
               <DrMonogram size={36} animated={animOn} />
               <div className="min-w-0">
                 <p className="text-[11px] font-mono uppercase tracking-[0.18em]" style={{ color: 'var(--lux-primary)' }}>
-                  {lang === 'fr' ? 'CARTE DE CORRESPONDANCE' : 'CORRESPONDENCE CARD'}
+                  {lang === 'fr' ? 'Carte de correspondance' : 'Correspondence card'}
                 </p>
                 <p className="text-xs break-all" style={{ color: 'var(--lux-ink-muted)' }}>
                   {PROFILE.email}
@@ -365,7 +365,7 @@ export const FooterContact: React.FC<FooterContactProps> = React.memo(({ lang, o
               aria-expanded={envelopeOpen}
               aria-controls="envelope-content"
               onClick={() => (envelopeOpen ? closeEnvelope() : openEnvelope())}
-              className="relative z-10 self-start sm:self-auto shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold border transition"
+              className="relative z-10 self-start sm:self-auto shrink-0 inline-flex items-center gap-2 px-4 py-2 btn-luxury-outline rounded-lg text-xs font-medium"
               style={{
                 backgroundColor: 'var(--lux-surface-soft)',
                 borderColor: 'var(--lux-border-strong)',
@@ -480,7 +480,7 @@ export const FooterContact: React.FC<FooterContactProps> = React.memo(({ lang, o
                 </svg>
               </button>
 
-              <p className="editorial-italic text-xl mt-5" style={{ color: 'var(--lux-ink)' }}>
+              <p className="font-display text-xl mt-5" style={{ color: 'var(--lux-ink)' }}>
                 {envelopeOpening
                   ? lang === 'fr' ? 'Ouverture de l’enveloppe…' : 'Opening the envelope…'
                   : lang === 'fr'
@@ -513,7 +513,7 @@ export const FooterContact: React.FC<FooterContactProps> = React.memo(({ lang, o
                     type="button"
                     onClick={() => setIntentionId(item.id)}
                     aria-pressed={intentionId === item.id}
-                    className={`px-3 py-1.5 rounded-full text-xs font-medium border transition ${
+                    className={`px-3 py-1.5 btn-luxury-outline rounded-lg text-xs font-medium ${
                       intentionId === item.id
                         ? 'bg-burgundy text-ivory border-burgundy'
                         : 'border-ballet dark:border-midnight-700'
@@ -610,7 +610,7 @@ export const FooterContact: React.FC<FooterContactProps> = React.memo(({ lang, o
                   disabled={isSending}
                   aria-busy={isSending}
                   className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-semibold text-white disabled:opacity-60 disabled:cursor-wait"
-                  style={{ background: 'linear-gradient(135deg, var(--lux-primary-deep), var(--lux-primary))' }}
+                  
                 >
                   {isSending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
                   {isSending
@@ -663,7 +663,7 @@ export const FooterContact: React.FC<FooterContactProps> = React.memo(({ lang, o
                       rel="noopener noreferrer"
                       data-testid="contact-gmail-fallback"
                       className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-semibold text-white"
-                      style={{ background: 'linear-gradient(135deg, var(--lux-primary-deep), var(--lux-primary))' }}
+                      
                     >
                       <MailOpen className="w-3.5 h-3.5" />
                       {lang === 'fr' ? 'Ouvrir dans Gmail Web' : 'Open in Gmail Web'}
