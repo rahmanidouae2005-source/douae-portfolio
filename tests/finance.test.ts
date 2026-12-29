@@ -5,6 +5,8 @@ import {
   runMonteCarloVaR,
   computeNpvIrr,
   computeResidualRisk,
+  computeWaccDcf,
+  computeTreasuryStress,
 } from '../src/utils/financeMath.ts';
 import {
   computeIpoEventStudy,
@@ -155,4 +157,71 @@ test('Residual Risk computes inherent score and reduced residual score under con
   assert.equal(r.inherentScore, 20);
   assert.ok(r.residualScore < r.inherentScore);
   assert.ok(r.residualScore >= 1 && r.residualScore <= 25);
+});
+
+
+test('WACC & DCF computes exact CAPM, after-tax debt, Gordon Growth TV, EV & Equity Value', () => {
+  const res = computeWaccDcf({
+    riskFreePct: 3.5,
+    beta: 1.1,
+    erpPct: 6.0,
+    costOfDebtPct: 5.5,
+    taxRatePct: 20,
+    equityWeightPct: 60,
+    baseFcf: 1000,
+    fcfGrowthPct: 6,
+    terminalGrowthPct: 2.5,
+    netDebt: 2500,
+  });
+
+  // Ke = 3.5 + 1.1 * 6 = 10.1%
+  assert.ok(Math.abs(res.costOfEquityPct - 10.1) < 1e-6);
+  // Kd(1-T) = 5.5 * 0.8 = 4.4%
+  assert.ok(Math.abs(res.afterTaxCostOfDebtPct - 4.4) < 1e-6);
+  // WACC = 0.6 * 10.1 + 0.4 * 4.4 = 6.06 + 1.76 = 7.82%
+  assert.ok(Math.abs(res.waccPct - 7.82) < 1e-6);
+  assert.equal(res.guardTriggered, false);
+  assert.equal(res.rows.length, 5);
+  assert.ok(Number.isFinite(res.enterpriseValue) && res.enterpriseValue > res.pvExplicitFcf);
+  assert.ok(Math.abs(res.equityValue - (res.enterpriseValue - 2500)) < 1e-6);
+});
+
+test('WACC & DCF triggers stability guard when terminal growth >= WACC - 0.5%', () => {
+  const res = computeWaccDcf({
+    riskFreePct: 3.0,
+    beta: 0.8,
+    erpPct: 5.0,
+    costOfDebtPct: 4.0,
+    taxRatePct: 20,
+    equityWeightPct: 50,
+    baseFcf: 500,
+    fcfGrowthPct: 4,
+    terminalGrowthPct: 8.0, // exceeds WACC (~5.1%)
+    netDebt: 500,
+  });
+
+  assert.equal(res.guardTriggered, true);
+  assert.ok(res.effectiveTerminalGrowthPct < res.waccPct);
+  assert.ok(Number.isFinite(res.terminalValue) && res.terminalValue > 0);
+  assert.ok(Number.isFinite(res.equityValue));
+});
+
+test('Treasury & Liquidity Stress Test reduces ending cash and minimum liquidity under shocks', () => {
+  const res = computeTreasuryStress({
+    openingCash: 400,
+    monthlyRevenue: 300,
+    monthlyFixedCosts: 110,
+    variableCostRatioPct: 50,
+    revenueShockPct: -20,
+    dsoDelayDays: 30,
+    costInflationPct: 8,
+  });
+
+  assert.equal(res.rows.length, 12);
+  // Base monthly net CF = 300 - (110 + 150) = +40 -> 400 + 12*40 = 880
+  assert.ok(Math.abs(res.endingCashBase - 880) < 1e-6);
+  assert.ok(res.endingCashStress < res.endingCashBase);
+  assert.ok(res.minCashStress < res.minCashBase);
+  assert.ok(res.liquidityGap < 0);
+  assert.ok(Number.isFinite(res.stressRunwayMonths) && res.stressRunwayMonths > 0);
 });

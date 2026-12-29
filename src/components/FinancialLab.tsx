@@ -3,6 +3,8 @@ import {
   Activity,
   Calculator,
   FlaskConical,
+  Landmark,
+  Wallet,
   Maximize2,
   Minimize2,
   RefreshCw,
@@ -16,13 +18,15 @@ import {
   computeResidualRisk,
   RiskItem,
   runMonteCarloVaR,
+  computeWaccDcf,
+  computeTreasuryStress,
 } from '../utils/financeMath';
 
 interface FinancialLabProps {
   lang: Lang;
 }
 
-type LabTab = 'markowitz' | 'var' | 'npv' | 'risk';
+type LabTab = 'markowitz' | 'var' | 'npv' | 'dcf' | 'treasury' | 'risk';
 
 const INITIAL_RISKS: RiskItem[] = [
   {
@@ -106,7 +110,28 @@ export const FinancialLab: React.FC<FinancialLabProps> = ({ lang }) => {
   const [years, setYears] = useState(6);
   const [waccPct, setWaccPct] = useState(9);
 
-  // Tab 4: Risk Matrix state
+  // Tab 4: DCF & WACC state (pedagogical illustrative data in kMAD)
+  const [dcfRf, setDcfRf] = useState(3.5);
+  const [dcfBeta, setDcfBeta] = useState(1.1);
+  const [dcfErp, setDcfErp] = useState(6.0);
+  const [dcfKd, setDcfKd] = useState(5.5);
+  const [dcfTax, setDcfTax] = useState(20);
+  const [dcfEqWeight, setDcfEqWeight] = useState(65);
+  const [dcfBaseFcf, setDcfBaseFcf] = useState(1200);
+  const [dcfGrowth, setDcfGrowth] = useState(6.0);
+  const [dcfTermG, setDcfTermG] = useState(2.5);
+  const [dcfNetDebt, setDcfNetDebt] = useState(3000);
+
+  // Tab 5: Treasury & Liquidity Stress Test state (kMAD)
+  const [trOpenCash, setTrOpenCash] = useState(450);
+  const [trRevenue, setTrRevenue] = useState(320);
+  const [trFixed, setTrFixed] = useState(115);
+  const [trVarPct, setTrVarPct] = useState(50);
+  const [trRevShock, setTrRevShock] = useState(-18);
+  const [trDsoDelay, setTrDsoDelay] = useState(30);
+  const [trInflation, setTrInflation] = useState(6);
+
+  // Tab 6: Risk Matrix state
   const [risks, setRisks] = useState<RiskItem[]>(INITIAL_RISKS);
   const [selectedRiskId, setSelectedRiskId] = useState<string>('r1');
 
@@ -135,6 +160,37 @@ export const FinancialLab: React.FC<FinancialLabProps> = ({ lang }) => {
     [capex, annualCf, growthPct, years, waccPct]
   );
 
+  const dcfData = useMemo(
+    () =>
+      computeWaccDcf({
+        riskFreePct: dcfRf,
+        beta: dcfBeta,
+        erpPct: dcfErp,
+        costOfDebtPct: dcfKd,
+        taxRatePct: dcfTax,
+        equityWeightPct: dcfEqWeight,
+        baseFcf: dcfBaseFcf,
+        fcfGrowthPct: dcfGrowth,
+        terminalGrowthPct: dcfTermG,
+        netDebt: dcfNetDebt,
+      }),
+    [dcfRf, dcfBeta, dcfErp, dcfKd, dcfTax, dcfEqWeight, dcfBaseFcf, dcfGrowth, dcfTermG, dcfNetDebt]
+  );
+
+  const treasuryData = useMemo(
+    () =>
+      computeTreasuryStress({
+        openingCash: trOpenCash,
+        monthlyRevenue: trRevenue,
+        monthlyFixedCosts: trFixed,
+        variableCostRatioPct: trVarPct,
+        revenueShockPct: trRevShock,
+        dsoDelayDays: trDsoDelay,
+        costInflationPct: trInflation,
+      }),
+    [trOpenCash, trRevenue, trFixed, trVarPct, trRevShock, trDsoDelay, trInflation]
+  );
+
   const selectedRisk = risks.find((r) => r.id === selectedRiskId) || risks[0];
   const updateSelectedRisk = (patch: Partial<RiskItem>) => {
     setRisks((prev) => prev.map((r) => (r.id === selectedRisk.id ? { ...r, ...patch } : r)));
@@ -144,6 +200,8 @@ export const FinancialLab: React.FC<FinancialLabProps> = ({ lang }) => {
     { id: 'markowitz', labelFr: 'Frontière Efficiente', labelEn: 'Efficient Frontier', icon: <TrendingUp className="w-4 h-4" /> },
     { id: 'var', labelFr: 'VaR / CVaR & Monte-Carlo', labelEn: 'VaR / CVaR & Monte-Carlo', icon: <Activity className="w-4 h-4" /> },
     { id: 'npv', labelFr: 'VAN, TRI & Sensibilité', labelEn: 'NPV, IRR & Sensitivity', icon: <Calculator className="w-4 h-4" /> },
+    { id: 'dcf', labelFr: 'DCF & WACC', labelEn: 'DCF & WACC', icon: <Landmark className="w-4 h-4" /> },
+    { id: 'treasury', labelFr: 'Trésorerie & Stress Test', labelEn: 'Treasury & Stress Test', icon: <Wallet className="w-4 h-4" /> },
     { id: 'risk', labelFr: 'Matrice Risques 5×5', labelEn: '5×5 Risk Matrix', icon: <ShieldAlert className="w-4 h-4" /> },
   ];
 
@@ -203,11 +261,12 @@ export const FinancialLab: React.FC<FinancialLabProps> = ({ lang }) => {
             <button
               key={t.id}
               type="button"
+              data-testid={'lab-tab-' + t.id}
               onClick={() => setTab(t.id)}
               className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium border transition-all ${
                 tab === t.id
-                  ? 'bg-slate-950 dark:bg-cyan-400 text-white dark:text-midnight-950 border-transparent shadow-md'
-                  : 'border-slate-200 dark:border-slate-800 bg-white/70 dark:bg-midnight-900/70 text-slate-700 dark:text-slate-300 hover:border-cyan-400/60'
+                  ? 'bg-burgundy text-ivory border-burgundy shadow-sm'
+                  : 'border-slate-200 dark:border-slate-800 bg-white/70 dark:bg-midnight-900/70 text-slate-700 dark:text-slate-300 hover:border-burgundy/50'
               }`}
             >
               {t.icon}
@@ -660,6 +719,268 @@ export const FinancialLab: React.FC<FinancialLabProps> = ({ lang }) => {
         )}
 
         {/* TAB 4: 5x5 DYNAMIC RISK & INTERNAL CONTROL MATRIX */}
+
+        {/* TAB 4: DCF & WACC */}
+        {tab === 'dcf' && (
+          <div className="bento-card p-5 sm:p-7 grid grid-cols-1 lg:grid-cols-12 gap-7" data-testid="lab-panel-dcf">
+            <div className="lg:col-span-5 space-y-4">
+              <h3 className="font-display text-xl font-medium text-slate-950 dark:text-white">
+                {lang === 'fr' ? 'Simulateur DCF & Calculateur WACC' : 'DCF Valuation & WACC Calculator'}
+              </h3>
+              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                {lang === 'fr'
+                  ? 'Données pédagogiques simulées (kMAD). Coût des fonds propres par MEDAF/CAPM, coût de la dette après impôt, actualisation des flux de trésorerie disponibles (FCF) sur 5 ans et valeur terminale de Gordon-Shapiro.'
+                  : 'Educational simulated inputs (kMAD). CAPM Cost of Equity, after-tax Cost of Debt, 5-year discounted Free Cash Flows (FCF), and Gordon Growth Terminal Value.'}
+              </p>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-mono">
+                <label className="block">
+                  <div className="flex justify-between mb-1"><span>Rf (%)</span><span>{dcfRf.toFixed(1)}%</span></div>
+                  <input type="range" min={1} max={7} step={0.1} value={dcfRf} onChange={(e) => setDcfRf(+e.target.value)} className="fin-slider w-full" />
+                </label>
+                <label className="block">
+                  <div className="flex justify-between mb-1"><span>Beta (β)</span><span>{dcfBeta.toFixed(2)}</span></div>
+                  <input type="range" min={0.4} max={2.0} step={0.05} value={dcfBeta} onChange={(e) => setDcfBeta(+e.target.value)} className="fin-slider w-full" />
+                </label>
+                <label className="block">
+                  <div className="flex justify-between mb-1"><span>ERP (%)</span><span>{dcfErp.toFixed(1)}%</span></div>
+                  <input type="range" min={3} max={10} step={0.2} value={dcfErp} onChange={(e) => setDcfErp(+e.target.value)} className="fin-slider w-full" />
+                </label>
+                <label className="block">
+                  <div className="flex justify-between mb-1"><span>Kd (%)</span><span>{dcfKd.toFixed(1)}%</span></div>
+                  <input type="range" min={2} max={11} step={0.1} value={dcfKd} onChange={(e) => setDcfKd(+e.target.value)} className="fin-slider w-full" />
+                </label>
+                <label className="block">
+                  <div className="flex justify-between mb-1"><span>{lang === 'fr' ? 'IS (%)' : 'Tax (%)'}</span><span>{dcfTax}%</span></div>
+                  <input type="range" min={10} max={35} step={1} value={dcfTax} onChange={(e) => setDcfTax(+e.target.value)} className="fin-slider w-full" />
+                </label>
+                <label className="block">
+                  <div className="flex justify-between mb-1"><span>E/(E+D)</span><span>{dcfEqWeight}%</span></div>
+                  <input type="range" min={20} max={100} step={5} value={dcfEqWeight} onChange={(e) => setDcfEqWeight(+e.target.value)} className="fin-slider w-full" />
+                </label>
+                <label className="block">
+                  <div className="flex justify-between mb-1"><span>FCF₀ (kMAD)</span><span>{fmtNum(dcfBaseFcf)}</span></div>
+                  <input type="range" min={200} max={5000} step={100} value={dcfBaseFcf} onChange={(e) => setDcfBaseFcf(+e.target.value)} className="fin-slider w-full" />
+                </label>
+                <label className="block">
+                  <div className="flex justify-between mb-1"><span>g FCF 5a</span><span>{dcfGrowth.toFixed(1)}%</span></div>
+                  <input type="range" min={-5} max={20} step={0.5} value={dcfGrowth} onChange={(e) => setDcfGrowth(+e.target.value)} className="fin-slider w-full" />
+                </label>
+                <label className="block">
+                  <div className="flex justify-between mb-1"><span>g term.</span><span>{dcfTermG.toFixed(1)}%</span></div>
+                  <input type="range" min={0} max={5} step={0.1} value={dcfTermG} onChange={(e) => setDcfTermG(+e.target.value)} className="fin-slider w-full" />
+                </label>
+                <label className="block">
+                  <div className="flex justify-between mb-1"><span>{lang === 'fr' ? 'Dette nette' : 'Net Debt'}</span><span>{fmtNum(dcfNetDebt)}</span></div>
+                  <input type="range" min={0} max={15000} step={250} value={dcfNetDebt} onChange={(e) => setDcfNetDebt(+e.target.value)} className="fin-slider w-full" />
+                </label>
+              </div>
+
+              {dcfData.guardTriggered && (
+                <div className="p-2.5 rounded-lg border border-amber-500/40 bg-amber-500/10 text-xs text-amber-800 dark:text-amber-300">
+                  {lang === 'fr'
+                    ? 'Garde-fou Gordon-Shapiro actif : g plafonné à ' + dcfData.effectiveTerminalGrowthPct.toFixed(2) + ' % pour préserver WACC > g.'
+                    : 'Gordon Growth guard active: g capped at ' + dcfData.effectiveTerminalGrowthPct.toFixed(2) + '% to maintain WACC > g.'}
+                </div>
+              )}
+            </div>
+
+            <div className="lg:col-span-7 space-y-4">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-midnight-950/60">
+                  <div className="text-[11px] font-mono text-slate-500">Ke (CAPM)</div>
+                  <div className="font-mono text-lg font-semibold text-slate-900 dark:text-white tabular-nums">{dcfData.costOfEquityPct.toFixed(2)}%</div>
+                </div>
+                <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-midnight-950/60">
+                  <div className="text-[11px] font-mono text-slate-500">Kd × (1 - T)</div>
+                  <div className="font-mono text-lg font-semibold text-slate-900 dark:text-white tabular-nums">{dcfData.afterTaxCostOfDebtPct.toFixed(2)}%</div>
+                </div>
+                <div className="p-3.5 rounded-xl border border-burgundy/30 bg-burgundy/5">
+                  <div className="text-[11px] font-mono text-deeprose dark:text-ballet">WACC</div>
+                  <div className="font-mono text-lg font-semibold text-burgundy dark:text-ballet tabular-nums">{dcfData.waccPct.toFixed(2)}%</div>
+                </div>
+                <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-midnight-950/60">
+                  <div className="text-[11px] font-mono text-slate-500">{lang === 'fr' ? 'Valeur d’Entreprise (EV)' : 'Enterprise Value (EV)'}</div>
+                  <div className="font-mono text-lg font-semibold text-slate-900 dark:text-white tabular-nums">{fmtNum(dcfData.enterpriseValue)} kMAD</div>
+                </div>
+                <div className="p-3.5 rounded-xl border border-burgundy/30 bg-burgundy/5">
+                  <div className="text-[11px] font-mono text-deeprose dark:text-ballet">{lang === 'fr' ? 'Valeur des Fonds Propres' : 'Equity Value'}</div>
+                  <div className="font-mono text-lg font-semibold text-burgundy dark:text-ballet tabular-nums">{fmtNum(dcfData.equityValue)} kMAD</div>
+                </div>
+                <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-midnight-950/60">
+                  <div className="text-[11px] font-mono text-slate-500">{lang === 'fr' ? 'Part Valeur Terminale' : 'Terminal Value Share'}</div>
+                  <div className="font-mono text-lg font-semibold text-slate-900 dark:text-white tabular-nums">{dcfData.terminalSharePct.toFixed(1)}%</div>
+                </div>
+              </div>
+
+              <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+                <table className="w-full text-xs font-mono tabular-nums">
+                  <thead className="bg-slate-100/80 dark:bg-midnight-950/80 text-slate-600 dark:text-slate-300">
+                    <tr>
+                      <th className="py-2 px-3 text-left">{lang === 'fr' ? 'Année' : 'Year'}</th>
+                      <th className="py-2 px-3 text-right">FCF (kMAD)</th>
+                      <th className="py-2 px-3 text-right">{lang === 'fr' ? 'Fact. act.' : 'Disc. factor'}</th>
+                      <th className="py-2 px-3 text-right">PV(FCF)</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-200/70 dark:divide-slate-800">
+                    {dcfData.rows.map((r) => (
+                      <tr key={r.year}>
+                        <td className="py-1.5 px-3">t+{r.year}</td>
+                        <td className="py-1.5 px-3 text-right">{fmtNum(r.fcf)}</td>
+                        <td className="py-1.5 px-3 text-right">{r.discountFactor.toFixed(4)}</td>
+                        <td className="py-1.5 px-3 text-right font-semibold">{fmtNum(r.pvFcf)}</td>
+                      </tr>
+                    ))}
+                    <tr className="bg-burgundy/5 font-semibold">
+                      <td className="py-2 px-3">{lang === 'fr' ? 'Val. Terminale (TV)' : 'Terminal Value (TV)'}</td>
+                      <td className="py-2 px-3 text-right">{fmtNum(dcfData.terminalValue)}</td>
+                      <td className="py-2 px-3 text-right">{(1 / Math.pow(1 + dcfData.waccPct / 100, 5)).toFixed(4)}</td>
+                      <td className="py-2 px-3 text-right">{fmtNum(dcfData.pvTerminalValue)}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div className="p-3 rounded-xl border border-slate-200/80 dark:border-slate-800 text-[11px] text-slate-600 dark:text-slate-400 space-y-1">
+                <div className="font-mono font-semibold text-slate-800 dark:text-slate-200">
+                  {lang === 'fr' ? 'Formules & limites documentées' : 'Documented formulas & limits'}
+                </div>
+                <div>WACC = (E/(E+D))×(Rf + β×ERP) + (D/(E+D))×Kd×(1 - T) · TV = FCF₅×(1+g)/(WACC - g) · Equity = EV - Net Debt</div>
+                <div>
+                  {lang === 'fr'
+                    ? 'Hypothèses : taux constant sur 5 ans, structure cible stable, WACC > g. Limite : forte sensibilité de la valeur terminale au spread (WACC - g).'
+                    : 'Assumptions: constant 5-year discount rate, stable target leverage, WACC > g. Limit: high sensitivity of Terminal Value to the (WACC - g) spread.'}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* TAB 5: TREASURY & LIQUIDITY STRESS TEST */}
+        {tab === 'treasury' && (() => {
+          const allVals = [
+            0,
+            trOpenCash,
+            ...treasuryData.rows.map((r) => r.baseCash),
+            ...treasuryData.rows.map((r) => r.stressCash),
+          ];
+          const minV = Math.min(...allVals) - 40;
+          const maxV = Math.max(...allVals) + 40;
+          const span = Math.max(1, maxV - minV);
+          const toX = (m: number) => 42 + (m / 12) * 438;
+          const toY = (v: number) => 176 - ((v - minV) / span) * 150;
+          const basePath =
+            'M ' +
+            [
+              `${toX(0).toFixed(1)} ${toY(trOpenCash).toFixed(1)}`,
+              ...treasuryData.rows.map((r) => `${toX(r.month).toFixed(1)} ${toY(r.baseCash).toFixed(1)}`),
+            ].join(' L ');
+          const stressPath =
+            'M ' +
+            [
+              `${toX(0).toFixed(1)} ${toY(trOpenCash).toFixed(1)}`,
+              ...treasuryData.rows.map((r) => `${toX(r.month).toFixed(1)} ${toY(r.stressCash).toFixed(1)}`),
+            ].join(' L ');
+          const zeroY = toY(0);
+
+          return (
+            <div className="bento-card p-5 sm:p-7 grid grid-cols-1 lg:grid-cols-12 gap-7" data-testid="lab-panel-treasury">
+              <div className="lg:col-span-5 space-y-4">
+                <h3 className="font-display text-xl font-medium text-slate-950 dark:text-white">
+                  {lang === 'fr' ? 'Simulateur de Trésorerie & Stress Test BFR (12 mois)' : '12-Month Treasury & BFR Stress Test'}
+                </h3>
+                <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                  {lang === 'fr'
+                    ? 'Données pédagogiques simulées (kMAD). Comparez la trajectoire de trésorerie centrale face à un scénario de stress combinant baisse du CA, allongement du délai clients (DSO) et inflation des coûts.'
+                    : 'Educational simulated data (kMAD). Compare baseline cash trajectory against a combined stress scenario: revenue shock, DSO collection delay, and cost inflation.'}
+                </p>
+
+                <div className="space-y-3 text-xs font-mono">
+                  <label className="block">
+                    <div className="flex justify-between mb-1"><span>{lang === 'fr' ? 'Trésorerie initiale (kMAD)' : 'Opening Cash (kMAD)'}</span><span>{fmtNum(trOpenCash)}</span></div>
+                    <input type="range" min={100} max={1500} step={50} value={trOpenCash} onChange={(e) => setTrOpenCash(+e.target.value)} className="fin-slider w-full" />
+                  </label>
+                  <label className="block">
+                    <div className="flex justify-between mb-1"><span>{lang === 'fr' ? 'CA mensuel base (kMAD)' : 'Base Monthly Revenue (kMAD)'}</span><span>{fmtNum(trRevenue)}</span></div>
+                    <input type="range" min={100} max={800} step={20} value={trRevenue} onChange={(e) => setTrRevenue(+e.target.value)} className="fin-slider w-full" />
+                  </label>
+                  <label className="block">
+                    <div className="flex justify-between mb-1"><span>{lang === 'fr' ? 'Charges fixes / mois (kMAD)' : 'Monthly Fixed Costs (kMAD)'}</span><span>{fmtNum(trFixed)}</span></div>
+                    <input type="range" min={40} max={350} step={5} value={trFixed} onChange={(e) => setTrFixed(+e.target.value)} className="fin-slider w-full" />
+                  </label>
+                  <label className="block">
+                    <div className="flex justify-between mb-1"><span>{lang === 'fr' ? 'Coûts variables (% CA)' : 'Variable Cost Ratio (% Rev)'}</span><span>{trVarPct}%</span></div>
+                    <input type="range" min={20} max={80} step={2} value={trVarPct} onChange={(e) => setTrVarPct(+e.target.value)} className="fin-slider w-full" />
+                  </label>
+                  <label className="block">
+                    <div className="flex justify-between mb-1"><span>{lang === 'fr' ? 'Choc CA (%)' : 'Revenue Shock (%)'}</span><span>{trRevShock}%</span></div>
+                    <input type="range" min={-45} max={0} step={1} value={trRevShock} onChange={(e) => setTrRevShock(+e.target.value)} className="fin-slider w-full" />
+                  </label>
+                  <label className="block">
+                    <div className="flex justify-between mb-1"><span>{lang === 'fr' ? 'Retard DSO clients (jours)' : 'DSO Collection Delay (days)'}</span><span>+{trDsoDelay} j</span></div>
+                    <input type="range" min={0} max={60} step={5} value={trDsoDelay} onChange={(e) => setTrDsoDelay(+e.target.value)} className="fin-slider w-full" />
+                  </label>
+                  <label className="block">
+                    <div className="flex justify-between mb-1"><span>{lang === 'fr' ? 'Inflation des coûts (%)' : 'Cost Inflation (%)'}</span><span>+{trInflation}%</span></div>
+                    <input type="range" min={0} max={25} step={1} value={trInflation} onChange={(e) => setTrInflation(+e.target.value)} className="fin-slider w-full" />
+                  </label>
+                </div>
+              </div>
+
+              <div className="lg:col-span-7 space-y-4">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  <div className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-midnight-950/60">
+                    <div className="text-[11px] font-mono text-slate-500">{lang === 'fr' ? 'Fin M12 (Base)' : 'M12 End (Base)'}</div>
+                    <div className="font-mono text-base font-semibold text-slate-900 dark:text-white tabular-nums">{fmtNum(treasuryData.endingCashBase)} kMAD</div>
+                  </div>
+                  <div className="p-3 rounded-xl border border-burgundy/30 bg-burgundy/5">
+                    <div className="text-[11px] font-mono text-deeprose dark:text-ballet">{lang === 'fr' ? 'Fin M12 (Stress)' : 'M12 End (Stress)'}</div>
+                    <div className="font-mono text-base font-semibold text-burgundy dark:text-ballet tabular-nums">{fmtNum(treasuryData.endingCashStress)} kMAD</div>
+                  </div>
+                  <div className={'p-3 rounded-xl border ' + (treasuryData.breachesZero ? 'border-rose-500/50 bg-rose-500/10' : 'border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-midnight-950/60')}>
+                    <div className="text-[11px] font-mono text-slate-500">{lang === 'fr' ? 'Point bas liquidité' : 'Min Liquidity'}</div>
+                    <div className="font-mono text-base font-semibold tabular-nums">{fmtNum(treasuryData.minCashStress)} kMAD</div>
+                    <div className="text-[10px] font-mono opacity-75">M{treasuryData.minCashMonthStress}</div>
+                  </div>
+                  <div className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-midnight-950/60">
+                    <div className="text-[11px] font-mono text-slate-500">{lang === 'fr' ? 'Coussin initial' : 'Cash Runway'}</div>
+                    <div className="font-mono text-base font-semibold text-slate-900 dark:text-white tabular-nums">{treasuryData.stressRunwayMonths.toFixed(1)} {lang === 'fr' ? 'mois' : 'mo'}</div>
+                  </div>
+                </div>
+
+                {/* SVG Dual Trajectory Chart */}
+                <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-midnight-950/60">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono mb-2">
+                    <span>{lang === 'fr' ? 'TRAJECTOIRE DE TRÉSORERIE M0 → M12 (kMAD)' : 'CASH TRAJECTORY M0 → M12 (kMAD)'}</span>
+                    <div className="flex items-center gap-3">
+                      <span className="inline-flex items-center gap-1"><span className="w-2.5 h-0.5 bg-champagne inline-block" /> Base</span>
+                      <span className="inline-flex items-center gap-1"><span className="w-2.5 h-0.5 bg-burgundy inline-block" /> Stress</span>
+                    </div>
+                  </div>
+                  <svg viewBox="0 0 500 200" className="w-full h-48" role="img" aria-label="Treasury stress test chart">
+                    <line x1="42" y1={zeroY} x2="480" y2={zeroY} stroke="#A7436B" strokeOpacity="0.45" strokeDasharray="4 3" strokeWidth="1" />
+                    <text x="6" y={zeroY + 3} fontSize="9" fontFamily="monospace" fill="currentColor" opacity="0.6">0</text>
+                    <path d={basePath} fill="none" stroke="#D9B78C" strokeWidth="2.4" strokeLinecap="round" />
+                    <path d={stressPath} fill="none" stroke="#702343" strokeWidth="2.6" strokeLinecap="round" />
+                    {[0, 3, 6, 9, 12].map((m) => (
+                      <text key={m} x={toX(m)} y="194" textAnchor="middle" fontSize="9" fontFamily="monospace" fill="currentColor" opacity="0.65">
+                        M{m}
+                      </text>
+                    ))}
+                  </svg>
+                </div>
+
+                <div className="p-3 rounded-xl border border-slate-200/80 dark:border-slate-800 text-[11px] text-slate-600 dark:text-slate-400">
+                  {lang === 'fr'
+                    ? 'Modèle pédagogique : le décalage DSO absorbe (DSO/30) × CA stressé en début de période, tandis que les charges fixes et variables subissent l’inflation. Ne remplace pas un plan de trésorerie comptable complet.'
+                    : 'Pedagogical model: DSO delay absorbs (DSO/30) × stressed revenue in opening months while fixed & variable costs inflate. Illustrative only; does not replace a full accounting cash plan.'}
+                </div>
+              </div>
+            </div>
+          );
+        })()}
+
         {tab === 'risk' && (
           <div className="bento-card p-5 sm:p-7 grid grid-cols-1 lg:grid-cols-12 gap-7">
             <div className="lg:col-span-5 space-y-4">

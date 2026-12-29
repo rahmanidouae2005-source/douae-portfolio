@@ -22,14 +22,12 @@ interface DigitalTwinSectionProps {
 }
 
 const TOWER_SPACES_PREVIEW = [
-  { id: 'lobby', floor: 'RDC', fr: 'Grand Entrance Lobby', en: 'Grand Entrance Lobby' },
-  { id: 'command', floor: 'F12', fr: 'Financial Command Center', en: 'Financial Command Center' },
-  { id: 'datalab', floor: 'F18', fr: 'Innovation & Data Lab', en: 'Innovation & Data Lab' },
-  { id: 'gallery', floor: 'F24', fr: 'Achievement Gallery', en: 'Achievement Gallery' },
-  { id: 'boardroom', floor: 'F30', fr: 'The Strategy Boardroom', en: 'The Strategy Boardroom' },
-  { id: 'vault', floor: 'F36', fr: 'The Secret Vault', en: 'The Secret Vault' },
-  { id: 'penthouse', floor: 'F42', fr: 'The Executive Penthouse', en: 'The Executive Penthouse' },
-  { id: 'rooftop', floor: 'F48', fr: 'The Vision Rooftop', en: 'The Vision Rooftop' },
+  { id: 'lobby', floor: '01', fr: 'The Finance Room', en: 'The Finance Room', fnFr: 'Projets & Finance', fnEn: 'Projects & Finance' },
+  { id: 'command', floor: '02', fr: 'The Risk Control Room', en: 'The Risk Control Room', fnFr: 'Risques & Stress Test', fnEn: 'Risk & Stress Tests' },
+  { id: 'datalab', floor: '03', fr: 'The Data Lab', en: 'The Data Lab', fnFr: 'Financial Lab & Data', fnEn: 'Financial Lab & Data' },
+  { id: 'penthouse', floor: '04', fr: 'The AI Studio', en: 'The AI Studio', fnFr: 'IA & FinTech', fnEn: 'AI & FinTech' },
+  { id: 'gallery', floor: '05', fr: 'The Knowledge Library', en: 'The Knowledge Library', fnFr: 'Certifications & Parcours', fnEn: 'Certifications & Timeline' },
+  { id: 'boardroom', floor: '06', fr: 'The Strategy Boardroom', en: 'The Strategy Boardroom', fnFr: 'CV & Recruteurs', fnEn: 'CV & Recruiters' },
 ];
 
 export const DigitalTwinSection: React.FC<DigitalTwinSectionProps> = ({
@@ -68,7 +66,7 @@ export const DigitalTwinSection: React.FC<DigitalTwinSectionProps> = ({
               >
                 <Crown className="w-3.5 h-3.5 text-champagne" />
                 <span className="dark:text-ballet">
-                  DR — MY WORLD, YOUR EXPERIENCE · CINEMATIC DIGITAL TWIN
+                  VIRTUAL OFFICE 3.0 · 6 STUDIO ROOMS · WATCH / PLAY / 2D
                 </span>
               </div>
 
@@ -257,7 +255,10 @@ export const DigitalTwinSection: React.FC<DigitalTwinSectionProps> = ({
                         borderColor: 'var(--lux-border)',
                       }}
                     >
-                      <div className="text-[10px] font-mono text-champagne">{sp.floor}</div>
+                      <div className="flex items-center justify-between gap-1 text-[10px] font-mono text-champagne">
+                        <span>{sp.floor}</span>
+                        <span className="truncate opacity-80">{lang === 'fr' ? sp.fnFr : sp.fnEn}</span>
+                      </div>
                       <div className="text-xs font-medium truncate" style={{ color: 'var(--lux-ink)' }}>
                         {lang === 'fr' ? sp.fr : sp.en}
                       </div>
@@ -270,7 +271,7 @@ export const DigitalTwinSection: React.FC<DigitalTwinSectionProps> = ({
                     <KeyRound className="w-3.5 h-3.5 text-champagne" />
                     {lang === 'fr' ? '3 Clés Rose Gold & 4 Fragments DR' : '3 Rose-Gold Keys & 4 DR Fragments'}
                   </span>
-                  <span className="font-mono text-champagne">v8.0</span>
+                  <span className="font-mono text-champagne">v13.0</span>
                 </div>
               </div>
             </div>

@@ -84,8 +84,8 @@ export const LocalAssistant: React.FC<LocalAssistantProps> = ({
       role: 'assistant',
       text:
         lang === 'fr'
-          ? 'Bonjour ! Je suis Ask Douae, connecté en temps réel à la base centrale du portfolio de Douae Rahmani. Posez-moi une question sur ses certifications, projets, compétences, disponibilité PFE ou bureau 3D.'
-          : 'Hello! I am Ask Douae, synced in real time with Douae Rahmani’s central portfolio database. Ask me about her certifications, projects, skills, PFE availability, or 3D office.',
+          ? 'Bonjour ! Je suis Douae AI, assistant local de navigation ancré strictement sur les données validées du portfolio de Douae Rahmani (aucune clé API externe, aucune donnée inventée). Posez-moi une question sur ses certifications, projets, 10 univers de compétences, le Financial Lab ou sa disponibilité PFE.'
+          : 'Hello! I am Douae AI, a local portfolio guide grounded strictly in Douae Rahmani’s validated portfolio data (no external API key, no invented facts). Ask me about her certifications, projects, 10 skill universes, Financial Lab, or PFE availability.',
     },
   ]);
 
@@ -246,11 +246,11 @@ export const LocalAssistant: React.FC<LocalAssistantProps> = ({
           setOpen((o) => !o);
           onInteract?.();
         }}
-        aria-label="Ask Douae"
+        aria-label="Douae AI"
         className="fixed bottom-5 right-5 z-[80] inline-flex items-center gap-2 px-3.5 py-2.5 rounded-lg bg-burgundy dark:bg-sigpink text-ivory dark:text-midnight-950 font-medium text-xs border border-burgundy/40 dark:border-sigpink/40 transition-colors hover:bg-[#5C1B36] print:hidden"
       >
         <MessageSquare className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
-        <span>Ask Douae</span>
+        <span>Douae AI</span>
       </button>
       )}
 
@@ -267,7 +267,7 @@ export const LocalAssistant: React.FC<LocalAssistantProps> = ({
             <div className="flex items-center gap-2">
               <MessageSquare className="w-4 h-4 text-sigpink" strokeWidth={1.75} aria-hidden="true" />
               <div>
-                <p className="text-xs font-bold text-white">Ask Douae · Synchronisé</p>
+                <p className="text-xs font-bold text-white">Douae AI · Synchronisé</p>
                 <p className="text-[10px] text-slate-400">
                   {publishedProjects.length} projets · {publishedCertifications.length} certifications · live
                 </p>
@@ -285,7 +285,7 @@ export const LocalAssistant: React.FC<LocalAssistantProps> = ({
                   className={
                     'max-w-[88%] rounded-xl px-3 py-2 whitespace-pre-line leading-relaxed ' +
                     (m.role === 'user'
-                      ? 'bg-cyan-500 text-slate-950 font-medium'
+                      ? 'bg-burgundy text-ivory font-medium'
                       : 'bg-slate-900 border border-slate-800 text-slate-200')
                   }
                 >
@@ -300,7 +300,7 @@ export const LocalAssistant: React.FC<LocalAssistantProps> = ({
                             act.onClick();
                             setOpen(false);
                           }}
-                          className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-800 hover:bg-cyan-500/20 text-cyan-300 text-[11px] border border-cyan-500/30"
+                          className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-800 hover:bg-burgundy/30 text-ballet text-[11px] border border-sigpink/35"
                         >
                           {act.label}
                           <ArrowUpRight className="w-3 h-3" />
@@ -323,7 +323,7 @@ export const LocalAssistant: React.FC<LocalAssistantProps> = ({
                 key={chip}
                 type="button"
                 onClick={() => handleSend(chip)}
-                className="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 hover:border-cyan-400/50 text-[11px] text-slate-300 whitespace-nowrap"
+                className="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 hover:border-sigpink/50 text-[11px] text-slate-300 whitespace-nowrap"
               >
                 {chip}
               </button>
@@ -343,13 +343,13 @@ export const LocalAssistant: React.FC<LocalAssistantProps> = ({
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder={lang === 'fr' ? 'Posez une question sur Douae...' : 'Ask about Douae...'}
-              className="flex-1 rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white focus:border-cyan-400 focus:outline-none"
+              className="flex-1 rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white focus:border-sigpink focus:outline-none"
             />
             <button
               type="submit"
               data-testid="ask-douae-send-btn"
               aria-label="Envoyer"
-              className="p-2 rounded-xl bg-cyan-500 text-slate-950 hover:bg-cyan-400"
+              className="p-2 rounded-xl bg-burgundy text-ivory hover:opacity-90"
             >
               <Send className="w-3.5 h-3.5" />
             </button>

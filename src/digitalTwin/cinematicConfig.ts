@@ -48,7 +48,7 @@ export const CINEMATIC_SPACES: CinematicSpaceMeta[] = [
     id: 'lobby',
     floor: 'RDC',
     elevation: 0,
-    title: { fr: 'Grand Entrance Lobby', en: 'Grand Entrance Lobby' },
+    title: { fr: 'The Finance Room', en: 'The Finance Room' },
     subtitle: {
       fr: 'Hall monumental en marbre rose & ivoire',
       en: 'Double-height pink & ivory marble atrium',
@@ -66,7 +66,7 @@ export const CINEMATIC_SPACES: CinematicSpaceMeta[] = [
     id: 'command',
     floor: 'F12',
     elevation: 18,
-    title: { fr: 'Financial Command Center', en: 'Financial Command Center' },
+    title: { fr: 'The Risk Control Room', en: 'The Risk Control Room' },
     subtitle: {
       fr: 'Écran panoramique KPI & matrices de risques',
       en: 'Panoramic KPI wall & live risk matrices',
@@ -84,7 +84,7 @@ export const CINEMATIC_SPACES: CinematicSpaceMeta[] = [
     id: 'datalab',
     floor: 'F18',
     elevation: 36,
-    title: { fr: 'Innovation & Data Laboratory', en: 'Innovation & Data Laboratory' },
+    title: { fr: 'The Data Lab', en: 'The Data Lab' },
     subtitle: {
       fr: 'Réseau neuronal 3D & laboratoire Monte-Carlo',
       en: '3D neural network & Monte-Carlo lab',
@@ -102,7 +102,7 @@ export const CINEMATIC_SPACES: CinematicSpaceMeta[] = [
     id: 'gallery',
     floor: 'F24',
     elevation: 54,
-    title: { fr: 'Achievement Gallery', en: 'Achievement Gallery' },
+    title: { fr: 'The Knowledge Library', en: 'The Knowledge Library' },
     subtitle: {
       fr: 'Galerie des distinctions, diplômes & projets',
       en: 'Gallery of distinctions, diplomas & projects',
@@ -156,7 +156,7 @@ export const CINEMATIC_SPACES: CinematicSpaceMeta[] = [
     id: 'penthouse',
     floor: 'F42',
     elevation: 108,
-    title: { fr: 'The Executive Penthouse', en: 'The Executive Penthouse' },
+    title: { fr: 'The AI Studio', en: 'The AI Studio' },
     subtitle: {
       fr: 'Bureau exécutif futuriste — Direction Financière',
       en: 'Futuristic executive headquarters office',

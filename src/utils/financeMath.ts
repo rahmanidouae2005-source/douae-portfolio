@@ -315,3 +315,226 @@ export function computeResidualRisk(item: RiskItem): {
 
   return { inherentScore, residualProb, residualImpact, residualScore, level };
 }
+
+export interface WaccDcfParams {
+  riskFreePct: number;        // Rf (%)
+  beta: number;               // Equity Beta
+  erpPct: number;             // Equity Risk Premium (%)
+  costOfDebtPct: number;      // Pre-tax Cost of Debt Kd (%)
+  taxRatePct: number;         // Corporate Tax Rate T (%)
+  equityWeightPct: number;    // E / (E + D) (%)
+  baseFcf: number;            // FCF_0 (kMAD)
+  fcfGrowthPct: number;       // Explicit 5y FCF CAGR (%)
+  terminalGrowthPct: number;  // Perpetual growth g (%)
+  netDebt: number;            // Net Debt (kMAD)
+  horizonYears?: number;      // Default 5
+}
+
+export interface WaccDcfYearRow {
+  year: number;
+  fcf: number;
+  discountFactor: number;
+  pvFcf: number;
+}
+
+export interface WaccDcfResult {
+  costOfEquityPct: number;
+  afterTaxCostOfDebtPct: number;
+  waccPct: number;
+  effectiveTerminalGrowthPct: number;
+  guardTriggered: boolean;
+  rows: WaccDcfYearRow[];
+  pvExplicitFcf: number;
+  terminalValue: number;
+  pvTerminalValue: number;
+  enterpriseValue: number;
+  equityValue: number;
+  terminalSharePct: number;
+}
+
+/**
+ * Computes WACC (CAPM + after-tax debt) and 5-year DCF Enterprise & Equity Value
+ * using Gordon Growth Terminal Value with a strict WACC > g stability guard.
+ */
+export function computeWaccDcf(params: WaccDcfParams): WaccDcfResult {
+  const {
+    riskFreePct,
+    beta,
+    erpPct,
+    costOfDebtPct,
+    taxRatePct,
+    equityWeightPct,
+    baseFcf,
+    fcfGrowthPct,
+    terminalGrowthPct,
+    netDebt,
+    horizonYears = 5,
+  } = params;
+
+  const costOfEquityPct = riskFreePct + beta * erpPct;
+  const afterTaxCostOfDebtPct = costOfDebtPct * (1 - Math.max(0, Math.min(100, taxRatePct)) / 100);
+  const wE = Math.max(0, Math.min(100, equityWeightPct)) / 100;
+  const wD = 1 - wE;
+  const waccPct = Math.max(0.5, wE * costOfEquityPct + wD * afterTaxCostOfDebtPct);
+
+  const minSpreadPct = 0.5;
+  const guardTriggered = terminalGrowthPct >= waccPct - minSpreadPct;
+  const effectiveTerminalGrowthPct = guardTriggered
+    ? Math.max(-2, waccPct - minSpreadPct)
+    : terminalGrowthPct;
+
+  const wacc = waccPct / 100;
+  const gFcf = fcfGrowthPct / 100;
+  const gTerm = effectiveTerminalGrowthPct / 100;
+
+  const rows: WaccDcfYearRow[] = [];
+  let pvExplicitFcf = 0;
+  let lastFcf = baseFcf;
+
+  for (let t = 1; t <= horizonYears; t++) {
+    const fcf = baseFcf * Math.pow(1 + gFcf, t);
+    const discountFactor = 1 / Math.pow(1 + wacc, t);
+    const pvFcf = fcf * discountFactor;
+    pvExplicitFcf += pvFcf;
+    lastFcf = fcf;
+    rows.push({ year: t, fcf, discountFactor, pvFcf });
+  }
+
+  const terminalValue = (lastFcf * (1 + gTerm)) / (wacc - gTerm);
+  const pvTerminalValue = terminalValue / Math.pow(1 + wacc, horizonYears);
+  const enterpriseValue = pvExplicitFcf + pvTerminalValue;
+  const equityValue = enterpriseValue - netDebt;
+  const terminalSharePct = enterpriseValue > 0 ? (pvTerminalValue / enterpriseValue) * 100 : 0;
+
+  return {
+    costOfEquityPct,
+    afterTaxCostOfDebtPct,
+    waccPct,
+    effectiveTerminalGrowthPct,
+    guardTriggered,
+    rows,
+    pvExplicitFcf,
+    terminalValue,
+    pvTerminalValue,
+    enterpriseValue,
+    equityValue,
+    terminalSharePct,
+  };
+}
+
+export interface TreasuryStressParams {
+  openingCash: number;           // kMAD
+  monthlyRevenue: number;        // kMAD
+  monthlyFixedCosts: number;     // kMAD
+  variableCostRatioPct: number;  // % of revenue
+  revenueShockPct: number;       // e.g. -18 (%)
+  dsoDelayDays: number;          // 0..60 days
+  costInflationPct: number;      // e.g. +8 (%)
+  months?: number;               // default 12
+}
+
+export interface TreasuryMonthRow {
+  month: number;
+  baseInflow: number;
+  baseOutflow: number;
+  baseNetCf: number;
+  baseCash: number;
+  stressInflow: number;
+  stressOutflow: number;
+  stressNetCf: number;
+  stressCash: number;
+}
+
+export interface TreasuryStressResult {
+  rows: TreasuryMonthRow[];
+  endingCashBase: number;
+  endingCashStress: number;
+  minCashBase: number;
+  minCashStress: number;
+  minCashMonthStress: number;
+  liquidityGap: number;
+  breachesZero: boolean;
+  stressRunwayMonths: number;
+}
+
+/**
+ * 12-month pedagogical cash-flow & BFR liquidity stress test comparing
+ * Base Case vs Stress Case (revenue shock, DSO collection delay, cost inflation).
+ */
+export function computeTreasuryStress(params: TreasuryStressParams): TreasuryStressResult {
+  const {
+    openingCash,
+    monthlyRevenue,
+    monthlyFixedCosts,
+    variableCostRatioPct,
+    revenueShockPct,
+    dsoDelayDays,
+    costInflationPct,
+    months = 12,
+  } = params;
+
+  const varRatio = Math.max(0, Math.min(95, variableCostRatioPct)) / 100;
+  const stressedRevenue = Math.max(0, monthlyRevenue * (1 + revenueShockPct / 100));
+  const clampedDso = Math.max(0, Math.min(60, dsoDelayDays));
+  const inflFactor = 1 + costInflationPct / 100;
+
+  let baseCash = openingCash;
+  let stressCash = openingCash;
+  let minCashBase = openingCash;
+  let minCashStress = openingCash;
+  let minCashMonthStress = 0;
+
+  const rows: TreasuryMonthRow[] = [];
+
+  for (let m = 1; m <= months; m++) {
+    const baseInflow = monthlyRevenue;
+    const baseOutflow = monthlyFixedCosts + monthlyRevenue * varRatio;
+    const baseNetCf = baseInflow - baseOutflow;
+    baseCash += baseNetCf;
+    if (baseCash < minCashBase) minCashBase = baseCash;
+
+    // BFR delay absorbs (clampedDso / 30) * stressedRevenue across opening months
+    let collectionFactor = 1;
+    if (m === 1) {
+      collectionFactor = Math.max(0, 1 - Math.min(30, clampedDso) / 30);
+    } else if (m === 2 && clampedDso > 30) {
+      collectionFactor = Math.max(0, 1 - (clampedDso - 30) / 30);
+    }
+    const stressInflow = stressedRevenue * collectionFactor;
+    const stressOutflow = (monthlyFixedCosts + stressedRevenue * varRatio) * inflFactor;
+    const stressNetCf = stressInflow - stressOutflow;
+    stressCash += stressNetCf;
+
+    if (stressCash < minCashStress) {
+      minCashStress = stressCash;
+      minCashMonthStress = m;
+    }
+
+    rows.push({
+      month: m,
+      baseInflow,
+      baseOutflow,
+      baseNetCf,
+      baseCash,
+      stressInflow,
+      stressOutflow,
+      stressNetCf,
+      stressCash,
+    });
+  }
+
+  const avgStressOutflow = rows.length > 0 ? rows[rows.length - 1].stressOutflow : 1;
+  const stressRunwayMonths = avgStressOutflow > 0 ? openingCash / avgStressOutflow : 0;
+
+  return {
+    rows,
+    endingCashBase: baseCash,
+    endingCashStress: stressCash,
+    minCashBase,
+    minCashStress,
+    minCashMonthStress,
+    liquidityGap: stressCash - baseCash,
+    breachesZero: minCashStress < 0,
+    stressRunwayMonths,
+  };
+}
