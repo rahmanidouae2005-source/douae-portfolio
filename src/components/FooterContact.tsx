@@ -350,7 +350,7 @@ export const FooterContact: React.FC<FooterContactProps> = React.memo(({ lang, o
             <div className="relative z-10 flex items-center gap-3 min-w-0">
               <DrMonogram size={36} animated={animOn} />
               <div className="min-w-0">
-                <p className="text-[11px] font-mono uppercase tracking-[0.18em]" style={{ color: 'var(--lux-primary)' }}>
+                <p className="text-xs font-medium" style={{ color: 'var(--lux-primary)' }}>
                   {lang === 'fr' ? 'Carte de correspondance' : 'Correspondence card'}
                 </p>
                 <p className="text-xs break-all" style={{ color: 'var(--lux-ink-muted)' }}>

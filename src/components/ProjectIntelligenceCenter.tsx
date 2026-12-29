@@ -489,7 +489,7 @@ export const ProjectIntelligenceCenter: React.FC<ProjectIntelligenceCenterProps>
                 <button
                   type="button"
                   onClick={() => openCase(item.id, 'case')}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-medium text-white transition"
+                  className="btn-luxury-primary inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-medium"
                   
                 >
                   {lang === 'fr' ? 'Lire l’étude de cas' : 'Read case study'}
