@@ -55,8 +55,8 @@ export const Hero: React.FC<HeroProps> = React.memo(({
           {/* Left Column — Editorial Identity */}
           <div className="lg:col-span-7 space-y-6">
             <div
-              className="inline-flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs sm:text-sm font-mono tabular-nums"
-              style={{ color: 'var(--lux-primary-deep)' }}
+              className="dr-hero-fade inline-flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs sm:text-sm font-mono tabular-nums"
+              style={{ color: 'var(--lux-primary-deep)', '--dr-d': '0ms' } as React.CSSProperties}
             >
               <span
                 className="w-1.5 h-1.5 rounded-full shrink-0"
@@ -79,21 +79,29 @@ export const Hero: React.FC<HeroProps> = React.memo(({
                 className="font-display text-5xl sm:text-6xl lg:text-[4.5rem] font-medium leading-[1.02] tracking-tight"
                 style={{ color: 'var(--lux-ink)' }}
               >
-                {PROFILE.name}
+                <span className="dr-line">
+                  <span className="dr-line-inner" style={{ '--dr-i': 0 } as React.CSSProperties}>
+                    {PROFILE.name}
+                  </span>
+                </span>
               </h1>
               <p
                 className="font-display text-2xl sm:text-[1.75rem] font-normal leading-snug"
                 style={{ color: 'var(--lux-primary)' }}
               >
-                {lang === 'fr'
-                  ? 'Where Finance Meets Intelligence — Ingénierie financière, analyse quantitative & gestion des risques'
-                  : 'Where Finance Meets Intelligence — Financial engineering, quantitative analysis & risk management'}
+                <span className="dr-line">
+                  <span className="dr-line-inner" style={{ '--dr-i': 1 } as React.CSSProperties}>
+                    {lang === 'fr'
+                      ? 'Where Finance Meets Intelligence — Ingénierie financière, analyse quantitative & gestion des risques'
+                      : 'Where Finance Meets Intelligence — Financial engineering, quantitative analysis & risk management'}
+                  </span>
+                </span>
               </p>
             </div>
 
             <p
-              className="text-base leading-relaxed max-w-xl"
-              style={{ color: 'var(--lux-ink-muted)' }}
+              className="dr-hero-fade text-base leading-relaxed max-w-xl"
+              style={{ color: 'var(--lux-ink-muted)', '--dr-d': '300ms' } as React.CSSProperties}
             >
               {lang === 'fr'
                 ? 'Élève-ingénieure en 5e année de Génie Financier (option Actuariat & Finance) à l’EMSI Tanger, je relie expertise financière et transformation digitale : modélisation financière, analyse quantitative des risques, contrôle interne et automatisation sous Python et R — illustrés par mon stage à Tanger Med Special Agency (TMSA) et mon étude d’événement sur l’IPO de Cash Plus (12 institutions financières cotées).'
@@ -102,11 +110,12 @@ export const Hero: React.FC<HeroProps> = React.memo(({
 
             {/* Signature Manifesto Quote */}
             <blockquote
-              className="pl-4 border-l-2 max-w-xl font-display italic text-lg sm:text-[1.2rem] leading-snug"
+              className="dr-hero-fade pl-4 border-l-2 max-w-xl font-display italic text-lg sm:text-[1.2rem] leading-snug"
               style={{
                 borderColor: 'var(--lux-champagne)',
                 color: 'var(--lux-ink)',
-              }}
+                '--dr-d': '400ms',
+              } as React.CSSProperties}
               data-testid="hero-signature-quote"
             >
               {lang === 'fr'
@@ -116,11 +125,12 @@ export const Hero: React.FC<HeroProps> = React.memo(({
 
             {/* Verifiable Distinction — ruled editorial note */}
             <div
-              className="flex items-start gap-3 pt-4 border-t text-sm max-w-xl"
+              className="dr-hero-fade flex items-start gap-3 pt-4 border-t text-sm max-w-xl"
               style={{
                 borderColor: 'var(--lux-border)',
                 color: 'var(--lux-ink)',
-              }}
+                '--dr-d': '480ms',
+              } as React.CSSProperties}
             >
               <Award
                 className="w-4 h-4 mt-0.5 shrink-0"
@@ -136,7 +146,7 @@ export const Hero: React.FC<HeroProps> = React.memo(({
             </div>
 
             {/* Clear Primary + Secondary CTA hierarchy */}
-            <div className="flex flex-wrap items-center gap-3 pt-2">
+            <div className="dr-hero-fade flex flex-wrap items-center gap-3 pt-2" style={{ '--dr-d': '560ms' } as React.CSSProperties}>
               <a
                 href="#projects"
                 data-testid="hero-projects-cta"
@@ -170,7 +180,7 @@ export const Hero: React.FC<HeroProps> = React.memo(({
                   type="button"
                   onClick={onOpenRecruiter}
                   data-testid="hero-recruiter-cta"
-                  className="font-medium underline underline-offset-4 decoration-1 transition-colors"
+                  className="dr-underline font-medium underline underline-offset-4 decoration-1 transition-colors"
                   style={{ color: 'var(--lux-ink)' }}
                 >
                   {lang === 'fr' ? 'Vue Recruteur' : 'Recruiter View'}
@@ -180,7 +190,7 @@ export const Hero: React.FC<HeroProps> = React.memo(({
                   type="button"
                   onClick={handleOpenCreative}
                   data-testid="discover-my-world-btn"
-                  className="font-medium underline underline-offset-4 decoration-1 transition-colors"
+                  className="dr-underline font-medium underline underline-offset-4 decoration-1 transition-colors"
                   style={{ color: 'var(--lux-primary)' }}
                 >
                   {lang === 'fr' ? 'Univers interactif' : 'Interactive Universe'}
@@ -191,7 +201,7 @@ export const Hero: React.FC<HeroProps> = React.memo(({
 
           {/* Right Column — Archival Portrait Moment */} 
           <div className="lg:col-span-5 flex justify-center lg:justify-end">
-            <figure className="relative w-full max-w-[360px]">
+            <figure className="dr-hero-fade relative w-full max-w-[360px]" style={{ '--dr-d': '220ms' } as React.CSSProperties}>
               <div
                 className="p-2 rounded-2xl border"
                 style={{
@@ -200,7 +210,7 @@ export const Hero: React.FC<HeroProps> = React.memo(({
                   boxShadow: 'var(--lux-shadow)',
                 }}
               >
-                <div className="rounded-lg overflow-hidden">
+                <div className="dr-portrait-frame rounded-lg overflow-hidden">
                   <picture>
                     <source srcSet={baseUrl + 'portrait-douae.webp'} type="image/webp" />
                     <img
@@ -231,8 +241,8 @@ export const Hero: React.FC<HeroProps> = React.memo(({
 
         {/* Quiet Quantitative & Stack Editorial Ribbon */}
         <div
-          className="mt-12 pt-5 border-t flex flex-wrap items-center justify-between gap-x-6 gap-y-2.5 text-xs"
-          style={{ borderColor: 'var(--lux-border)' }}
+          className="dr-hero-fade mt-12 pt-5 border-t flex flex-wrap items-center justify-between gap-x-6 gap-y-2.5 text-xs"
+          style={{ borderColor: 'var(--lux-border)', '--dr-d': '640ms' } as React.CSSProperties}
         >
           <a
             href="#skills"

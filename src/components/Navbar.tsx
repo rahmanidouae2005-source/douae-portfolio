@@ -14,7 +14,7 @@ interface NavbarProps {
   lang: Lang;
   onToggleLang: () => void;
   theme: Theme;
-  onSelectTheme: (t: Theme) => void;
+  onSelectTheme: (t: Theme, origin?: { x: number; y: number }) => void;
   viewMode: ViewMode;
   onToggleViewMode: () => void;
 }
@@ -151,7 +151,7 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
                   key={link.href}
                   href={link.href}
                   aria-current={isActive ? 'location' : undefined}
-                  className="relative px-3 py-1.5 rounded-lg text-sm transition-colors hover:bg-ballet/30 dark:hover:bg-burgundy/25"
+                  className={`relative px-3 py-1.5 rounded-lg text-sm transition-colors hover:bg-ballet/30 dark:hover:bg-burgundy/25${isActive ? '' : ' dr-nav-link'}`}
                   style={{
                     color: isActive ? 'var(--lux-primary-deep)' : 'var(--lux-ink)',
                     fontWeight: isActive ? 500 : 400,
@@ -233,7 +233,7 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
             <button
               type="button"
               data-testid="theme-ballet"
-              onClick={() => onSelectTheme('ballet')}
+              onClick={(e) => onSelectTheme('ballet', { x: e.clientX, y: e.clientY })}
               aria-label={lang === 'fr' ? 'Thème clair Ballet Rose' : 'Ballet Rose light theme'}
               aria-pressed={!isDark}
               className={`min-w-[28px] min-h-[28px] rounded-md inline-flex items-center justify-center transition-colors ${
@@ -245,7 +245,7 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
             <button
               type="button"
               data-testid="theme-midnight"
-              onClick={() => onSelectTheme('midnight')}
+              onClick={(e) => onSelectTheme('midnight', { x: e.clientX, y: e.clientY })}
               aria-label={lang === 'fr' ? 'Thème sombre Midnight Muse' : 'Midnight Muse dark theme'}
               aria-pressed={isDark}
               className={`min-w-[28px] min-h-[28px] rounded-md inline-flex items-center justify-center transition-colors ${

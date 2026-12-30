@@ -2,6 +2,7 @@ import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 
 import { ArrowUp } from 'lucide-react';
 import Lenis from 'lenis';
 import { Lang, Theme, ViewMode } from './data/types';
+import { runThemeTransition, useEditorialTransitions } from './motion/transitions';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { ProjectIntelligenceCenter } from './components/ProjectIntelligenceCenter';
@@ -222,6 +223,12 @@ function AppInner() {
     if (id) trackEvent('project_view', id);
   }, []);
 
+  useEditorialTransitions(lenisRef, viewMode);
+
+  const handleSelectTheme = useCallback((t: Theme, origin?: { x: number; y: number }) => {
+    runThemeTransition(() => setTheme(t), origin);
+  }, []);
+
   const navigateTo = useCallback((href: string) => {
     setViewMode('immersive');
     window.setTimeout(() => {
@@ -269,7 +276,7 @@ function AppInner() {
         lang={lang}
         onToggleLang={() => setLang((l) => (l === 'fr' ? 'en' : 'fr'))}
         theme={theme}
-        onSelectTheme={setTheme}
+        onSelectTheme={handleSelectTheme}
         viewMode={viewMode}
         onToggleViewMode={handleToggleRecruiter}
       />
@@ -408,7 +415,7 @@ function AppInner() {
         onClose={() => setCommandOpen(false)}
         onNavigate={navigateTo}
         onSelectProject={(id) => openProject(id)}
-        onSelectTheme={(t) => setTheme(t)}
+        onSelectTheme={(t) => handleSelectTheme(t)}
         onToggleLang={() => setLang((l) => (l === 'fr' ? 'en' : 'fr'))}
         onToggleViewMode={handleToggleRecruiter}
         onOpenJourney={() => {}}
@@ -527,7 +534,7 @@ function AppInner() {
               }
             }}
             onOpenDynamicCv={() => setDynamicCvOpen(true)}
-            onPreviewTheme={(t) => setTheme(t)}
+            onPreviewTheme={(t) => handleSelectTheme(t)}
           />
         </Suspense>
       )}

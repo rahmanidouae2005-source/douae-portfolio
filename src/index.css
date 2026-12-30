@@ -299,3 +299,295 @@
 @media (prefers-reduced-motion: reduce) {
   .animate-envelope-reveal { animation: none; }
 }
+
+/* ==========================================================================
+   v13.1.0 — EDITORIAL TRANSITIONS
+   Inspired by the motion language of the reference portfolios, rewritten for
+   Douae's identity (ivory / burgundy / champagne, Cormorant Garamond).
+   Progressive enhancement: every hidden state below is gated on classes that
+   only JavaScript adds (html.dr-motion, [data-dr-reveal]). Without JS, with
+   prefers-reduced-motion, or with animations disabled, everything is visible.
+   Only transform / opacity / clip-path are animated, so layout never shifts.
+   ========================================================================== */
+
+/* 1. Intro curtain — ivory panel, DR monogram, champagne hairline (< 1.2 s) */
+#dr-intro {
+  display: none;
+}
+html.dr-intro-pending #dr-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  background-color: #fffaf7;
+  color: #702343;
+  cursor: pointer;
+  animation: drIntroLift 560ms cubic-bezier(0.76, 0, 0.24, 1) 560ms forwards;
+}
+html.dr-intro-pending[data-theme='midnight'] #dr-intro {
+  background-color: #180d17;
+  color: #f5c2d7;
+}
+html.dr-intro-pending body {
+  overflow: hidden;
+}
+.dr-intro-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  animation: drIntroOut 200ms ease 520ms forwards;
+}
+.dr-intro-mono {
+  width: 64px;
+  height: 64px;
+  animation: drIntroIn 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.dr-intro-name {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-weight: 500;
+  font-size: clamp(1.9rem, 4.5vw, 2.75rem);
+  letter-spacing: -0.01em;
+  line-height: 1;
+  animation: drIntroIn 460ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both;
+}
+.dr-intro-rule {
+  display: block;
+  width: 132px;
+  height: 1px;
+  background-color: #d9b78c;
+  transform-origin: center;
+  animation: drIntroRule 520ms cubic-bezier(0.22, 1, 0.36, 1) 140ms both;
+}
+.dr-intro-tag {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+  font-size: 1.05rem;
+  color: #a7436b;
+  animation: drIntroIn 460ms cubic-bezier(0.22, 1, 0.36, 1) 180ms both;
+}
+html.dr-intro-pending[data-theme='midnight'] .dr-intro-tag {
+  color: #e88db2;
+}
+html.dr-intro-skip #dr-intro {
+  animation-duration: 320ms;
+  animation-delay: 0ms;
+}
+html.dr-intro-skip .dr-intro-inner {
+  animation-duration: 120ms;
+  animation-delay: 0ms;
+}
+@keyframes drIntroIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes drIntroRule {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes drIntroOut {
+  to { opacity: 0; }
+}
+@keyframes drIntroLift {
+  to { transform: translateY(-100%); visibility: hidden; }
+}
+
+/* 2. Hero headline — masked line reveal (lines rise out of a clipping mask) */
+.dr-line {
+  display: block;
+}
+.dr-line-inner {
+  display: block;
+}
+html.dr-motion .dr-line {
+  overflow: hidden;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+html.dr-motion .dr-line-inner {
+  animation: drLineRise 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--dr-hero-delay, 0ms) + var(--dr-i, 0) * 110ms);
+}
+html.dr-motion .dr-hero-fade {
+  animation: drFadeUp 760ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--dr-hero-delay, 0ms) + var(--dr-d, 0ms));
+}
+@keyframes drLineRise {
+  from { transform: translateY(108%); }
+  to { transform: translateY(0); }
+}
+@keyframes drFadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* 3. Portrait — champagne curtain lifts to reveal the photograph */
+.dr-portrait-frame {
+  position: relative;
+}
+html.dr-motion .dr-portrait-frame {
+  overflow: hidden;
+}
+html.dr-motion .dr-portrait-frame picture {
+  display: block;
+  animation: drPortraitSettle 1200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--dr-hero-delay, 0ms) + 160ms);
+}
+html.dr-motion .dr-portrait-frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background-color: #f6e6ed;
+  border-bottom: 1px solid #d9b78c;
+  transform-origin: top center;
+  animation: drCurtainUp 1000ms cubic-bezier(0.76, 0, 0.24, 1) both;
+  animation-delay: calc(var(--dr-hero-delay, 0ms) + 160ms);
+}
+html.dr-motion[data-theme='midnight'] .dr-portrait-frame::after {
+  background-color: #2d1a2b;
+}
+@keyframes drCurtainUp {
+  from { transform: scaleY(1); }
+  to { transform: scaleY(0); }
+}
+@keyframes drPortraitSettle {
+  from { transform: scale(1.06); }
+  to { transform: scale(1); }
+}
+
+/* 4. Section reveals on scroll — staggered fade-up, headings get a hairline draw */
+[data-dr-reveal='pending'] {
+  opacity: 0;
+  transform: translateY(22px);
+}
+[data-dr-reveal] {
+  transition: opacity 760ms cubic-bezier(0.22, 1, 0.36, 1),
+              transform 760ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--dr-stagger, 0ms);
+}
+[data-dr-reveal='in'] {
+  opacity: 1;
+  transform: none;
+}
+h2[data-dr-reveal] {
+  position: relative;
+}
+h2[data-dr-reveal]::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -0.28em;
+  width: clamp(48px, 7vw, 88px);
+  height: 1px;
+  background-color: #d9b78c;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: calc(var(--dr-stagger, 0ms) + 260ms);
+  pointer-events: none;
+}
+h2[data-dr-reveal='in']::after {
+  transform: scaleX(1);
+}
+
+/* 5. Section curtain on in-page navigation (nav links, hero CTAs) */
+.dr-nav-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  background-color: #fffaf7;
+  border-bottom: 1px solid #d9b78c;
+  clip-path: inset(0 0 100% 0);
+  visibility: hidden;
+}
+html[data-theme='midnight'] .dr-nav-curtain {
+  background-color: #180d17;
+}
+.dr-nav-curtain-label {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(2rem, 5vw, 3.25rem);
+  color: #702343;
+  opacity: 0;
+}
+html[data-theme='midnight'] .dr-nav-curtain-label {
+  color: #f5c2d7;
+}
+
+/* 6. Hover micro-interactions — champagne underline drawn from the left */
+.dr-nav-link::after {
+  content: '';
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 3px;
+  height: 1.5px;
+  border-radius: 999px;
+  background-color: #d9b78c;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+.dr-nav-link:hover::after,
+.dr-nav-link:focus-visible::after {
+  transform: scaleX(1);
+}
+.dr-underline {
+  text-decoration-color: transparent !important;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 100% 1px;
+  transition: background-size 320ms cubic-bezier(0.22, 1, 0.36, 1), color 180ms ease;
+  padding-bottom: 1px;
+}
+.dr-underline:hover,
+.dr-underline:focus-visible {
+  background-size: 100% 1px;
+  animation: drUnderlineRedraw 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes drUnderlineRedraw {
+  from { background-size: 0% 1px; }
+  to { background-size: 100% 1px; }
+}
+.btn-luxury-primary,
+.btn-luxury-outline {
+  transition: background-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+              color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+              transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (hover: hover) {
+  .btn-luxury-primary:hover,
+  .btn-luxury-outline:hover {
+    transform: translateY(-1px);
+  }
+  .btn-luxury-primary:active,
+  .btn-luxury-outline:active {
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #dr-intro { display: none !important; }
+  html.dr-intro-pending body { overflow: visible; }
+  .dr-nav-curtain { display: none !important; }
+  [data-dr-reveal] { opacity: 1 !important; transform: none !important; transition: none !important; }
+}
+
+/* Theme change: circular reveal from the toggle (View Transitions API) */
+html.dr-theme-vt::view-transition-old(root),
+html.dr-theme-vt::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html.dr-theme-vt::view-transition-old(root) { z-index: 1; }
+html.dr-theme-vt::view-transition-new(root) { z-index: 2; }
