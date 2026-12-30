@@ -58,12 +58,56 @@
         ]
       }
     </script>
-    <script type="module" crossorigin src="/douae-portfolio/assets/index-C4oMG5lf.js"></script>
+    <script type="module" crossorigin src="/douae-portfolio/assets/index-Hu8FJY0H.js"></script>
     <link rel="modulepreload" crossorigin href="/douae-portfolio/assets/vendor-C1l0Vzbb.js">
-    <link rel="modulepreload" crossorigin href="/douae-portfolio/assets/motion-CKKfORaF.js">
-    <link rel="stylesheet" crossorigin href="/douae-portfolio/assets/index-DY1CTxlz.css">
+    <link rel="modulepreload" crossorigin href="/douae-portfolio/assets/motion-A2gMoAxp.js">
+    <link rel="stylesheet" crossorigin href="/douae-portfolio/assets/index-Bo7WNlTG.css">
   </head>
   <body class="antialiased selection:bg-ballet/60 selection:text-burgundy dark:selection:text-ivory">
+    <!-- v13.1.0 intro curtain: hidden by default; shown only when the inline script below opts in (once per session, motion allowed, no deep link). -->
+    <div id="dr-intro" aria-hidden="true">
+      <div class="dr-intro-inner">
+        <svg class="dr-intro-mono" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false">
+          <rect x="3" y="3" width="58" height="58" rx="16" stroke="#A7436B" stroke-width="1.5" />
+          <rect x="7" y="7" width="50" height="50" rx="12.5" stroke="#D9B78C" stroke-opacity="0.6" stroke-width="0.9" />
+          <path d="M16 18 L16 46 M16 18 C28 18, 34 23, 34 32 C34 41, 28 46, 16 46" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M33 46 L33 18 C43 18, 48 21, 48 26.5 C48 31.5, 43 34, 33 34 M40 34 L49 46" stroke="#A7436B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+          <circle cx="50" cy="15" r="2.4" fill="#D9B78C" />
+        </svg>
+        <span class="dr-intro-name">Douae Rahmani</span>
+        <span class="dr-intro-rule"></span>
+        <span class="dr-intro-tag">Where Finance Meets Intelligence</span>
+      </div>
+    </div>
+    <script>
+      (function () {
+        var root = document.documentElement;
+        var intro = document.getElementById('dr-intro');
+        try {
+          var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          var seen = null;
+          try { seen = sessionStorage.getItem('dr-intro-seen'); } catch (e) {}
+          var h = location.hash;
+          var deepLink = h && h !== '#' && h !== '#top';
+          var savedTheme = null;
+          try { savedTheme = localStorage.getItem('dr-theme'); } catch (e) {}
+          if (savedTheme === 'midnight') { root.dataset.theme = 'midnight'; root.classList.add('dark'); }
+          if (!reduce) root.classList.add('dr-motion');
+          if (reduce || seen || deepLink) { if (intro) intro.remove(); return; }
+          try { sessionStorage.setItem('dr-intro-seen', '1'); } catch (e) {}
+          root.classList.add('dr-intro-pending');
+          root.style.setProperty('--dr-hero-delay', '640ms');
+          /* Safety net: never keep the curtain if the app bundle fails to load. */
+          window.setTimeout(function () {
+            root.classList.remove('dr-intro-pending', 'dr-intro-skip');
+            var el = document.getElementById('dr-intro');
+            if (el) el.remove();
+          }, 2600);
+        } catch (e) {
+          if (intro) intro.remove();
+        }
+      })();
+    </script>
     <div id="root"></div>
   </body>
 </html>
