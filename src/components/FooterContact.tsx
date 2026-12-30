@@ -690,7 +690,7 @@ export const FooterContact: React.FC<FooterContactProps> = React.memo(({ lang, o
         </div>
 
         {/* v14 — Downloadable business card */}
-        <Suspense fallback={null}>
+        <Suspense fallback={<div className="dr-bcard-reserve" aria-hidden="true" />}>
           <BusinessCardDownload lang={lang} />
         </Suspense>
 

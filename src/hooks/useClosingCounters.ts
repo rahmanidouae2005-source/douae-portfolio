@@ -26,8 +26,13 @@ export function useClosingCounters(active: boolean, viewMode: string): void {
       const comma = m[2].includes(',');
       const parent = node.parentElement;
       if (!parent) return;
+      const isSvg = parent instanceof SVGElement;
       const width = parent.getBoundingClientRect().width;
-      parent.style.minWidth = `${Math.ceil(width)}px`;
+      if (!isSvg) parent.style.minWidth = `${Math.ceil(width)}px`;
+      // Keep the rendered width constant while counting (no layout shift):
+      // tabular digits + invisible padding up to the final string length.
+      parent.style.fontVariantNumeric = 'tabular-nums';
+      const finalLen = original.length;
       parent.classList.add('dr-count-anim');
       const start = performance.now();
       const dur = 900;
@@ -39,7 +44,8 @@ export function useClosingCounters(active: boolean, viewMode: string): void {
         const k = Math.min(1, (now - start) / dur);
         const eased = 1 - Math.pow(1 - k, 3);
         if (k < 1) {
-          node.nodeValue = `${m[1]}${fmt(target * eased)}${m[3]}`;
+          const next = `${m[1]}${fmt(target * eased)}${m[3]}`;
+          node.nodeValue = next.length < finalLen ? ' '.repeat(finalLen - next.length) + next : next;
           const id = requestAnimationFrame(tick);
           rafs.add(id);
         } else {

@@ -257,8 +257,8 @@ export const CommandTerminal: React.FC<Props> = ({
             </pre>
           ))}
         </div>
-        {suggestions.length > 0 && (
-          <ul className="dr-term-sugg" aria-label={fr ? 'Suggestions' : 'Suggestions'} id="dr-term-suggestions">
+        {
+          <ul className="dr-term-sugg" data-empty={suggestions.length === 0 ? 'true' : undefined} aria-hidden={suggestions.length === 0 ? true : undefined} aria-label={fr ? 'Suggestions' : 'Suggestions'} id="dr-term-suggestions">
             {suggestions.map((s, i) => (
               <li key={s}>
                 <button
@@ -276,7 +276,7 @@ export const CommandTerminal: React.FC<Props> = ({
             ))}
             <li className="dr-term-hint">{fr ? 'Tab pour compléter' : 'Tab to complete'}</li>
           </ul>
-        )}
+        }
         <div className="dr-term-inputrow">
           <label htmlFor="dr-term-input" className="dr-term-prompt" aria-hidden="true">
             DR&gt;

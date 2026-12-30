@@ -33,12 +33,8 @@ import { trackEvent } from './services/analytics';
 const CommandTerminal = lazy(() =>
   import('./components/CommandTerminal').then((m) => ({ default: m.CommandTerminal }))
 );
-const ProfileBalanceSheet = lazy(() =>
-  import('./components/ProfileBalanceSheet').then((m) => ({ default: m.ProfileBalanceSheet }))
-);
-const IpoScrollStory = lazy(() =>
-  import('./components/IpoScrollStory').then((m) => ({ default: m.IpoScrollStory }))
-);
+import { ProfileBalanceSheet } from './components/ProfileBalanceSheet';
+import { IpoScrollStory } from './components/IpoScrollStory';
 const RecruiterDueDiligence = lazy(() =>
   import('./components/RecruiterDueDiligence').then((m) => ({ default: m.RecruiterDueDiligence }))
 );
@@ -313,7 +309,7 @@ function AppInner() {
           }}
           onSelectProject={(id) => openProject(id)}
         >
-          <Suspense fallback={null}>
+          <Suspense fallback={<div className="dr-dd-reserve" aria-hidden="true" />}>
             <RecruiterDueDiligence lang={lang} onSelectProject={(id) => openProject(id)} />
           </Suspense>
         </RecruiterMode>
@@ -340,9 +336,7 @@ function AppInner() {
           />
 
           {/* v14 — IPO Cash Plus scroll story */}
-          <Suspense fallback={null}>
-            <IpoScrollStory lang={lang} onSelectProject={(id) => openProject(id)} />
-          </Suspense>
+          <IpoScrollStory lang={lang} onSelectProject={(id) => openProject(id)} />
 
           {/* 3. Professional Experience, Education & Distinctions */}
           <AcademicTimeline
@@ -357,9 +351,7 @@ function AppInner() {
           />
 
           {/* v14 — Profile as a balance sheet */}
-          <Suspense fallback={null}>
-            <ProfileBalanceSheet lang={lang} onSelectProject={(id) => openProject(id)} />
-          </Suspense>
+          <ProfileBalanceSheet lang={lang} onSelectProject={(id) => openProject(id)} />
 
           {/* 5. Interactive Quantitative Financial Laboratory */}
           <Suspense fallback={<SectionFallback label={lang === 'fr' ? 'Chargement du laboratoire financier...' : 'Loading Financial Lab...'} />}>
