@@ -3,6 +3,8 @@ import { ArrowUp } from 'lucide-react';
 import Lenis from 'lenis';
 import { Lang, Theme, ViewMode } from './data/types';
 import { runThemeTransition, useEditorialTransitions } from './motion/transitions';
+import { DouaeTicker } from './components/DouaeTicker';
+import { useClosingCounters } from './hooks/useClosingCounters';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { ProjectIntelligenceCenter } from './components/ProjectIntelligenceCenter';
@@ -27,6 +29,19 @@ import {
 } from './utils/gamification';
 import { loadQuestSave, QuestSaveData } from './game/types';
 import { trackEvent } from './services/analytics';
+
+const CommandTerminal = lazy(() =>
+  import('./components/CommandTerminal').then((m) => ({ default: m.CommandTerminal }))
+);
+const ProfileBalanceSheet = lazy(() =>
+  import('./components/ProfileBalanceSheet').then((m) => ({ default: m.ProfileBalanceSheet }))
+);
+const IpoScrollStory = lazy(() =>
+  import('./components/IpoScrollStory').then((m) => ({ default: m.IpoScrollStory }))
+);
+const RecruiterDueDiligence = lazy(() =>
+  import('./components/RecruiterDueDiligence').then((m) => ({ default: m.RecruiterDueDiligence }))
+);
 
 const FinancialLab = lazy(() =>
   import('./components/FinancialLab').then((m) => ({ default: m.FinancialLab }))
@@ -64,7 +79,7 @@ function AppInner() {
 
   const [theme, setTheme] = useState<Theme>(() => {
     const saved = localStorage.getItem('dr-theme');
-    return saved === 'midnight' ? 'midnight' : 'ballet';
+    return saved === 'midnight' || saved === 'closing' ? saved : 'ballet';
   });
 
   const [viewMode, setViewMode] = useState<ViewMode>('immersive');
@@ -79,6 +94,7 @@ function AppInner() {
   const lenisRef = useRef<Lenis | null>(null);
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
   const [commandOpen, setCommandOpen] = useState(false);
+  const [terminalOpen, setTerminalOpen] = useState(false);
   const [dynamicCvOpen, setDynamicCvOpen] = useState(false);
   const [assistantOpen, setAssistantOpen] = useState(false);
   const [officeOpen, setOfficeOpen] = useState(false);
@@ -144,12 +160,12 @@ function AppInner() {
   useEffect(() => {
     const root = document.documentElement;
     root.dataset.theme = theme;
-    if (theme === 'midnight') root.classList.add('dark');
+    if (theme === 'midnight' || theme === 'closing') root.classList.add('dark');
     else root.classList.remove('dark');
     localStorage.setItem('dr-theme', theme);
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
-      metaTheme.setAttribute('content', theme === 'midnight' ? '#180D17' : '#FFF0F5');
+      metaTheme.setAttribute('content', theme === 'midnight' ? '#180D17' : theme === 'closing' ? '#140A13' : '#FFF0F5');
     }
   }, [theme]);
 
@@ -203,6 +219,9 @@ function AppInner() {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setCommandOpen((o) => !o);
+      } else if ((e.metaKey || e.ctrlKey) && e.shiftKey && (e.code === 'KeyT' || e.key.toLowerCase() === 't')) {
+        e.preventDefault();
+        setTerminalOpen((o) => !o);
       } else if (
         isAdminFeatureEnabled &&
         (e.metaKey || e.ctrlKey) &&
@@ -224,6 +243,7 @@ function AppInner() {
   }, []);
 
   useEditorialTransitions(lenisRef, viewMode);
+  useClosingCounters(theme === 'closing', viewMode);
 
   const handleSelectTheme = useCallback((t: Theme, origin?: { x: number; y: number }) => {
     runThemeTransition(() => setTheme(t), origin);
@@ -260,6 +280,7 @@ function AppInner() {
   }, []);
 
   const anyModalOpen = Boolean(
+    terminalOpen ||
     selectedProjectId || commandOpen || dynamicCvOpen || officeOpen || dayGameOpen || questOpen || adminOpen
   );
 
@@ -279,6 +300,7 @@ function AppInner() {
         onSelectTheme={handleSelectTheme}
         viewMode={viewMode}
         onToggleViewMode={handleToggleRecruiter}
+        onOpenTerminal={() => setTerminalOpen(true)}
       />
 
       {viewMode === 'recruiter' ? (
@@ -290,7 +312,11 @@ function AppInner() {
             window.scrollTo({ top: 0, behavior: 'auto' });
           }}
           onSelectProject={(id) => openProject(id)}
-        />
+        >
+          <Suspense fallback={null}>
+            <RecruiterDueDiligence lang={lang} onSelectProject={(id) => openProject(id)} />
+          </Suspense>
+        </RecruiterMode>
       ) : (
         <main id="main-content">
           {/* 1. Hero — Concrete Evidence, CV & Projects First */}
@@ -301,6 +327,9 @@ function AppInner() {
             onOpenOffice={() => setOfficeOpen(true)}
           />
 
+          {/* v14 — Douae ticker (validated CV markers) */}
+          <DouaeTicker lang={lang} />
+
           {/* 2. Flagship Case Studies & Verified Financial Sandboxes */}
           <ProjectIntelligenceCenter
             lang={lang}
@@ -309,6 +338,11 @@ function AppInner() {
             favoriteIds={[]}
             onToggleFavorite={() => {}}
           />
+
+          {/* v14 — IPO Cash Plus scroll story */}
+          <Suspense fallback={null}>
+            <IpoScrollStory lang={lang} onSelectProject={(id) => openProject(id)} />
+          </Suspense>
 
           {/* 3. Professional Experience, Education & Distinctions */}
           <AcademicTimeline
@@ -321,6 +355,11 @@ function AppInner() {
             lang={lang}
             onSelectProject={(id) => openProject(id)}
           />
+
+          {/* v14 — Profile as a balance sheet */}
+          <Suspense fallback={null}>
+            <ProfileBalanceSheet lang={lang} onSelectProject={(id) => openProject(id)} />
+          </Suspense>
 
           {/* 5. Interactive Quantitative Financial Laboratory */}
           <Suspense fallback={<SectionFallback label={lang === 'fr' ? 'Chargement du laboratoire financier...' : 'Loading Financial Lab...'} />}>
@@ -404,6 +443,23 @@ function AppInner() {
             onOpenAssistant={() => setAssistantOpen(true)}
           />
         </main>
+      )}
+
+      {/* v14 — Command terminal (lazy) */}
+      {terminalOpen && (
+        <Suspense fallback={null}>
+          <CommandTerminal
+            open={terminalOpen}
+            lang={lang}
+            theme={theme}
+            onClose={() => setTerminalOpen(false)}
+            onNavigate={navigateTo}
+            onSelectProject={(id) => openProject(id)}
+            onOpenDynamicCv={() => setDynamicCvOpen(true)}
+            onRecruiter={() => setViewMode('recruiter')}
+            onSelectTheme={(t) => handleSelectTheme(t)}
+          />
+        </Suspense>
       )}
 
       {/* Command Palette */}

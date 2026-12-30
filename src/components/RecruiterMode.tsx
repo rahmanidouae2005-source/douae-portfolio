@@ -14,12 +14,14 @@ interface RecruiterModeProps {
   lang: Lang;
   onExitRecruiter: () => void;
   onSelectProject: (id: string) => void;
+  children?: React.ReactNode;
 }
 
 export const RecruiterMode: React.FC<RecruiterModeProps> = ({
   lang,
   onExitRecruiter,
   onSelectProject,
+  children,
 }) => {
   const { data, publishedProjects: CASE_STUDIES, publishedCertifications: CERTIFICATIONS, publishedTimeline: TIMELINE_STEPS } = usePortfolioStore();
   const PROFILE = data.profile;
@@ -196,6 +198,9 @@ export const RecruiterMode: React.FC<RecruiterModeProps> = ({
           ))}
         </div>
       </section>
+
+      {/* v14 — Recruiter due diligence */}
+      {children}
 
       {/* Education & Certifications */}
       <div className="grid sm:grid-cols-2 gap-6">

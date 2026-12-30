@@ -21,3 +21,39 @@
 - [Guide de Déploiement](docs/DEPLOYMENT.md)
 - [Guide d'Administration (DR Admin Studio)](docs/admin-guide.md)
 - [Configuration Supabase Cloud](docs/supabase-setup.md)
+
+## v14.0.0 — Fonctionnalités
+
+- **Douae ticker** : bandeau discret sous le hero avec les repères validés (pause au survol / au focus, statique si mouvement réduit).
+- **IPO Cash Plus — récit au scroll** (`#ipo-story`) : le graphique des rendements anormaux se construit étape par étape, à partir des valeurs de `src/utils/projectSandboxMath.ts` (données pédagogiques illustratives).
+- **Profil en bilan** (`#bilan`) : actif (compétences et projets démontrés), passif (compétences en cours de développement), capitaux propres (valeurs et engagements). Aucun montant.
+- **Due diligence recruteur** (`#due-diligence`, dans la vue Recruteur) : cochez des besoins pour voir les projets, compétences et certifications correspondants et pourquoi. Aucun score.
+- **Terminal de commande** : bouton « Terminal » dans la barre de navigation ou `Ctrl+Maj+T` (`Cmd+Maj+T` sur Mac). `help` liste les commandes ; `Échap` ferme.
+- **Mode nuit de clôture** : troisième thème (icône chandelier dans le sélecteur de thème), mémorisé dans le navigateur.
+- **Carte de visite téléchargeable** : en bas de la section Contact (PNG et vCard, sans téléphone ni adresse).
+- **Études de cas audio** : lecteur sur chaque carte projet.
+
+## Ajouter vos enregistrements audio (études de cas)
+
+1. Enregistrez votre présentation de chaque projet au format MP3.
+2. Nommez chaque fichier exactement avec l’identifiant du projet et placez-le dans le dossier **`public/audio/`** :
+
+   | Projet | Fichier |
+   | --- | --- |
+   | Stage TMSA (Tanger Med) | `public/audio/tmsa.mp3` |
+   | Étude d’événement IPO Cash Plus | `public/audio/ipo-cash-plus.mp3` |
+   | Montage financier | `public/audio/montage-financier.mp3` |
+   | Diagnostic financier OCP | `public/audio/diagnostic-ocp.mp3` |
+   | Stage DRI Tanger | `public/audio/dri.mp3` |
+   | Stage STM | `public/audio/stm.mp3` |
+   | Entrepreneuriat | `public/audio/entrepreneuriat.mp3` |
+   | Analyse AKDITAL | `public/audio/analyse-akdital.mp3` |
+
+3. Déclarez chaque fichier ajouté dans **`public/audio/manifest.json`**, par exemple :
+
+   ```json
+   { "files": { "tmsa": "tmsa.mp3", "ipo-cash-plus": "ipo-cash-plus.mp3" } }
+   ```
+
+   Tant qu’un projet n’est pas déclaré, sa carte affiche « Audio bientôt disponible ». Seuls les fichiers déclarés sont chargés, ce qui évite les erreurs 404.
+4. Lancez `npm run build`, puis publiez (`main` puis `gh-pages`).

@@ -4,6 +4,8 @@ import {
   Download,
   Menu,
   Moon,
+  CandlestickChart,
+  TerminalSquare,
   Sun,
   X,
 } from 'lucide-react';
@@ -17,6 +19,7 @@ interface NavbarProps {
   onSelectTheme: (t: Theme, origin?: { x: number; y: number }) => void;
   viewMode: ViewMode;
   onToggleViewMode: () => void;
+  onOpenTerminal?: () => void;
 }
 
 const ScrollProgressBar: React.FC = () => {
@@ -63,6 +66,7 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
   onSelectTheme,
   viewMode,
   onToggleViewMode,
+  onOpenTerminal,
 }) => {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<string>('');
@@ -98,7 +102,8 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
     { href: '#contact', label: 'Contact' },
   ];
 
-  const isDark = theme === 'midnight';
+  const isDark = theme === 'midnight' || theme === 'closing';
+  const isClosing = theme === 'closing';
   const recruiterLabel =
     viewMode === 'recruiter'
       ? lang === 'fr'
@@ -208,6 +213,20 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
             </span>
           </button>
 
+          {onOpenTerminal && (
+            <button
+              type="button"
+              onClick={onOpenTerminal}
+              className="dr-term-launcher"
+              data-testid="terminal-launcher"
+              aria-label={lang === 'fr' ? 'Ouvrir le terminal de commande (Ctrl+Maj+T)' : 'Open the command terminal (Ctrl+Shift+T)'}
+              title="Ctrl+Shift+T"
+            >
+              <TerminalSquare className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
+              <span className="hidden xl:inline">Terminal</span>
+            </button>
+          )}
+
           {/* Language Toggle */}
           <button
             type="button"
@@ -235,9 +254,9 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
               data-testid="theme-ballet"
               onClick={(e) => onSelectTheme('ballet', { x: e.clientX, y: e.clientY })}
               aria-label={lang === 'fr' ? 'Thème clair Ballet Rose' : 'Ballet Rose light theme'}
-              aria-pressed={!isDark}
+              aria-pressed={theme === 'ballet' || theme === 'burgundy'}
               className={`min-w-[28px] min-h-[28px] rounded-md inline-flex items-center justify-center transition-colors ${
-                !isDark ? 'bg-burgundy text-ivory' : 'text-ballet/80 hover:text-ivory'
+                theme === 'ballet' || theme === 'burgundy' ? 'bg-burgundy text-ivory' : 'text-ballet/80 hover:text-ivory'
               }`}
             >
               <Sun className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
@@ -247,12 +266,25 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
               data-testid="theme-midnight"
               onClick={(e) => onSelectTheme('midnight', { x: e.clientX, y: e.clientY })}
               aria-label={lang === 'fr' ? 'Thème sombre Midnight Muse' : 'Midnight Muse dark theme'}
-              aria-pressed={isDark}
+              aria-pressed={theme === 'midnight'}
               className={`min-w-[28px] min-h-[28px] rounded-md inline-flex items-center justify-center transition-colors ${
-                isDark ? 'bg-dusty text-midnight-950' : 'text-burgundy/75 hover:text-burgundy'
+                theme === 'midnight' ? 'bg-dusty text-midnight-950' : 'text-burgundy/75 hover:text-burgundy'
               }`}
             >
               <Moon className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              data-testid="theme-closing"
+              onClick={(e) => onSelectTheme('closing', { x: e.clientX, y: e.clientY })}
+              aria-label={lang === 'fr' ? 'Mode nuit de clôture (prune et or)' : 'Closing-night mode (plum and gold)'}
+              aria-pressed={isClosing}
+              title={lang === 'fr' ? 'Nuit de clôture' : 'Closing night'}
+              className={`min-w-[28px] min-h-[28px] rounded-md inline-flex items-center justify-center transition-colors ${
+                isClosing ? 'bg-champagne text-midnight-950' : isDark ? 'text-champagne/80 hover:text-champagne' : 'text-burgundy/75 hover:text-burgundy'
+              }`}
+            >
+              <CandlestickChart className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
             </button>
           </div>
 

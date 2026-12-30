@@ -87,7 +87,7 @@
           var deepLink = h && h !== '#' && h !== '#top';
           var savedTheme = null;
           try { savedTheme = localStorage.getItem('dr-theme'); } catch (e) {}
-          if (savedTheme === 'midnight') { root.dataset.theme = 'midnight'; root.classList.add('dark'); }
+          if (savedTheme === 'midnight' || savedTheme === 'closing') { root.dataset.theme = savedTheme; root.classList.add('dark'); }
           if (!reduce) root.classList.add('dr-motion');
           if (reduce || seen || deepLink) { if (intro) intro.remove(); return; }
           try { sessionStorage.setItem('dr-intro-seen', '1'); } catch (e) {}

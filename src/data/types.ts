@@ -1,5 +1,5 @@
 export type Lang = 'fr' | 'en';
-export type Theme = 'ballet' | 'burgundy' | 'midnight';
+export type Theme = 'ballet' | 'burgundy' | 'midnight' | 'closing';
 export type ViewMode = 'immersive' | 'recruiter';
 
 export type VisitorProfileId = 'recruiter' | 'finance-pro' | 'student' | 'explorer';

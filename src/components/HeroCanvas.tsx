@@ -19,6 +19,10 @@ const PALETTES: Record<Theme, { linePrimary: string; lineSecondary: string }> = 
     linePrimary: 'rgba(245, 194, 215, 0.10)',
     lineSecondary: 'rgba(217, 183, 140, 0.12)',
   },
+  closing: {
+    linePrimary: 'rgba(232, 200, 122, 0.12)',
+    lineSecondary: 'rgba(201, 120, 150, 0.12)',
+  },
 };
 
 export const HeroCanvas: React.FC<HeroCanvasProps> = ({ theme }) => {

@@ -1,13 +1,13 @@
 {
   "name": "douae-portfolio",
   "private": true,
-  "version": "13.1.0",
+  "version": "14.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "node --test tests/finance.test.ts"
+    "test": "node --test tests/finance.test.ts tests/v14.test.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.121.0",

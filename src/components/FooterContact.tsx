@@ -1,4 +1,8 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
+
+const BusinessCardDownload = lazy(() =>
+  import('./BusinessCardDownload').then((m) => ({ default: m.BusinessCardDownload }))
+);
 import {
   AlertCircle,
   Check,
@@ -684,6 +688,11 @@ export const FooterContact: React.FC<FooterContactProps> = React.memo(({ lang, o
           )}
           </div>
         </div>
+
+        {/* v14 — Downloadable business card */}
+        <Suspense fallback={null}>
+          <BusinessCardDownload lang={lang} />
+        </Suspense>
 
         {/* Footer Bottom Line */}
         <div
