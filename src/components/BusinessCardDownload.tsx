@@ -85,7 +85,8 @@ async function renderCardPng(): Promise<Blob> {
 
   ctx.fillStyle = '#5F3B4E';
   ctx.font = '400 26px "DM Sans", system-ui, sans-serif';
-  ctx.fillText('Élève-ingénieure en Génie Financier · Actuariat & Finance', 84, 372);
+  ctx.fillText('Élève-ingénieure en Génie Financier', 84, 366);
+  ctx.fillText('Actuariat & Finance', 84, 400);
   ctx.fillStyle = '#291827';
   ctx.font = '500 28px "DM Sans", system-ui, sans-serif';
   ctx.fillText(EMAIL, 84, 440);
