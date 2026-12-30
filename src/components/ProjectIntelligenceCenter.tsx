@@ -1,5 +1,4 @@
 import React, { useMemo, useState } from 'react';
-import { AudioCaseStudy } from './AudioCaseStudy';
 import {
   ArrowUpRight,
   FlaskConical,
@@ -506,7 +505,6 @@ export const ProjectIntelligenceCenter: React.FC<ProjectIntelligenceCenterProps>
                   {lang === 'fr' ? 'Tester le modèle' : 'Test the model'}
                 </button>
               </div>
-              <AudioCaseStudy projectId={item.id} title={item.title[lang]} lang={lang} />
             </article>
           ))}
         </div>
@@ -568,7 +566,6 @@ export const ProjectIntelligenceCenter: React.FC<ProjectIntelligenceCenterProps>
                   <ArrowUpRight className="w-3.5 h-3.5" />
                 </button>
               </div>
-              <AudioCaseStudy projectId={item.id} title={item.title[lang]} lang={lang} />
             </article>
           ))}
         </div>

@@ -595,7 +595,7 @@ html.dr-theme-vt::view-transition-new(root) { z-index: 2; }
 /* ==========================================================================
    v14.0.0 — INNOVATIVE FEATURES
    Ticker, balance sheet, due diligence, command terminal, IPO scroll story,
-   closing-night theme, business card, audio case studies.
+   closing-night theme, business card.
    ========================================================================== */
 
 /* 6. Closing-night mode — prune & gold trading floor at night */
@@ -1035,37 +1035,6 @@ html.dr-motion[data-theme='closing'] .dr-portrait-frame::after { background-colo
 }
 .dr-bcard-qr { width: 104px; height: 104px; flex-shrink: 0; background: #FFFAF7; border-radius: 6px; padding: 4px; }
 .dr-bcard-qr svg { width: 100%; height: 100%; display: block; }
-
-/* 8. Audio case studies */
-.dr-audio {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: 14px;
-  padding: 8px 10px;
-  border: 1px solid var(--lux-border);
-  border-radius: 10px;
-  min-height: 46px;
-  color: var(--lux-ink-muted);
-  font-size: 12px;
-}
-.dr-audio-placeholder { border-color: transparent; }
-.dr-audio-soon { border-style: dashed; }
-.dr-audio-soon-icon { color: var(--lux-champagne); font-size: 14px; }
-.dr-audio-btn {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background-color: var(--lux-primary-deep);
-  color: #FFFAF7;
-  flex-shrink: 0;
-}
-[data-theme='closing'] .dr-audio-btn { color: #1B0D19; }
-.dr-audio-seek { flex: 1; min-width: 0; accent-color: #A7436B; }
-.dr-audio-time { font-size: 11px; white-space: nowrap; }
 
 /* Terminal launcher button */
 .dr-term-launcher {
