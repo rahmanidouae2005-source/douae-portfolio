@@ -12,4 +12,5 @@
    - Build Vite (`npm run build`, sortie `dist`)
    - En-têtes HTTP `CSP`, `HSTS`, `X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`
    - Cache immuable sur `/assets/` et `/fonts/`
-3. Si déploiement à la racine d'un domaine Vercel (ex. `douae-rahmani.vercel.app`), ajuster `base: '/'` dans `vite.config.ts` (ou passer `VITE_BASE=/`).
+3. `vite.config.ts` sert le site à la racine (`/`) lorsque `VERCEL` est défini, et sous `/douae-portfolio/` dans les autres cas (GitHub Pages et compilation locale). `VITE_BASE` permet de forcer une autre base.
+4. Les URL canoniques, Open Graph, le sitemap et robots.txt conservent GitHub Pages comme adresse de référence, afin d'éviter le contenu dupliqué. Le site ne comporte pas de manifeste PWA.
