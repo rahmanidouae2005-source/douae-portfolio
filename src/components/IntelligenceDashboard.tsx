@@ -2,21 +2,15 @@ import React, { useMemo, useState } from 'react';
 import { Award, BarChart3, Briefcase, Code2, Globe2, GraduationCap } from 'lucide-react';
 import { usePortfolioStore } from '../store/PortfolioStore';
 import { DomainId, Lang } from '../data/types';
-import { VaultFragmentId } from '../utils/gamification';
-import { VaultFragmentTrigger } from './VaultFragmentTrigger';
 
 interface IntelligenceDashboardProps {
   lang: Lang;
   onSelectProject: (id: string) => void;
-  collectedFragments?: VaultFragmentId[];
-  onCollectFragment?: (id: VaultFragmentId) => void;
 }
 
 export const IntelligenceDashboard: React.FC<IntelligenceDashboardProps> = ({
   lang,
   onSelectProject,
-  collectedFragments = [],
-  onCollectFragment,
 }) => {
   const { data, publishedProjects: CASE_STUDIES, publishedCertifications: CERTIFICATIONS } = usePortfolioStore();
   const PROFILE = data.profile;
@@ -60,7 +54,7 @@ export const IntelligenceDashboard: React.FC<IntelligenceDashboardProps> = ({
   }, [activeDomain]);
 
   return (
-    <section id="dashboard" className="py-16 lg:py-24 border-t border-slate-200/70 dark:border-slate-800/70">
+    <section id="insights" className="py-16 lg:py-24 border-t border-slate-200/70 dark:border-slate-800/70">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10">
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
@@ -68,7 +62,7 @@ export const IntelligenceDashboard: React.FC<IntelligenceDashboardProps> = ({
             <p className="font-mono text-xs  text-deeprose dark:text-dusty">
               {lang === 'fr' ? '05 · Tableau de bord analytique' : '05 · Analytical Overview'}
             </p>
-            {onCollectFragment && <div className="mt-2"><VaultFragmentTrigger fragmentId="SIGMA-01" code="Σ-01" collected={collectedFragments.includes('SIGMA-01')} lang={lang} onCollect={onCollectFragment} /></div>}
+            
             <h2 className="font-display text-3xl sm:text-4xl font-medium text-slate-950 dark:text-white mt-1">
               {lang === 'fr' ? 'Professional Intelligence Dashboard' : 'Professional Intelligence Dashboard'}
             </h2>

@@ -3,21 +3,15 @@ import { Award, Briefcase, Compass, GraduationCap, Users } from 'lucide-react';
 import { ENGAGEMENTS } from '../data/portfolioData';
 import { usePortfolioStore } from '../store/PortfolioStore';
 import { Lang } from '../data/types';
-import { VaultFragmentId } from '../utils/gamification';
-import { VaultFragmentTrigger } from './VaultFragmentTrigger';
 
 interface AcademicTimelineProps {
   lang: Lang;
   onSelectProject: (id: string) => void;
-  collectedFragments?: VaultFragmentId[];
-  onCollectFragment?: (id: VaultFragmentId) => void;
 }
 
 export const AcademicTimeline: React.FC<AcademicTimelineProps> = ({
   lang,
   onSelectProject,
-  collectedFragments = [],
-  onCollectFragment,
 }) => {
   const { data, publishedCertifications: CERTIFICATIONS, publishedTimeline: TIMELINE_STEPS } = usePortfolioStore();
   const PROFILE = data.profile;
@@ -39,7 +33,7 @@ export const AcademicTimeline: React.FC<AcademicTimelineProps> = ({
             <h2 className="font-display text-3xl sm:text-4xl font-medium text-slate-950 dark:text-white mt-1">
               {lang === 'fr' ? <>Mon <em>parcours</em></> : <>My <em>journey</em></>}
             </h2>
-            {onCollectFragment && <div className="mt-2"><VaultFragmentTrigger fragmentId="FMA-04" code="★-04" collected={collectedFragments.includes('FMA-04')} lang={lang} onCollect={onCollectFragment} /></div>}
+            
           </div>
 
           <div className="flex flex-wrap gap-1.5">

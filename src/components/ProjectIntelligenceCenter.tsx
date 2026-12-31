@@ -8,7 +8,6 @@ import {
 } from 'lucide-react';
 import { usePortfolioStore } from '../store/PortfolioStore';
 import { CaseStudy, Lang } from '../data/types';
-import { VaultFragmentId } from '../utils/gamification';
 import {
   computeIpoEventStudy,
   computeTmsaStressTest,
@@ -25,8 +24,6 @@ interface ProjectIntelligenceCenterProps {
   favoriteIds: string[];
   onToggleFavorite: (id: string) => void;
   onSandboxInteract?: () => void;
-  collectedFragments?: VaultFragmentId[];
-  onCollectFragment?: (id: VaultFragmentId) => void;
 }
 
 const FLAGSHIP_IDS = ['tmsa', 'ipo-cash-plus', 'montage-financier'];

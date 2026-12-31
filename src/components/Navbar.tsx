@@ -72,7 +72,7 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
 
   useEffect(() => {
     if (viewMode === 'recruiter' || typeof window === 'undefined' || !('IntersectionObserver' in window)) return;
-    const ids = ['projects', 'timeline', 'skills', 'lab', 'creative-space', 'contact'];
+    const ids = ['top', 'profile', 'projects', 'exchange', 'lab', 'insights', 'contact'];
     const els = ids.map((id) => document.getElementById(id)).filter((el): el is HTMLElement => Boolean(el));
     if (els.length === 0) return;
 
@@ -93,11 +93,11 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
   const baseUrl = import.meta.env.BASE_URL;
 
   const navLinks = [
+    { href: '#profile', label: lang === 'fr' ? 'Profil' : 'Profile' },
     { href: '#projects', label: lang === 'fr' ? 'Projets' : 'Projects' },
-    { href: '#timeline', label: lang === 'fr' ? 'Parcours' : 'Experience' },
-    { href: '#skills', label: lang === 'fr' ? 'Compétences' : 'Skills' },
-    { href: '#lab', label: lang === 'fr' ? 'Lab Finance' : 'Finance Lab' },
-    { href: '#creative-space', label: lang === 'fr' ? 'Univers 3D' : '3D Space' },
+    { href: '#exchange', label: lang === 'fr' ? 'Bourse' : 'Exchange' },
+    { href: '#lab', label: lang === 'fr' ? 'Quant Lab' : 'Quant Lab' },
+    { href: '#insights', label: lang === 'fr' ? 'Insights' : 'Insights' },
     { href: '#contact', label: 'Contact' },
   ];
 

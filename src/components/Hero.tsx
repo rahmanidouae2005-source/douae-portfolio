@@ -26,7 +26,7 @@ export const Hero: React.FC<HeroProps> = React.memo(({
   const baseUrl = import.meta.env.BASE_URL;
 
   const handleOpenCreative = () => {
-    const el = document.getElementById('creative-space');
+    const el = document.getElementById('exchange');
     if (el) {
       el.scrollIntoView({ behavior: 'smooth' });
       return;
@@ -149,6 +149,9 @@ export const Hero: React.FC<HeroProps> = React.memo(({
                 </picture>
               </div>
               <figcaption className="dr-pro-caption">
+                <span className="block text-[10px] font-mono uppercase tracking-[0.18em] text-burgundy/80 dark:text-champagne/80 mb-0.5">
+                  DR — Financial Intelligence Platform
+                </span>
                 <span className="dr-pro-caption-title">
                   {lang === 'fr' ? 'Génie financier · Actuariat & Finance' : 'Financial Engineering · Actuarial Science & Finance'}
                 </span>
@@ -181,7 +184,7 @@ export const Hero: React.FC<HeroProps> = React.memo(({
               data-testid="discover-my-world-btn"
               className="dr-underline dr-intro-world"
             >
-              {lang === 'fr' ? 'Univers interactif' : 'Interactive Universe'}
+              {lang === 'fr' ? 'Financial Exchange' : 'Financial Exchange'}
             </button>
             <button
               type="button"

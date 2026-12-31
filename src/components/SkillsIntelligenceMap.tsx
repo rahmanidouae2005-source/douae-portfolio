@@ -14,15 +14,11 @@ import {
 import { usePortfolioStore } from '../store/PortfolioStore';
 import { Lang } from '../data/types';
 import { SKILLS_UNIVERSES, SkillUniverse } from '../data/skillsUniverses';
-import { VaultFragmentId } from '../utils/gamification';
-import { VaultFragmentTrigger } from './VaultFragmentTrigger';
 
 interface SkillsIntelligenceMapProps {
   lang: Lang;
   onSelectProject: (id: string) => void;
   onExploreSkill?: () => void;
-  collectedFragments?: VaultFragmentId[];
-  onCollectFragment?: (id: VaultFragmentId) => void;
 }
 
 const ORBIT_RADII: Record<1 | 2 | 3, number> = {
@@ -47,8 +43,6 @@ export const SkillsIntelligenceMap: React.FC<SkillsIntelligenceMapProps> = ({
   lang,
   onSelectProject,
   onExploreSkill,
-  collectedFragments = [],
-  onCollectFragment,
 }) => {
   const {
     publishedProjects: CASE_STUDIES,
@@ -169,15 +163,7 @@ export const SkillsIntelligenceMap: React.FC<SkillsIntelligenceMapProps> = ({
               </button>
             </div>
 
-            {onCollectFragment && (
-              <VaultFragmentTrigger
-                fragmentId="GLM-03"
-                code="λ-03"
-                collected={collectedFragments.includes('GLM-03')}
-                onCollect={onCollectFragment}
-                lang={lang}
-              />
-            )}
+            
           </div>
         </div>
 

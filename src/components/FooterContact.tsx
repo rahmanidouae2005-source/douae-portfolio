@@ -36,6 +36,8 @@ const CONTACT_EMAIL = 'rahmanidouae2005@gmail.com';
 const WEB3FORMS_ENDPOINT = 'https://api.web3forms.com/submit';
 const WEB3FORMS_ACCESS_KEY = 'b901f4a0-559c-4634-926b-a829c4e195be';
 const SEND_TIMEOUT_MS = 20000;
+const RATE_LIMIT_MS = 30000;
+const RATE_LIMIT_KEY = 'dr-contact-last-submit-ts';
 
 type SendStatus = 'idle' | 'sending' | 'sent' | 'error';
 
@@ -155,6 +157,23 @@ export const FooterContact: React.FC<FooterContactProps> = React.memo(({ lang, o
     // Honeypot filled => automated bot. Silently drop without claiming success.
     if (honey.trim() !== '') return;
 
+    // Client-side anti-spam cooldown (30s between submissions)
+    try {
+      const lastTs = Number(localStorage.getItem(RATE_LIMIT_KEY) || '0');
+      if (lastTs > 0 && Date.now() - lastTs < RATE_LIMIT_MS) {
+        const waitSec = Math.ceil((RATE_LIMIT_MS - (Date.now() - lastTs)) / 1000);
+        setSendStatus('error');
+        setSendError(
+          lang === 'fr'
+            ? `Merci de patienter ${waitSec} s avant d’envoyer un nouveau message.`
+            : `Please wait ${waitSec}s before sending another message.`
+        );
+        return;
+      }
+    } catch {
+      // ignore storage restrictions
+    }
+
     setSendStatus('sending');
     setSendError(null);
 
@@ -209,6 +228,7 @@ export const FooterContact: React.FC<FooterContactProps> = React.memo(({ lang, o
       }
 
       setSentTo(email);
+      try { localStorage.setItem(RATE_LIMIT_KEY, String(Date.now())); } catch {}
       setSendStatus('sent');
       setSenderName('');
       setOrganization('');
@@ -699,7 +719,10 @@ export const FooterContact: React.FC<FooterContactProps> = React.memo(({ lang, o
           className="pt-6 border-t flex flex-col sm:flex-row items-center justify-between gap-3 text-xs"
           style={{ borderColor: 'var(--lux-border)', color: 'var(--lux-ink-muted)' }}
         >
-          <p>© {new Date().getFullYear()} Douae Rahmani — Tanger, Maroc</p>
+          <p>© {new Date().getFullYear()} Douae Rahmani — DR Financial Intelligence Platform · Tanger, Maroc</p>
+          <p className="italic font-display text-sm" style={{ color: 'var(--lux-primary-deep)' }}>
+            Where elegance meets quantitative excellence.
+          </p>
           <p>
             {lang === 'fr'
               ? 'Préférences d’affichage stockées localement sur votre appareil.'
