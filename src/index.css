@@ -1,10 +1,19 @@
-/* v15 — Parisienne (OFL), self-hosted and preloaded so the script surname never falls back (font-display: optional) */
+/* v15.1.0 — self-hosted Cormorant Garamond for the professional serif name */
 @font-face {
-  font-family: 'Parisienne';
-  font-style: normal;
-  font-weight: 400;
+  font-family: 'Cormorant Garamond';
+  font-style: italic;
+  font-weight: 500;
   font-display: optional;
-  src: url('/douae-portfolio/fonts/parisienne-latin.woff2') format('woff2');
+  src: url('/douae-portfolio/fonts/cormorant-garamond-italic-500.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Cormorant Garamond';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: optional;
+  src: url('/douae-portfolio/fonts/cormorant-garamond-normal-500.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 @tailwind base;
@@ -1072,8 +1081,8 @@ html.dr-motion[data-theme='closing'] .dr-portrait-frame::after { background-colo
 /* ==========================================================================
    v15.0.0 — « BALLET » INTERFACE
    Visual language adopted from Douae's inspiration portfolio (index.html):
-   heavy sans first name + Parisienne script surname, ribbon-thread portrait,
-   pill buttons, script DR monogram, FR / EN switch, illustrated project cards.
+   serif name, natural-colour portrait in a champagne frame,
+   pill buttons, serif DR monogram, FR / EN switch, illustrated project cards.
    ========================================================================== */
 
 [data-theme='ballet'],
@@ -1091,7 +1100,6 @@ html.dr-motion[data-theme='closing'] .dr-portrait-frame::after { background-colo
   --lux-ballet: #f3bed3;
   --lux-ink: #211b20;
   --lux-ink-muted: #635862;
-  --dr-script: 'Parisienne', 'Segoe Script', 'Snell Roundhand', cursive;
   --dr-surname: #cf3978;
 }
 
@@ -1103,12 +1111,13 @@ html.dr-motion[data-theme='closing'] .dr-portrait-frame::after { background-colo
   --dr-surname: #e6c79c;
 }
 
-/* Navbar — script monogram, ink Contact pill, FR / EN text switch */
+/* Navbar — serif monogram, ink Contact pill, FR / EN text switch */
 .dr-logo-script {
-  font-family: 'Parisienne', 'Segoe Script', cursive;
-  font-size: 2.25rem;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 2rem;
+  font-weight: 600;
   line-height: 1;
-  letter-spacing: -0.06em;
+  letter-spacing: -0.02em;
   color: var(--lux-ink);
   padding: 0.1em 0.16em 0.05em 0;
   display: inline-block;
@@ -1170,9 +1179,9 @@ header.fixed {
 
 /* Hero */
 .dr-intro {
-  padding-top: 78px;
+  padding-top: 72px;
   background:
-    radial-gradient(ellipse 53% 60% at 77% 48%, rgba(250, 126, 185, 0.17), transparent),
+    radial-gradient(ellipse 45% 60% at 78% 46%, rgba(217, 183, 140, 0.12), transparent),
     var(--lux-bg);
   border-color: var(--lux-border);
 }
@@ -1182,15 +1191,17 @@ header.fixed {
 }
 .dr-intro-main {
   position: relative;
-  min-height: clamp(560px, 45vw, 665px);
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1.22fr) minmax(0, 0.88fr);
+  gap: clamp(36px, 5vw, 88px);
   align-items: center;
-  padding-block: 48px 36px;
+  padding-block: 30px 26px;
 }
 .dr-intro-text {
   position: relative;
   z-index: 2;
-  width: 52%;
+  width: 100%;
+  min-width: 0;
 }
 .dr-availability {
   display: flex;
@@ -1211,28 +1222,24 @@ header.fixed {
   box-shadow: 0 0 0 4px rgba(22, 174, 113, 0.12);
 }
 .dr-intro-title {
-  font-family: 'DM Sans', system-ui, sans-serif;
-  font-size: clamp(4.4rem, 8.2vw, 7.6rem);
-  font-weight: 700;
-  letter-spacing: -0.068em;
-  line-height: 0.915;
-  margin: 0.18em 0 0.2em -0.04em;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(4.6rem, 6.7vw, 6.4rem);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 0.88;
+  margin: 20px 0 22px;
   color: var(--lux-ink);
 }
 .dr-intro-title .dr-line { display: block; }
 .dr-line-script { overflow: visible; }
 .dr-surname {
-  font-family: 'Parisienne', 'Segoe Script', cursive;
-  letter-spacing: normal;
-  font-size: 1.06em;
-  line-height: 0.94;
-  font-weight: 400;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+  letter-spacing: -0.025em;
+  font-weight: 500;
   display: block;
   width: fit-content;
-  margin: 0.015em 0 0 0.08em;
-  padding-right: 0.12em;
-  transform: rotate(-4deg);
-  transform-origin: left center;
+  padding-right: 0.1em;
   color: var(--dr-surname);
 }
 .dr-intro-role {
@@ -1320,24 +1327,14 @@ header.fixed {
   color: var(--lux-primary);
 }
 .dr-portrait {
-  position: absolute;
-  width: 50%;
-  right: -2%;
-  top: auto;
-  bottom: 6px;
-  transform: none;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-width: 0;
+  padding: 28px 22px;
   z-index: 1;
-  color: var(--lux-primary);
-  pointer-events: none;
-}
-.dr-engraving {
-  width: 100%;
-  height: auto;
-  overflow: visible;
-  display: block;
-}
-.dr-engraving-photo {
-  filter: grayscale(0.76) contrast(1.08);
+  isolation: isolate;
 }
 .dr-intro-base {
   position: relative;
@@ -1416,23 +1413,19 @@ header.fixed {
 
 @media (max-width: 1023px) {
   .dr-intro-main {
-    flex-direction: column;
-    align-items: stretch;
-    min-height: 0;
-    padding-block: 36px 0;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 30px;
+    padding-block: 32px 12px;
   }
   .dr-intro-text { width: 100%; }
   .dr-intro-title {
-    font-size: clamp(3.65rem, 19vw, 6.25rem);
-    margin-block: 0.24em;
+    font-size: clamp(3.6rem, 16.5vw, 5.8rem);
+    margin: 16px 0 22px;
   }
   .dr-portrait {
-    position: relative;
-    width: min(95vw, 455px);
-    margin: 18px auto -10px;
-    transform: none;
-    top: auto;
-    right: auto;
+    width: min(100%, 430px);
+    margin: 0 auto;
+    padding: 22px 14px;
   }
   .dr-pill {
     height: 46px;
@@ -1448,7 +1441,7 @@ header.fixed {
   .dr-intro-base { flex-wrap: wrap; }
 }
 
-/* Section titles — bold grotesk with a script accent word */
+/* Section titles — bold sans with a serif-italic accent */
 main h2.font-display,
 main h2.dr-section-title,
 #timeline h2,
@@ -1462,12 +1455,12 @@ main h2.dr-section-title,
 main h2 em,
 .dr-section-title em {
   color: var(--lux-primary);
-  font-family: 'Parisienne', 'Segoe Script', cursive;
-  font-weight: 400;
-  font-size: 1.2em;
-  line-height: 0.98;
-  letter-spacing: -0.035em;
-  font-style: normal;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-weight: 500;
+  font-size: 1.14em;
+  line-height: 1;
+  letter-spacing: -0.015em;
+  font-style: italic;
 }
 [data-theme='closing'] main h2 em { color: var(--lux-champagne); }
 
@@ -1581,19 +1574,136 @@ main h2 em,
 }
 
 /* v15 — keep the champagne heading rule clear of the script descenders */
-h2[data-dr-reveal]:has(em)::after { bottom: -1.35em; }
-h2[data-dr-reveal]:has(em) { margin-bottom: 0.7em; }
+h2[data-dr-reveal]:has(em)::after { bottom: -0.4em; }
+h2[data-dr-reveal]:has(em) { margin-bottom: 0.65em; }
 main h2 em, .dr-section-title em { padding-bottom: 0.08em; }
 
 /* v15 — compact mobile navbar so the Contact pill stays fully visible */
 @media (max-width: 520px) {
   header.fixed > div.max-w-7xl { padding-inline: 12px; gap: 6px; }
   header.fixed > div.max-w-7xl > div:last-child { gap: 4px; }
-  .dr-logo-script { font-size: 1.9rem; }
+  .dr-logo-script { font-size: 1.75rem; }
   .dr-nav-contact { height: 34px; padding-inline: 12px; font-size: 0.8rem; }
   .dr-lang { gap: 2px; }
   .dr-lang button { min-width: 22px; }
 }
 @media (max-width: 359px) {
   .dr-lang { display: none; }
+}
+
+/* ==========================================================================
+   v15.1.0 — Professional hero
+   ========================================================================== */
+.dr-pro-chart {
+  position: absolute;
+  inset: 0 -6%;
+  width: 112%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.65;
+  color: var(--lux-primary);
+  -webkit-mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, #000 45%, transparent 100%);
+  mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, #000 45%, transparent 100%);
+}
+.dr-pro-chart line {
+  stroke: #b99a70;
+  stroke-width: 1;
+}
+.dr-pro-chart-line {
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.dr-pro-chart-secondary {
+  stroke: #b99a70;
+  stroke-dasharray: 4 5;
+}
+.dr-pro-portrait {
+  position: relative;
+  width: min(100%, 400px);
+  margin: 0;
+  padding: 8px;
+  border: 1px solid var(--lux-champagne);
+  border-radius: 24px;
+  background: var(--lux-surface-solid);
+  box-shadow: 0 2px 5px rgba(41, 24, 39, 0.04), 0 22px 48px -18px rgba(72, 31, 56, 0.22);
+}
+.dr-pro-photo {
+  overflow: hidden;
+  border-radius: 16px;
+  aspect-ratio: 1 / 1;
+  background: #f3f1ef;
+}
+.dr-pro-photo picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.dr-pro-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 35%;
+  filter: none;
+}
+.dr-pro-caption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 14px 10px 7px;
+  text-align: center;
+}
+.dr-pro-caption-title {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.2rem;
+  line-height: 1.2;
+  font-weight: 600;
+  color: var(--lux-ink);
+}
+.dr-pro-caption-school {
+  font-size: 0.72rem;
+  line-height: 1.4;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--lux-ink-muted);
+}
+
+@media (min-width: 1024px) {
+  .dr-pro-portrait {
+    width: min(100%, clamp(320px, 27.5vw, 410px));
+  }
+  .dr-intro-summary { margin-top: 12px; max-width: 44em; }
+  .dr-intro-actions { margin-top: 24px; }
+  .dr-intro .dr-pill { height: 48px; padding-inline: 23px; }
+  .dr-intro-quote { margin-top: 22px; max-width: 40em; }
+  .dr-intro-distinction { margin-top: 14px; max-width: 40em; }
+  .dr-intro-role { max-width: 30em; }
+}
+@media (max-width: 420px) {
+  .dr-intro { padding-top: 68px; }
+  .dr-intro-main { padding-top: 24px; gap: 24px; }
+  .dr-intro-title { font-size: clamp(3.35rem, 15.5vw, 4rem); line-height: 0.86; margin: 14px 0 18px; }
+  .dr-intro-role { font-size: 1.08rem; line-height: 1.4; }
+  .dr-intro-summary { margin-top: 10px; font-size: 0.91rem; line-height: 1.55; }
+  .dr-intro-actions { margin-top: 20px; }
+  .dr-intro .dr-pill { height: 44px; }
+  .dr-intro-quote { margin-top: 20px; font-size: 1.08rem; }
+  .dr-intro-distinction { margin-top: 12px; }
+}
+@media (max-width: 639px) {
+  [data-testid='ask-douae-toggle-btn'].is-clearing-quote {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-testid='ask-douae-toggle-btn'] {
+    transition: opacity 160ms ease, visibility 160ms ease, color 150ms, background-color 150ms, border-color 150ms;
+  }
 }

@@ -7,7 +7,6 @@ import {
   Mail,
   MapPin,
 } from 'lucide-react';
-import { HeroEngraving } from './HeroEngraving';
 import { usePortfolioStore } from '../store/PortfolioStore';
 import { Lang } from '../data/types';
 
@@ -123,12 +122,39 @@ export const Hero: React.FC<HeroProps> = React.memo(({
           </div>
 
           <div className="dr-portrait dr-hero-fade" style={{ '--dr-d': '180ms' } as React.CSSProperties}>
-            <HeroEngraving
-              photo={baseUrl + 'portrait-douae.webp'}
-              label={lang === 'fr'
-                ? 'Portrait de Douae Rahmani, élève-ingénieure en génie financier à l’EMSI Tanger'
-                : 'Portrait of Douae Rahmani, financial engineering student at EMSI Tangier'}
-            />
+            <svg className="dr-pro-chart" viewBox="0 0 520 520" fill="none" aria-hidden="true" focusable="false">
+              {Array.from({ length: 11 }, (_, i) => (
+                <g key={i}>
+                  <line x1="0" x2="520" y1={10 + i * 50} y2={10 + i * 50} />
+                  <line y1="0" y2="520" x1={10 + i * 50} x2={10 + i * 50} />
+                </g>
+              ))}
+              <path className="dr-pro-chart-line" d="M0 430 L45 398 L88 412 L132 350 L176 365 L220 302 L265 318 L310 240 L352 256 L397 178 L440 190 L480 112 L520 82" />
+              <path className="dr-pro-chart-line dr-pro-chart-secondary" d="M0 466 L45 452 L88 440 L132 425 L176 402 L220 386 L265 360 L310 342 L352 315 L397 290 L440 260 L480 236 L520 210" />
+            </svg>
+            <figure className="dr-pro-portrait" data-testid="hero-portrait">
+              <div className="dr-pro-photo">
+                <picture>
+                  <source srcSet={baseUrl + 'portrait-douae.webp'} type="image/webp" />
+                  <img
+                    src={baseUrl + 'portrait-douae.jpg'}
+                    alt={lang === 'fr'
+                      ? 'Portrait de Douae Rahmani, élève-ingénieure en génie financier à l’EMSI Tanger'
+                      : 'Portrait of Douae Rahmani, financial engineering student at EMSI Tangier'}
+                    width={640}
+                    height={640}
+                    fetchPriority="high"
+                    decoding="async"
+                  />
+                </picture>
+              </div>
+              <figcaption className="dr-pro-caption">
+                <span className="dr-pro-caption-title">
+                  {lang === 'fr' ? 'Génie financier · Actuariat & Finance' : 'Financial Engineering · Actuarial Science & Finance'}
+                </span>
+                <span className="dr-pro-caption-school">{lang === 'fr' ? 'EMSI Tanger' : 'EMSI Tangier'}</span>
+              </figcaption>
+            </figure>
           </div>
         </div>
 

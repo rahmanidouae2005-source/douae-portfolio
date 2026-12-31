@@ -28,6 +28,20 @@ interface ChatMsg {
   actions?: ActionBtn[];
 }
 
+const layoutRect = (el: HTMLElement) => {
+  let top = 0;
+  let left = 0;
+  let current: HTMLElement | null = el;
+  while (current) {
+    top += current.offsetTop;
+    left += current.offsetLeft;
+    current = current.offsetParent as HTMLElement | null;
+  }
+  top -= window.scrollY;
+  left -= window.scrollX;
+  return { top, bottom: top + el.offsetHeight, left, right: left + el.offsetWidth, height: el.offsetHeight };
+};
+
 export const LocalAssistant: React.FC<LocalAssistantProps> = ({
   lang,
   onNavigate,
@@ -40,6 +54,8 @@ export const LocalAssistant: React.FC<LocalAssistantProps> = ({
   onExternalOpenChange,
 }) => {
   const [contactVisible, setContactVisible] = useState(false);
+  const [clearingQuote, setClearingQuote] = useState(false);
+  const [launcherOffset, setLauncherOffset] = useState(0);
   const {
     data,
     publishedProjects,
@@ -60,6 +76,34 @@ export const LocalAssistant: React.FC<LocalAssistantProps> = ({
   useEffect(() => {
     const checkContact = () => {
       const target = document.getElementById('contact');
+      // On small screens, step aside while the launcher would cover the hero quote.
+      const protectedText = document.querySelectorAll(
+        '[data-testid="hero-signature-quote"], #top .dr-intro-distinction'
+      );
+      let overlaps = false;
+      if (window.innerWidth < 640) {
+        const vh = window.innerHeight || document.documentElement.clientHeight;
+        const launcherTop = vh - 20 - 44;
+        const launcherLeft = window.innerWidth - 20 - 120;
+        protectedText.forEach((el) => {
+          const q = layoutRect(el as HTMLElement);
+          if (q.height > 0 && q.bottom > launcherTop - 8 && q.top < vh && q.right > launcherLeft) {
+            overlaps = true;
+          }
+        });
+      }
+      // Keep the launcher available by moving it above the quote when there is room.
+      let offset = 0;
+      if (overlaps) {
+        const quote = document.querySelector('[data-testid="hero-signature-quote"]');
+        if (quote) {
+          const vh = window.innerHeight || document.documentElement.clientHeight;
+          const candidate = Math.ceil((vh - 20) - (layoutRect(quote as HTMLElement).top - 10));
+          if (candidate > 0 && (vh - 20 - candidate - 40) >= 76) offset = candidate;
+        }
+      }
+      setLauncherOffset(offset);
+      setClearingQuote(overlaps && offset === 0);
       if (!target) {
         setContactVisible(false);
         return;
@@ -72,9 +116,17 @@ export const LocalAssistant: React.FC<LocalAssistantProps> = ({
     checkContact();
     window.addEventListener('scroll', checkContact, { passive: true });
     window.addEventListener('resize', checkContact, { passive: true });
+    window.addEventListener('load', checkContact);
+    document.addEventListener('animationend', checkContact);
+    const observer = new ResizeObserver(checkContact);
+    observer.observe(document.body);
+    document.fonts?.ready.then(checkContact);
     return () => {
       window.removeEventListener('scroll', checkContact);
       window.removeEventListener('resize', checkContact);
+      window.removeEventListener('load', checkContact);
+      document.removeEventListener('animationend', checkContact);
+      observer.disconnect();
     };
   }, [hidden]);
   const [input, setInput] = useState('');
@@ -247,7 +299,8 @@ export const LocalAssistant: React.FC<LocalAssistantProps> = ({
           onInteract?.();
         }}
         aria-label="Douae AI"
-        className="fixed bottom-5 right-5 z-[80] inline-flex items-center gap-2 px-3.5 py-2.5 rounded-lg bg-burgundy dark:bg-sigpink text-ivory dark:text-midnight-950 font-medium text-xs border border-burgundy/40 dark:border-sigpink/40 transition-colors hover:bg-[#5C1B36] print:hidden"
+        style={launcherOffset ? { transform: 'translateY(-' + launcherOffset + 'px)' } : undefined}
+        className={"fixed bottom-5 right-5 z-[80] inline-flex items-center gap-2 px-3.5 py-2.5 rounded-lg bg-burgundy dark:bg-sigpink text-ivory dark:text-midnight-950 font-medium text-xs border border-burgundy/40 dark:border-sigpink/40 transition-colors hover:bg-[#5C1B36] print:hidden" + (clearingQuote ? ' is-clearing-quote' : '')}
       >
         <MessageSquare className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
         <span>Douae AI</span>
