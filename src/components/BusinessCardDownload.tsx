@@ -164,11 +164,6 @@ export const BusinessCardDownload: React.FC<Props> = ({ lang }) => {
             </div>
             <div className="dr-bcard-qr" dangerouslySetInnerHTML={{ __html: qrSvg }} />
           </div>
-          <p className="text-xs mt-3" style={{ color: 'var(--lux-ink-muted)' }}>
-            {fr
-              ? 'Générée dans votre navigateur · nom, positionnement, e-mail, LinkedIn et QR code vers le portfolio · sans numéro de téléphone ni adresse.'
-              : 'Generated in your browser · name, positioning, email, LinkedIn and QR code to the portfolio · no phone number or address.'}
-          </p>
         </div>
         <div className="md:col-span-4 flex flex-col gap-3">
           <button type="button" onClick={onPng} className="btn-luxury-primary inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium" data-testid="business-card-png">
