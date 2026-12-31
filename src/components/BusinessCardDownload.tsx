@@ -118,7 +118,7 @@ export const BusinessCardDownload: React.FC<Props> = ({ lang }) => {
 
   useEffect(() => {
     let alive = true;
-    QRCode.toString(PORTFOLIO_URL, { type: 'svg', margin: 1, color: { dark: '#702343', light: '#FFFAF7' } })
+    QRCode.toDataURL(PORTFOLIO_URL, { margin: 1, width: 220, color: { dark: '#702D4B', light: '#FBF7F8' } })
       .then((s) => alive && setQrSvg(s))
       .catch(() => {});
     return () => {
@@ -162,7 +162,7 @@ export const BusinessCardDownload: React.FC<Props> = ({ lang }) => {
               <p className="text-sm mt-3" style={{ color: 'var(--lux-ink-muted)' }}>{EMAIL}</p>
               <p className="text-sm" style={{ color: 'var(--lux-ink-muted)' }}>linkedin.com/in/douae-rahmani-706a262aa</p>
             </div>
-            <div className="dr-bcard-qr" dangerouslySetInnerHTML={{ __html: qrSvg }} />
+            <div className="dr-bcard-qr">{qrSvg ? <img src={qrSvg} alt="QR Code portfolio Douae Rahmani" width={110} height={110} className="w-full h-full object-contain" /> : null}</div>
           </div>
         </div>
         <div className="md:col-span-4 flex flex-col gap-3">

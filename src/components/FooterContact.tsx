@@ -38,6 +38,10 @@ const WEB3FORMS_ACCESS_KEY = 'b901f4a0-559c-4634-926b-a829c4e195be';
 const SEND_TIMEOUT_MS = 20000;
 const RATE_LIMIT_MS = 30000;
 const RATE_LIMIT_KEY = 'dr-contact-last-submit-ts';
+const MAX_NAME_LEN = 120;
+const MAX_ORG_LEN = 120;
+const MAX_EMAIL_LEN = 254;
+const MAX_MSG_LEN = 2000;
 
 type SendStatus = 'idle' | 'sending' | 'sent' | 'error';
 
@@ -102,6 +106,7 @@ export const FooterContact: React.FC<FooterContactProps> = React.memo(({ lang, o
   const [sendStatus, setSendStatus] = useState<SendStatus>('idle');
   const [sendError, setSendError] = useState<string | null>(null);
   const [sentTo, setSentTo] = useState<string>('');
+  const [privacyOpen, setPrivacyOpen] = useState<boolean>(false);
 
   const activeIntention = INTENTIONS.find((i) => i.id === intentionId) || INTENTIONS[0];
   const isNameValid = senderName.trim().length >= 2;
@@ -177,7 +182,16 @@ export const FooterContact: React.FC<FooterContactProps> = React.memo(({ lang, o
     setSendStatus('sending');
     setSendError(null);
 
-    const name = senderName.trim();
+    const name = senderName.trim().slice(0, MAX_NAME_LEN);
+    if (senderName.trim().length > MAX_NAME_LEN || organization.trim().length > MAX_ORG_LEN || senderEmail.trim().length > MAX_EMAIL_LEN || message.trim().length > MAX_MSG_LEN) {
+      setSendStatus('error');
+      setSendError(
+        lang === 'fr'
+          ? 'Un ou plusieurs champs dépassent la taille maximale autorisée (message max 2 000 caractères).'
+          : 'One or more fields exceed the maximum allowed length (message max 2,000 characters).'
+      );
+      return;
+    }
     const email = senderEmail.trim();
     const subject = formattedSubject || `[Portfolio] Nouveau message de ${name}`;
 
@@ -721,14 +735,52 @@ export const FooterContact: React.FC<FooterContactProps> = React.memo(({ lang, o
         >
           <p>© {new Date().getFullYear()} Douae Rahmani — DR Financial Intelligence Platform · Tanger, Maroc</p>
           <p className="italic font-display text-sm" style={{ color: 'var(--lux-primary-deep)' }}>
-            Where elegance meets quantitative excellence.
+            Elegance in design. Intelligence in finance. Precision in every detail.
           </p>
-          <p>
-            {lang === 'fr'
-              ? 'Préférences d’affichage stockées localement sur votre appareil.'
-              : 'Display preferences are stored locally on your device.'}
-          </p>
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              data-testid="privacy-policy-btn"
+              onClick={() => setPrivacyOpen((o) => !o)}
+              className="underline hover:opacity-80 transition"
+            >
+              {lang === 'fr' ? 'Politique de confidentialité' : 'Privacy Policy'}
+            </button>
+            <span>·</span>
+            <span>
+              {lang === 'fr'
+                ? 'Zéro cookie publicitaire.'
+                : 'Zero tracking cookies.'}
+            </span>
+          </div>
         </div>
+        {privacyOpen && (
+          <div
+            data-testid="privacy-policy-panel"
+            role="region"
+            aria-label={lang === 'fr' ? 'Politique de confidentialité' : 'Privacy Policy'}
+            className="mt-4 p-4 rounded-2xl border text-xs leading-relaxed space-y-1.5"
+            style={{
+              backgroundColor: 'var(--lux-surface-solid)',
+              borderColor: 'var(--lux-border)',
+              color: 'var(--lux-ink-muted)',
+            }}
+          >
+            <p className="font-semibold" style={{ color: 'var(--lux-ink)' }}>
+              {lang === 'fr' ? 'Confidentialité (Privacy by Design)' : 'Privacy by Design'}
+            </p>
+            <p>
+              {lang === 'fr'
+                ? 'Ce portfolio ne dépose aucun cookie publicitaire ni traceur tiers. Le stockage local (localStorage) conserve uniquement vos préférences d’affichage (thème clair/sombre et langue FR/EN) ainsi qu’un horodatage anti-spam de 30 secondes lors de l’envoi d’un message.'
+                : 'This portfolio sets no advertising or third-party tracking cookies. Browser localStorage is strictly limited to your display preferences (theme and FR/EN language) and a 30-second anti-spam cooldown when submitting the contact form.'}
+            </p>
+            <p>
+              {lang === 'fr'
+                ? 'Les messages envoyés via le formulaire sont transmis directement à Douae Rahmani par Web3Forms (HTTPS) sans être conservés dans une base de données tierce par ce site.'
+                : 'Messages sent through the contact form are delivered directly to Douae Rahmani via Web3Forms over HTTPS without being stored in an intermediate database by this site.'}
+            </p>
+          </div>
+        )}
       </div>
     </footer>
   );

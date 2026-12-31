@@ -290,8 +290,8 @@ export const FinancialExchange: React.FC<FinancialExchangeProps> = ({ lang, onSe
           <div>
             <p className="text-[11px] font-mono uppercase tracking-[0.22em] text-burgundy dark:text-champagne">
               {fr
-                ? 'DR FINANCIAL EXCHANGE · THE PINK STOCK EXCHANGE'
-                : 'DR FINANCIAL EXCHANGE · THE PINK STOCK EXCHANGE'}
+                ? 'DR SPATIAL EXCHANGE · DESIGNED TO INSPIRE'
+                : 'DR SPATIAL EXCHANGE · DESIGNED TO INSPIRE'}
             </p>
             <h2 id="exchange-heading" className="dr-section-title mt-1">
               {fr ? (
@@ -360,8 +360,8 @@ export const FinancialExchange: React.FC<FinancialExchangeProps> = ({ lang, onSe
           data-testid="exchange-floor-stage"
           className={`relative rounded-2xl border overflow-hidden transition-all duration-500 ${
             bellRung
-              ? 'border-champagne/60 bg-gradient-to-br from-[#2B1224] via-[#3A1730] to-[#1D0C19] text-ivory shadow-xl'
-              : 'border-champagne/40 bg-gradient-to-br from-[#21101C] via-[#2A1424] to-[#180A14] text-ivory/90 shadow-lg'
+              ? 'border-champagne/60 dr-spatial-stage text-ivory'
+              : 'border-champagne/35 dr-spatial-stage text-ivory/90'
           }`}
         >
           {/* Panoramic Top Market Ticker */}
@@ -846,24 +846,101 @@ export const FinancialExchange: React.FC<FinancialExchangeProps> = ({ lang, onSe
                   </span>
                 </div>
 
+                {/* v17 — OHLC Candlestick Chart (computed from simulated series) */}
                 <svg
-                  viewBox="0 0 280 86"
-                  className="w-full h-32 rounded-xl bg-pearl/50 dark:bg-midnight-950/70 border border-champagne/25 dark:border-midnight-800"
+                  viewBox="0 0 280 96"
+                  className="w-full h-36 rounded-xl bg-pearl/50 dark:bg-midnight-950/70 border border-champagne/25 dark:border-midnight-800"
                   role="img"
-                  aria-label={`${fr ? 'Courbe de prix simulée' : 'Simulated price series'} ${selectedSymbol}`}
+                  aria-label={`${fr ? 'Graphique en chandeliers simulé' : 'Simulated candlestick chart'} ${selectedSymbol}`}
                 >
-                  <line x1="0" y1="22" x2="280" y2="22" stroke="currentColor" strokeOpacity="0.08" />
-                  <line x1="0" y1="45" x2="280" y2="45" stroke="currentColor" strokeOpacity="0.08" />
-                  <line x1="0" y1="68" x2="280" y2="68" stroke="currentColor" strokeOpacity="0.08" />
+                  <line x1="0" y1="24" x2="280" y2="24" stroke="currentColor" strokeOpacity="0.08" />
+                  <line x1="0" y1="48" x2="280" y2="48" stroke="currentColor" strokeOpacity="0.08" />
+                  <line x1="0" y1="72" x2="280" y2="72" stroke="currentColor" strokeOpacity="0.08" />
                   <polyline
                     fill="none"
-                    stroke="#B82D6B"
-                    strokeWidth="2.2"
+                    stroke="#B76E91"
+                    strokeWidth="1.4"
+                    strokeOpacity="0.55"
                     strokeLinejoin="round"
-                    strokeLinecap="round"
                     points={priceChartPoints}
                   />
+                  {(() => {
+                    const vals = selectedHistory;
+                    if (vals.length < 2) return null;
+                    const min = Math.min(...vals) * 0.992;
+                    const max = Math.max(...vals) * 1.008;
+                    const range = Math.max(0.01, max - min);
+                    const yOf = (v: number) => 84 - ((v - min) / range) * 72;
+                    const count = Math.min(12, vals.length - 1);
+                    const start = vals.length - 1 - count;
+                    const slotW = 256 / Math.max(1, count);
+                    return Array.from({ length: count }, (_, idx) => {
+                      const open = vals[start + idx];
+                      const close = vals[start + idx + 1];
+                      const up = close >= open;
+                      const spreadPad = Math.max(0.35, Math.abs(close - open) * 0.35);
+                      const high = Math.max(open, close) + spreadPad;
+                      const low = Math.min(open, close) - spreadPad;
+                      const cx = 14 + idx * slotW + slotW / 2;
+                      const bodyTop = yOf(Math.max(open, close));
+                      const bodyBot = yOf(Math.min(open, close));
+                      const bodyH = Math.max(2.5, bodyBot - bodyTop);
+                      const color = up ? '#10B981' : '#E11D48';
+                      return (
+                        <g key={idx}>
+                          <line x1={cx} x2={cx} y1={yOf(high)} y2={yOf(low)} stroke={color} strokeWidth="1.2" />
+                          <rect
+                            x={cx - Math.min(7, slotW * 0.32)}
+                            y={bodyTop}
+                            width={Math.min(14, slotW * 0.64)}
+                            height={bodyH}
+                            rx={1.5}
+                            fill={color}
+                          />
+                        </g>
+                      );
+                    });
+                  })()}
                 </svg>
+
+                {/* v17 — Interactive Sector Market Heatmap (sized by cap, coloured by session perf) */}
+                <div className="mt-4" data-testid="exchange-market-heatmap">
+                  <div className="flex items-center justify-between text-[10px] font-mono uppercase text-ink/65 dark:text-pearl/65 mb-2">
+                    <span>{fr ? 'Heatmap sectorielle (taille = cap. fictive · couleur = perf.)' : 'Sector Heatmap (size = fictitious cap · colour = perf.)'}</span>
+                    <span>{fr ? 'Cliquer pour sélectionner' : 'Click to inspect'}</span>
+                  </div>
+                  <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
+                    {assetRows.map((a) => {
+                      const up = a.chgPct >= 0;
+                      const intensity = Math.min(0.38, 0.12 + Math.abs(a.chgPct) * 0.06);
+                      const active = selectedSymbol === a.symbol;
+                      return (
+                        <button
+                          key={a.symbol}
+                          type="button"
+                          onClick={() => {
+                            setSelectedSymbol(a.symbol);
+                            setLimitPrice(String(a.last));
+                          }}
+                          style={{
+                            backgroundColor: up
+                              ? `rgba(16, 185, 129, ${intensity})`
+                              : `rgba(225, 29, 72, ${intensity})`,
+                          }}
+                          className={`p-2 rounded-lg text-left border transition ${
+                            active ? 'border-burgundy dark:border-champagne ring-1 ring-burgundy/40' : 'border-champagne/25'
+                          }`}
+                        >
+                          <div className="text-[11px] font-mono font-bold text-ink dark:text-ivory">{a.symbol}</div>
+                          <div className="text-[9px] text-ink/70 dark:text-pearl/70 truncate">{a.sector}</div>
+                          <div className={`text-[10px] font-mono font-semibold mt-0.5 ${up ? 'text-emerald-800 dark:text-emerald-300' : 'text-rose-800 dark:text-rose-300'}`}>
+                            {up ? '+' : ''}{a.chgPct.toFixed(2)}%
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
 
                 {/* Simplified Limit Order Book */}
                 <div className="mt-4 grid grid-cols-2 gap-3 text-xs font-mono">

@@ -36,20 +36,29 @@
 
 :root,
 [data-theme='ballet'] {
-  --lux-bg: #FDF7F9;
-  --lux-bg-alt: #FFFAF7;
-  --lux-surface: #FFFAF7;
-  --lux-surface-soft: #F9EDF2;
-  --lux-surface-solid: #FFFAF7;
-  --lux-border: rgba(112, 35, 67, 0.14);
-  --lux-border-strong: rgba(112, 35, 67, 0.28);
-  --lux-primary: var(--lux-accent-override, #A7436B);
-  --lux-primary-deep: #702343;
-  --lux-secondary: #E88DB2;
-  --lux-ballet: #F5C2D7;
-  --lux-champagne: #D9B78C;
-  --lux-ink: #291827;
-  --lux-ink-muted: #5F3B4E;
+  /* v17.0.0 — DR DESIGNED TO INSPIRE (Apple-Inspired Quiet Luxury Palette) */
+  --dr-pearl-white: #FBF7F8;
+  --dr-soft-blush: #F6E1E8;
+  --dr-rose-pearl: #E6B3C5;
+  --dr-signature-rose: #B76E91;
+  --dr-burgundy: #702D4B;
+  --dr-champagne: #C9A87C;
+  --dr-midnight-plum: #201A22;
+
+  --lux-bg: #FBF7F8;
+  --lux-bg-alt: #F6E1E8;
+  --lux-surface: rgba(251, 247, 248, 0.86);
+  --lux-surface-soft: #F6E1E8;
+  --lux-surface-solid: #FBF7F8;
+  --lux-border: rgba(112, 45, 75, 0.13);
+  --lux-border-strong: rgba(112, 45, 75, 0.26);
+  --lux-primary: var(--lux-accent-override, #B76E91);
+  --lux-primary-deep: #702D4B;
+  --lux-secondary: #E6B3C5;
+  --lux-ballet: #F6E1E8;
+  --lux-champagne: #C9A87C;
+  --lux-ink: #201A22;
+  --lux-ink-muted: #5A4554;
   --lux-glow: rgba(112, 35, 67, 0.06);
   --lux-shadow: 0 1px 2px rgba(41, 24, 39, 0.04), 0 4px 12px -4px rgba(41, 24, 39, 0.04);
   --lux-mesh-1: transparent;
@@ -80,11 +89,11 @@
 }
 
 [data-theme='midnight'] {
-  --lux-bg: #180D17;
-  --lux-bg-alt: #221321;
-  --lux-surface: #231422;
-  --lux-surface-soft: #2D1A2B;
-  --lux-surface-solid: #231422;
+  --lux-bg: #201A22;
+  --lux-bg-alt: #27202A;
+  --lux-surface: rgba(39, 32, 42, 0.84);
+  --lux-surface-soft: #2F2633;
+  --lux-surface-solid: #241D27;
   --lux-border: rgba(245, 194, 215, 0.14);
   --lux-border-strong: rgba(245, 194, 215, 0.28);
   --lux-primary: var(--lux-accent-override, #E88DB2);
@@ -1706,4 +1715,39 @@ main h2 em, .dr-section-title em { padding-bottom: 0.08em; }
   [data-testid='ask-douae-toggle-btn'] {
     transition: opacity 160ms ease, visibility 160ms ease, color 150ms, background-color 150ms, border-color 150ms;
   }
+}
+
+/* v17.0.0 Apple-Inspired Spatial & Bento Utilities */
+.dr-apple-header {
+  background-color: rgba(251, 247, 248, 0.78) !important;
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+}
+.dark .dr-apple-header {
+  background-color: rgba(32, 26, 34, 0.78) !important;
+}
+.dr-pearly-hero {
+  background:
+    radial-gradient(60% 50% at 80% 18%, rgba(230, 179, 197, 0.28), transparent 70%),
+    radial-gradient(50% 45% at 12% 88%, rgba(201, 168, 124, 0.16), transparent 68%),
+    var(--lux-bg);
+}
+.dark .dr-pearly-hero {
+  background:
+    radial-gradient(55% 45% at 80% 18%, rgba(183, 110, 145, 0.18), transparent 70%),
+    radial-gradient(45% 40% at 15% 88%, rgba(201, 168, 124, 0.1), transparent 68%),
+    var(--lux-bg);
+}
+.dr-spatial-stage {
+  background:
+    radial-gradient(90% 80% at 18% 0%, rgba(183, 110, 145, 0.24), transparent 60%),
+    radial-gradient(80% 70% at 88% 100%, rgba(201, 168, 124, 0.18), transparent 55%),
+    linear-gradient(145deg, #241925 0%, #2E1B2B 52%, #1A131C 100%);
+  box-shadow: 0 24px 60px -28px rgba(32, 26, 34, 0.55), inset 0 1px 0 rgba(251, 247, 248, 0.18);
+}
+.dr-spatial-glass {
+  background: rgba(251, 247, 248, 0.06);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(230, 179, 197, 0.22);
 }

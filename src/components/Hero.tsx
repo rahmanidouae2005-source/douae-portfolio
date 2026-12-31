@@ -35,11 +35,14 @@ export const Hero: React.FC<HeroProps> = React.memo(({
   };
 
   return (
-    <section id="top" className="dr-intro relative overflow-hidden border-b">
+    <section id="top" className="dr-intro dr-pearly-hero relative overflow-hidden border-b">
       <div className="dr-intro-frame relative z-10">
         <div className="dr-intro-main">
           <div className="dr-intro-text">
-            <p className="dr-availability dr-hero-fade" style={{ '--dr-d': '0ms' } as React.CSSProperties}>
+            <p className="text-[11px] font-mono uppercase tracking-[0.24em] text-burgundy/85 dark:text-champagne mb-2 dr-hero-fade" style={{ '--dr-d': '0ms' } as React.CSSProperties}>
+              DR — DESIGNED TO INSPIRE · ELEGANCE IN DESIGN · INTELLIGENCE IN FINANCE
+            </p>
+            <p className="dr-availability dr-hero-fade" style={{ '--dr-d': '40ms' } as React.CSSProperties}>
               <span className="dr-availability-dot" aria-hidden="true" />
               <span>
                 {lang === 'fr'
@@ -150,7 +153,7 @@ export const Hero: React.FC<HeroProps> = React.memo(({
               </div>
               <figcaption className="dr-pro-caption">
                 <span className="block text-[10px] font-mono uppercase tracking-[0.18em] text-burgundy/80 dark:text-champagne/80 mb-0.5">
-                  DR — Financial Intelligence Platform
+                  DR — Designed to Inspire
                 </span>
                 <span className="dr-pro-caption-title">
                   {lang === 'fr' ? 'Génie financier · Actuariat & Finance' : 'Financial Engineering · Actuarial Science & Finance'}

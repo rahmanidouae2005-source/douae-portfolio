@@ -72,7 +72,7 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
 
   useEffect(() => {
     if (viewMode === 'recruiter' || typeof window === 'undefined' || !('IntersectionObserver' in window)) return;
-    const ids = ['top', 'profile', 'projects', 'exchange', 'lab', 'insights', 'contact'];
+    const ids = ['top', 'profile', 'projects', 'exchange', 'lab', 'contact'];
     const els = ids.map((id) => document.getElementById(id)).filter((el): el is HTMLElement => Boolean(el));
     if (els.length === 0) return;
 
@@ -95,9 +95,8 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
   const navLinks = [
     { href: '#profile', label: lang === 'fr' ? 'Profil' : 'Profile' },
     { href: '#projects', label: lang === 'fr' ? 'Projets' : 'Projects' },
-    { href: '#exchange', label: lang === 'fr' ? 'Bourse' : 'Exchange' },
+    { href: '#exchange', label: lang === 'fr' ? 'Exchange' : 'Exchange' },
     { href: '#lab', label: lang === 'fr' ? 'Quant Lab' : 'Quant Lab' },
-    { href: '#insights', label: lang === 'fr' ? 'Insights' : 'Insights' },
     { href: '#contact', label: 'Contact' },
   ];
 
@@ -114,7 +113,7 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
 
   return (
     <header
-      className="fixed top-0 inset-x-0 z-50 border-b"
+      className="fixed top-0 inset-x-0 z-50 border-b dr-apple-header"
       style={{
         backgroundColor: 'var(--lux-surface-solid)',
         borderColor: 'var(--lux-border)',

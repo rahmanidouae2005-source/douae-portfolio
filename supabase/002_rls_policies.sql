@@ -10,7 +10,8 @@ returns boolean
 language sql
 security definer
 stable
-as $$
+set search_path = public, auth
+as $
   select exists (
     select 1 from public.admin_users
     where user_id = auth.uid()
@@ -121,3 +122,7 @@ create policy "portfolio_media_admin_update" on storage.objects
 drop policy if exists "portfolio_media_admin_delete" on storage.objects;
 create policy "portfolio_media_admin_delete" on storage.objects
   for delete using (bucket_id = 'portfolio-media' and public.is_portfolio_admin());
+
+-- v17.0.0 Hardening note:
+-- Ensure anon role has NO direct write privileges (default deny via RLS + explicit revoke).
+revoke insert, update, delete, truncate on all tables in schema public from anon;

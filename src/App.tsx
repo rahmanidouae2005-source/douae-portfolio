@@ -1,6 +1,6 @@
 import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowUp } from 'lucide-react';
-import Lenis from 'lenis';
+import type Lenis from 'lenis';
 import { Lang, Theme, ViewMode } from './data/types';
 import { runThemeTransition, useEditorialTransitions } from './motion/transitions';
 import { DouaeTicker } from './components/DouaeTicker';
@@ -137,19 +137,28 @@ function AppInner() {
 
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced) return;
-    const lenis = new Lenis({ duration: 0.9, smoothWheel: true });
-    lenisRef.current = lenis;
+    if (reduced || window.innerWidth < 768) return;
+    let cancelled = false;
     let rafId = 0;
-    const raf = (time: number) => {
-      lenis.raf(time);
-      rafId = requestAnimationFrame(raf);
-    };
-    rafId = requestAnimationFrame(raf);
+    let instance: Lenis | null = null;
+    const timer = window.setTimeout(() => {
+      import('lenis').then(({ default: LenisCtor }) => {
+        if (cancelled) return;
+        instance = new LenisCtor({ duration: 0.9, smoothWheel: true });
+        lenisRef.current = instance;
+        const raf = (time: number) => {
+          instance?.raf(time);
+          rafId = requestAnimationFrame(raf);
+        };
+        rafId = requestAnimationFrame(raf);
+      }).catch(() => {});
+    }, 350);
     return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
       cancelAnimationFrame(rafId);
       lenisRef.current = null;
-      lenis.destroy();
+      instance?.destroy();
     };
   }, []);
 

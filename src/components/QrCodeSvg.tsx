@@ -14,31 +14,30 @@ export const QrCodeSvg: React.FC<QrCodeSvgProps> = ({
   className = '',
   label = 'QR Code',
 }) => {
-  const [svgMarkup, setSvgMarkup] = useState<string>('');
+  const [dataUrl, setDataUrl] = useState<string>('');
 
   useEffect(() => {
     let cancelled = false;
-    QRCode.toString(value, {
-      type: 'svg',
+    QRCode.toDataURL(value, {
       margin: 1,
-      width: size,
+      width: size * 2,
       color: {
-        dark: '#050914',
+        dark: '#201A22',
         light: '#FFFFFF',
       },
     })
-      .then((svg) => {
-        if (!cancelled) setSvgMarkup(svg);
+      .then((url) => {
+        if (!cancelled) setDataUrl(url);
       })
       .catch(() => {
-        if (!cancelled) setSvgMarkup('');
+        if (!cancelled) setDataUrl('');
       });
     return () => {
       cancelled = true;
     };
   }, [value, size]);
 
-  if (!svgMarkup) {
+  if (!dataUrl) {
     return (
       <div
         style={{ width: size, height: size }}
@@ -51,10 +50,16 @@ export const QrCodeSvg: React.FC<QrCodeSvgProps> = ({
   return (
     <div
       style={{ width: size, height: size }}
-      className={`rounded-xl bg-white p-2 shadow-sm overflow-hidden [&>svg]:w-full [&>svg]:h-full ${className}`}
-      role="img"
-      aria-label={label}
-      dangerouslySetInnerHTML={{ __html: svgMarkup }}
-    />
+      className={`rounded-xl bg-white p-2 shadow-sm overflow-hidden ${className}`}
+    >
+      <img
+        src={dataUrl}
+        alt={label}
+        width={size}
+        height={size}
+        className="w-full h-full object-contain"
+        decoding="async"
+      />
+    </div>
   );
 };
