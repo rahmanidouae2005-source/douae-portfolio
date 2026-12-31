@@ -318,7 +318,6 @@ function AppInner() {
           {/* 1. Hero — Concrete Evidence, CV & Projects First */}
           <Hero
             lang={lang}
-            theme={theme}
             onOpenRecruiter={() => setViewMode('recruiter')}
             onOpenOffice={() => setOfficeOpen(true)}
           />

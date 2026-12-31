@@ -37,7 +37,7 @@ export const AcademicTimeline: React.FC<AcademicTimelineProps> = ({
               {lang === 'fr' ? '02 · Parcours, Distinction & Certifications' : '02 · Career, Distinction & Certifications'}
             </p>
             <h2 className="font-display text-3xl sm:text-4xl font-medium text-slate-950 dark:text-white mt-1">
-              {lang === 'fr' ? 'Parcours Académique & Professionnel' : 'Academic & Career Timeline'}
+              {lang === 'fr' ? <>Mon <em>parcours</em></> : <>My <em>journey</em></>}
             </h2>
             {onCollectFragment && <div className="mt-2"><VaultFragmentTrigger fragmentId="FMA-04" code="★-04" collected={collectedFragments.includes('FMA-04')} lang={lang} onCollect={onCollectFragment} /></div>}
           </div>

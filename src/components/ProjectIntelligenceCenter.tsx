@@ -1,3 +1,4 @@
+import { ProjectCover } from './ProjectCover';
 import React, { useMemo, useState } from 'react';
 import {
   ArrowUpRight,
@@ -431,8 +432,8 @@ export const ProjectIntelligenceCenter: React.FC<ProjectIntelligenceCenterProps>
             <p className="text-xs font-mono tabular-nums" style={{ color: 'var(--lux-primary)' }}>
               {lang === 'fr' ? '01 · Travaux et expériences phares' : '01 · Flagship work and experience'}
             </p>
-            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-medium mt-2" style={{ color: 'var(--lux-ink)' }}>
-              {lang === 'fr' ? 'Études de cas & modèles financiers' : 'Case Studies & Financial Models'}
+            <h2 className="dr-section-title mt-2" style={{ color: 'var(--lux-ink)' }}>
+              {lang === 'fr' ? (<>Mes <em>projets</em></>) : (<>My <em>projects</em></>)}
             </h2>
             <p className="mt-3 text-base max-w-2xl leading-relaxed" style={{ color: 'var(--lux-ink-muted)' }}>
               {lang === 'fr'
@@ -443,13 +444,17 @@ export const ProjectIntelligenceCenter: React.FC<ProjectIntelligenceCenterProps>
         </div>
 
         {/* 3 Flagship Cases */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-12">
+        <div className="dr-work-grid mb-12">
           {flagshipProjects.map((item, idx) => (
             <article
               key={item.id}
               data-testid={`flagship-card-${item.id}`}
-              className="bento-card p-6 flex flex-col justify-between"
+              className={`dr-study${idx === 0 ? ' dr-study-featured' : ''}`}
             >
+              <div className="dr-study-art">
+                <ProjectCover scene={item.vizType} />
+              </div>
+              <div className="dr-study-body">
               <div>
                 <div className="flex items-baseline justify-between gap-3 pb-3 mb-4 border-b text-xs font-mono tabular-nums" style={{ borderColor: 'var(--lux-border)' }}>
                   <span style={{ color: 'var(--lux-primary)' }}>
@@ -505,6 +510,7 @@ export const ProjectIntelligenceCenter: React.FC<ProjectIntelligenceCenterProps>
                   {lang === 'fr' ? 'Tester le modèle' : 'Test the model'}
                 </button>
               </div>
+              </div>
             </article>
           ))}
         </div>
@@ -538,7 +544,11 @@ export const ProjectIntelligenceCenter: React.FC<ProjectIntelligenceCenterProps>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {archiveProjects.map((item) => (
-            <article key={item.id} className="bento-card p-5 flex flex-col justify-between">
+            <article key={item.id} className="dr-study dr-study-compact">
+              <div className="dr-study-art">
+                <ProjectCover scene={item.vizType} />
+              </div>
+              <div className="dr-study-body">
               <div>
                 <div className="flex items-center justify-between text-xs font-mono mb-2" style={{ color: 'var(--lux-ink-muted)' }}>
                   <span>{item.kind === 'internship' ? (lang === 'fr' ? 'Stage' : 'Internship') : (lang === 'fr' ? 'Projet' : 'Project')}</span>
@@ -566,6 +576,7 @@ export const ProjectIntelligenceCenter: React.FC<ProjectIntelligenceCenterProps>
                   <ArrowUpRight className="w-3.5 h-3.5" />
                 </button>
               </div>
+            </div>
             </article>
           ))}
         </div>

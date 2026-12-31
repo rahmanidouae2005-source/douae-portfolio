@@ -240,7 +240,7 @@ export const FooterContact: React.FC<FooterContactProps> = React.memo(({ lang, o
             {lang === 'fr' ? 'STAGE PFE · FÉVRIER 2027' : 'PFE INTERNSHIP · FEBRUARY 2027'}
           </p>
           <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-medium mt-2" style={{ color: 'var(--lux-ink)' }}>
-            {lang === 'fr' ? 'Disponibilité et contact' : 'Availability & Contact'}
+            {lang === 'fr' ? <>Contactez-<em>moi</em></> : <>Get in <em>touch</em></>}
           </h2>
           <p className="text-sm sm:text-base mt-3 leading-relaxed" style={{ color: 'var(--lux-ink-muted)' }}>
             {lang === 'fr'

@@ -10,7 +10,6 @@ import {
   X,
 } from 'lucide-react';
 import { Lang, Theme, ViewMode } from '../data/types';
-import { DrMonogram } from './DrMonogram';
 
 interface NavbarProps {
   lang: Lang;
@@ -132,22 +131,14 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
           className="flex items-center gap-3 shrink-0"
           aria-label="Douae Rahmani — Accueil"
         >
-          <DrMonogram size={32} animated={false} />
-          <div className="hidden sm:block leading-tight">
-            <span className="font-display text-lg font-medium block leading-none" style={{ color: 'var(--lux-ink)' }}>
-              Douae Rahmani
-            </span>
-            <span className="text-xs block mt-0.5" style={{ color: 'var(--lux-ink-muted)' }}>
-              {lang === 'fr' ? 'Génie financier & actuariat' : 'Financial eng. & actuarial'}
-            </span>
-          </div>
+          <span className="dr-logo-script" aria-hidden="true">DR</span>
         </a>
 
         {/* Primary Professional Navigation */}
         {viewMode !== 'recruiter' && (
           <nav
             aria-label={lang === 'fr' ? 'Navigation principale' : 'Primary navigation'}
-            className="hidden lg:flex items-center gap-1"
+            className="hidden lg:flex items-center gap-1 dr-mast-nav"
           >
             {navLinks.map((link) => {
               const isActive = activeSection === link.href;
@@ -227,16 +218,28 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
             </button>
           )}
 
-          {/* Language Toggle */}
-          <button
-            type="button"
-            onClick={onToggleLang}
-            aria-label={lang === 'fr' ? 'Switch language to English' : 'Passer la langue en français'}
-            className="min-w-[34px] min-h-[34px] px-2 py-1 rounded-lg border text-xs font-mono font-medium transition-colors"
-            style={{ borderColor: 'var(--lux-border-strong)', color: 'var(--lux-ink)' }}
-          >
-            {lang.toUpperCase()}
-          </button>
+          {/* Language switch — FR / EN, as in the inspiration interface */}
+          <div className="dr-lang" role="group" aria-label={lang === 'fr' ? 'Langue' : 'Language'}>
+            <button
+              type="button"
+              onClick={() => { if (lang !== 'fr') onToggleLang(); }}
+              aria-pressed={lang === 'fr'}
+              aria-label="Français"
+              className={lang === 'fr' ? 'chosen' : ''}
+            >
+              FR
+            </button>
+            <i aria-hidden="true">/</i>
+            <button
+              type="button"
+              onClick={() => { if (lang !== 'en') onToggleLang(); }}
+              aria-pressed={lang === 'en'}
+              aria-label="English"
+              className={lang === 'en' ? 'chosen' : ''}
+            >
+              EN
+            </button>
+          </div>
 
           {/* 2-Theme Accessible Switcher */}
           <div
@@ -287,6 +290,12 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
               <CandlestickChart className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
             </button>
           </div>
+
+          {viewMode !== 'recruiter' && (
+            <a href="#contact" className="dr-nav-contact hidden sm:inline-flex" data-testid="nav-contact">
+              Contact
+            </a>
+          )}
 
           {/* Mobile Menu Button */}
           {viewMode !== 'recruiter' && (

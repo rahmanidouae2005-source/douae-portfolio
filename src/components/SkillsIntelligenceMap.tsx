@@ -113,9 +113,7 @@ export const SkillsIntelligenceMap: React.FC<SkillsIntelligenceMapProps> = ({
               className="font-display text-3xl sm:text-4xl font-medium tracking-tight leading-tight"
               style={{ color: 'var(--lux-ink)' }}
             >
-              {lang === 'fr'
-                ? 'Dix univers de compétences, prouvés sans pourcentage arbitraire'
-                : 'Ten skill universes, evidenced without arbitrary percentages'}
+              {lang === 'fr' ? <>Mes <em>compétences</em></> : <>My <em>skills</em></>}
             </h2>
             <p className="text-sm sm:text-base leading-relaxed" style={{ color: 'var(--lux-ink-muted)' }}>
               {lang === 'fr'

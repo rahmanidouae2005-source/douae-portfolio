@@ -235,7 +235,7 @@ export const FinancialLab: React.FC<FinancialLabProps> = ({ lang }) => {
               </span>
             </div>
             <h2 className="font-display text-3xl sm:text-4xl font-medium text-slate-950 dark:text-white mt-1">
-              Financial Interactive Lab
+              {lang === 'fr' ? <>Lab <em>finance</em></> : <>Finance <em>lab</em></>}
             </h2>
           </div>
 
