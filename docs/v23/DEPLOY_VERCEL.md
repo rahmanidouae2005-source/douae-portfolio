@@ -1,15 +1,15 @@
-# Déploiement Vercel Preview & Correspondance des versions
+# Déploiement Vercel Preview — v23
 
-## État des versions (règle stricte : ne pas toucher à la production)
-- **Production (`main`)** : `v21.0.1` (commit `f28f362`, tag de sauvegarde `v21-prod-backup`) — **intouchée**.
-- **Preview précédente (`v22-beautifully-engineered`)** : `v22.2.1` (commit `b98587d`).
-- **Branche active (`v23-finance-edition`)** : `v23.0.0` (tag `v23.0.0`) — prête pour déploiement **Vercel Preview uniquement**.
+Production inchangée : **v21.0.1** sur `main` (tag `v21-prod-backup`). `gh-pages` inchangée.
 
-## Déployer en Preview (sans toucher à Production)
-```bash
-git checkout v23-finance-edition
-VERCEL=1 npm run build
-vercel deploy dist --yes   # Sans --prod -> crée uniquement une URL Preview
-```
+| Version | Commit | Deployment ID | URL Preview |
+| --- | --- | --- | --- |
+| v23.0.0 | 6636ee4 | dpl_AfvhNsB22qZzJM41CZzcKytcZQN9 | https://douae-portfolio-fpyhi531r-rahmanidouae2005-8679.vercel.app |
+| v23.0.1 | 306d22e | dpl_BafRC78JQAnzwEWUaPcizaTctosm | https://douae-portfolio-kavfclgsi-rahmanidouae2005-8679.vercel.app |
 
-> Note : lors de l'exécution automatisée du 1er janvier 2027, la carte d'approbation pour `createDeployment` sur Vercel a expiré avant réponse ; la branche `v23-finance-edition`, le tag `v23.0.0`, le build `dist/` et l'archive `/workspace/douae-portfolio-v23.zip` sont prêts pour un déploiement Preview en un clic dès validation.
+Le lien de partage de la Preview v23.0.1 expire le **2 janvier 2027 à 14:54 (Africa/Casablanca, UTC+0)**.
+
+## Procédure Preview uniquement
+1. Construire avec `VERCEL=1 npm run build`.
+2. Envoyer le contenu de `dist/` à la racine du déploiement, sans `target` (ou avec `target` nul), donc en Preview.
+3. Utiliser un `vercel.json` statique pour cet envoi : `buildCommand: ""`, `installCommand: ""`, `outputDirectory: "."`, `framework: null`, les en-têtes du `vercel.json` du dépôt et la réécriture de `/(.*)` vers `/index.html`. Ne pas modifier la configuration du projet Vercel.

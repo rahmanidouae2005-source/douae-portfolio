@@ -1,4 +1,4 @@
-# Douae Rahmani — The Finance Edition (`v23.0.0`)
+# Douae Rahmani — The Finance Edition (`v23.0.1`)
 
 > **Signature :** *Intelligence, elegantly engineered.*
 
@@ -9,7 +9,8 @@ Portfolio professionnel bilingue (FR / EN) de **Douae Rahmani**, élève-ingéni
 | --- | --- | --- | --- |
 | **Production** | `main` (backup `v21-prod-backup`) | `v21.0.1` | En ligne (intouchée) |
 | **Preview précédente** | `v22-beautifully-engineered` | `v22.2.1` | Archivée |
-| **Preview active (code prêt)** | `v23-finance-edition` (tag `v23.0.0`) | `v23.0.0` | Build vérifié · en attente de validation du déploiement Preview |
+| **Preview précédente** | `v23-finance-edition` (tag `v23.0.0`) | `v23.0.0` | Preview Vercel |
+| **Preview active** | `v23-finance-edition` (tag `v23.0.1`) | `v23.0.1` | [Preview Vercel](https://douae-portfolio-kavfclgsi-rahmanidouae2005-8679.vercel.app) |
 
 ## Les 3 innovations signature (v23.0.0)
 1. **The Financial X-Ray** : dissection interactive en 8 couches spatiales CSS 3D (+ fallback 2D/mobile) pour les 3 projets majeurs, avec mention honnête *« Non documenté publiquement »* en l'absence d'artefact public.

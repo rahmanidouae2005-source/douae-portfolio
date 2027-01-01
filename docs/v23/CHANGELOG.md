@@ -13,3 +13,11 @@ Date : 1er janvier 2027 · Branche : `v23-finance-edition` · Tag : `v23.0.0`
 - Chapitre 04 réduit de 12 sous-modules redondants à 1 expérience unifiée (+ 1 défi Audit optionnel).
 - Suppression complète du chunk WebGL `three.module` (-529 KB) et réduction du bundle principal (-60 KB).
 - Compétences réorganisées en 3 domaines (Financier, Statistique, Technologique) sans pourcentages.
+
+
+## v23.0.1 — Optimisation des performances
+- Portrait affiché en AVIF (16 864 octets) avec repli WebP (30 510 octets) et PNG d’origine ; l’image WebP précédente pesait 201 844 octets.
+- Polices DM Sans et JetBrains Mono auto-hébergées ; suppression de la feuille Google Fonts bloquante.
+- Chargement de Financial X-Ray, One Decision, de la lettre et du contact à l’approche de ces sections ou via la navigation.
+- Suppression du rideau d’introduction redondant ; l’animation du monogramme du Hero est conservée.
+- Correction du contraste des numéros de rubriques et des noms accessibles de la navigation.

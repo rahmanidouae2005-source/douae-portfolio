@@ -19,3 +19,11 @@
 - `npm audit --omit=dev` : **0 vulnérabilité**.
 - Aucun secret publié dans le dépôt ; CSP stricte préservée dans `vercel.json` ; Web3Forms protégé par honeypot et cooldown.
 - **Transparence Supabase** : les variables `VITE_SUPABASE_URL` et `VITE_SUPABASE_ANON_KEY` ne sont pas encore configurées en production, donc la synchronisation distante multi-appareils n'est pas active ; la propagation locale fonctionne dans toute l'application et la migration SQL/RLS `supabase/004_journal_and_xray.sql` est prête dès activation.
+
+
+## v23.0.1 — Optimisation des performances
+- Portrait affiché en AVIF (16 864 octets) avec repli WebP (30 510 octets) et PNG d’origine ; l’image WebP précédente pesait 201 844 octets.
+- Polices DM Sans et JetBrains Mono auto-hébergées ; suppression de la feuille Google Fonts bloquante.
+- Chargement de Financial X-Ray, One Decision, de la lettre et du contact à l’approche de ces sections ou via la navigation.
+- Suppression du rideau d’introduction redondant ; l’animation du monogramme du Hero est conservée.
+- Correction du contraste des numéros de rubriques et des noms accessibles de la navigation.
