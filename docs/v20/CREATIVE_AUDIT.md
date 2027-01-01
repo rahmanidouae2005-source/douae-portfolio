@@ -1,0 +1,26 @@
+# Creative & Code Audit — v19.0.0 → v20.0.0 ("DR — The Art of Financial Intelligence")
+
+## 1. Diagnosis of v19.0.0
+v19.0.0 (f0af374) successfully decluttered v18 into 5 sections and reached 98/100 Lighthouse Performance, **but** retained several generic portfolio traits:
+- **Hero (HeroV19.tsx)**: Clean typography and portrait, yet static and devoid of a signature interactive financial art piece or persona lens.
+- **Projects (ProjectsV19.tsx)**: 3 dark cards with uniform layout; did not visibly demonstrate Douae's analytical reasoning sequence (*Problem → Thinking → Solution → Impact*) or allow visual before/after comparison.
+- **Interactive Experience (LabPortalV19.tsx + GalaxyHubV18.tsx)**: Still echoed the multi-world dashboard hub metaphor; lacked a signature public-facing 90-second market experience with benchmark comparison, a standalone multi-variable Financial Time Machine with Nominal vs Real deflation, a mathematically driven 3D Living Financial Sculpture, or a 90-second guided Interactive Financial Story.
+- **Palette & Motion**: Used an earlier rose/plum palette (#FCF6F8, #F5DFE8, #DCA5B5); v20 standardizes on **Pearl White #FCF7FA, Ballet Rose #F5DCE7, Sakura Pink #E9B5CF, Signature Rose #B76E91, Burgundy #702D4B, Champagne Gold #C9A87C, Midnight Plum #241A25** with reduced-motion-safe progressive disclosure.
+
+## 2. Feature-by-Feature Disposition Matrix
+
+| v19 Feature / Module | Decision | Justification & v20 Action |
+|---|---|---|
+| Top Navbar (NavbarV19) | **Perfect** | Upgraded to NavbarV20 with exact 5-chapter navigation (01 Who I Am → 05 Let's Connect), quick CV & Recruiter access, and contextual ... menu (90s Story, My Financial Passport, Ask Douae, ⌘K). Zero 1024px overflow. |
+| Hero (HeroV19) | **Replace** | Replaced by HeroV20 ('A Living Masterpiece') featuring 'Where numbers become art.', 'I don't just analyze numbers. I explore what they can become.', optional non-blocking RECRUITER / EXPLORER / ANALYST persona switch, 3rd place Forum Assur'Carrière 2026 highlight, instant 2D SVG poster with live Volatility (σ) slider, and opt-in lazy 3D Living Sculpture. |
+| Expertise Bento (ExpertiseBentoV19) | **Keep & Refine** | Kept as Chapter 02 (#chapter-02 · HOW I THINK) with v20 palette tokens, authentic skills order (Python, R, Excel, SPSS, Sage, SIMPL), zero percentage bars, and interactive Case Study links. |
+| Projects (ProjectsV19) | **Replace** | Replaced by ProjectsProblemSolutionV20 (Chapter 03): 3 flagship projects (IPO Cash Plus, Montage Financier, Diagnostic OCP) structured in 4 sequences (THE PROBLEM, MY THINKING, THE SOLUTION, THE IMPACT) + interactive Before/After comparator slider + collapsible searchable Secondary Gallery. |
+| Galaxy Hub / Lab Portal (LabPortalV19, GalaxyHubV18) | **Merge & Replace** | Merged into ONE unified spatial universe: FinancialUniverseV20 (Chapter 04) with 5 one-click destinations (Market Intelligence, Quantitative Intelligence, Risk Intelligence, Actuarial Intelligence, My Projects) and zero elevators/virtual offices. |
+| Market Simulation (marketEngine.ts) | **Perfect & Wrap** | Reused core deterministic engine inside The Market in 90 Seconds (Market90sPanel.tsx + evaluateMarket90sReport), adding interactive opening bell, 100,000 MAD fictional capital, Buy/Sell, macro events, candlestick SVG, and Equal-Weight Buy & Hold benchmark comparison. |
+| Risk Time Machine (quantActuarialEngine.ts) | **Upgrade** | Elevated into Financial Time Machine (FinancialTimeMachinePanel.tsx + runFinancialTimeMachine) with 6 presets, 6 sliders (horizon, inflation, rates, vol, growth, correlation), Nominal vs Real P10/P50/P90 curves, purchasing power erosion, and Real VaR/ES 95%. |
+| 3D Visuals | **Replace** | Built The Living Financial Sculpture (LivingSculpture3D.tsx) — pure Three.js, strictly lazy-loaded (0 WebGL canvas on initial load), 5 mathematical modes (Volatility Surface, Monte Carlo Paths, Efficient Frontier, Correlation Network, Return Distribution), legend, methodology panel, and 2D SVG fallback. |
+| Galaxy Quest | **Replace (P4)** | Replaced by My Financial Passport (StoryAndPassportModals.tsx + v20Engines.ts): collectible concept cards across explorations + client-side rose-gold PNG passport download (explicitly marked NOT a professional certification, no account required). |
+| Guided Tour | **Perfect** | Built Interactive Financial Story (~90s 5-act dynamic tour synced to PortfolioStore, subtitles, optional off-by-default Web Speech API narration, pause/chapter-jump/exit). |
+| Contact & Web3Forms (FooterContact.tsx) | **Keep & Refine** | Preserved closed DR wax-seal envelope, Web3Forms key b901f4a0-559c-4634-926b-a829c4e195be, honeypot, cooldown, and email/LinkedIn-only contact. Updated closing signature to v20 final line. |
+| Central Store & Admin (PortfolioStore.tsx, AdminStudio.tsx) | **Keep** | Single source of truth preserved; zero public admin buttons (#admin redirects to #chapter-01). |
+| Decorative elevators / virtual offices / fake counters / percentage bars | **Delete** | Permanently absent. |

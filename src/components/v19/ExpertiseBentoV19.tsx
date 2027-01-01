@@ -103,18 +103,18 @@ export const ExpertiseBentoV19: React.FC<ExpertiseBentoV19Props> = ({ lang, onSe
 
   return (
     <section
-      id="expertise"
+      id="chapter-02"
       aria-label="Chapter 2 — HOW I THINK"
       className="mx-auto max-w-6xl px-4 py-20 sm:px-6"
     >
       <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#702D4B] dark:text-[#C9A87C]">
-            02 · HOW I THINK · MY EXPERTISE
+            CHAPTER 02 · HOW I THINK · MY EXPERTISE
           </p>
-          <h2 className="mt-2 font-serif text-3xl font-medium tracking-tight text-[#241A25] sm:text-5xl dark:text-[#FCF6F8]">
+          <h2 className="mt-2 font-serif text-3xl font-medium tracking-tight text-[#241A25] sm:text-5xl dark:text-[#FCF7FA]">
             {fr ? 'Six piliers. ' : 'Six pillars. '}
-            <span className="italic text-[#702D4B] dark:text-[#DCA5B5]">
+            <span className="italic text-[#702D4B] dark:text-[#E9B5CF]">
               {fr ? 'Prouvés par la pratique.' : 'Proven in practice.'}
             </span>
           </h2>
@@ -130,7 +130,7 @@ export const ExpertiseBentoV19: React.FC<ExpertiseBentoV19Props> = ({ lang, onSe
           {CANONICAL_SKILLS.map((skill) => (
             <span
               key={skill}
-              className="rounded-full border border-[#DCA5B5]/60 bg-[#F5DFE8]/55 px-3 py-1 font-mono text-xs font-medium text-[#241A25] dark:border-[#C9A87C]/35 dark:bg-[#312134] dark:text-[#FCF6F8]"
+              className="rounded-full border border-[#E9B5CF]/60 bg-[#F5DCE7]/55 px-3 py-1 font-mono text-xs font-medium text-[#241A25] dark:border-[#C9A87C]/35 dark:bg-[#312134] dark:text-[#FCF7FA]"
             >
               {skill}
             </span>
@@ -147,7 +147,7 @@ export const ExpertiseBentoV19: React.FC<ExpertiseBentoV19Props> = ({ lang, onSe
               key={pillar.id}
               type="button"
               onClick={() => setSelectedPillarId(pillar.id)}
-              className={`group flex flex-col justify-between rounded-[26px] border border-[#DCA5B5]/45 bg-[#FCF6F8] p-6 text-left shadow-[0_10px_35px_rgba(36,26,37,0.04)] transition duration-300 hover:-translate-y-1 hover:border-[#702D4B]/50 hover:bg-[#F5DFE8]/45 dark:border-white/10 dark:bg-[#2C1E2E] dark:hover:border-[#C9A87C]/50 ${pillar.spanClass}`}
+              className={`group flex flex-col justify-between rounded-[26px] border border-[#E9B5CF]/45 bg-[#FCF7FA] p-6 text-left shadow-[0_10px_35px_rgba(36,26,37,0.04)] transition duration-300 hover:-translate-y-1 hover:border-[#702D4B]/50 hover:bg-[#F5DCE7]/45 dark:border-white/10 dark:bg-[#2C1E2E] dark:hover:border-[#C9A87C]/50 ${pillar.spanClass}`}
             >
               <div>
                 <div className="flex items-center justify-between">
@@ -156,7 +156,7 @@ export const ExpertiseBentoV19: React.FC<ExpertiseBentoV19Props> = ({ lang, onSe
                   </span>
                   <ArrowUpRight className="h-4 w-4 text-[#702D4B] opacity-50 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100 dark:text-[#C9A87C]" />
                 </div>
-                <h3 className="mt-3 font-serif text-2xl font-medium text-[#241A25] dark:text-[#FCF6F8]">
+                <h3 className="mt-3 font-serif text-2xl font-medium text-[#241A25] dark:text-[#FCF7FA]">
                   {pillar.title}
                 </h3>
                 <p className="mt-1.5 text-sm leading-relaxed text-[#4F3846] dark:text-[#E8D4DF]">
@@ -164,7 +164,7 @@ export const ExpertiseBentoV19: React.FC<ExpertiseBentoV19Props> = ({ lang, onSe
                 </p>
               </div>
 
-              <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-[#DCA5B5]/30 pt-3 font-mono text-[11px] text-[#4F3846] dark:border-white/10 dark:text-[#DCA5B5]">
+              <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-[#E9B5CF]/30 pt-3 font-mono text-[11px] text-[#4F3846] dark:border-white/10 dark:text-[#E9B5CF]">
                 <span>
                   {projects.length} {fr ? 'projet(s) lié(s)' : 'linked project(s)'}
                 </span>
@@ -193,15 +193,15 @@ export const ExpertiseBentoV19: React.FC<ExpertiseBentoV19Props> = ({ lang, onSe
           onClick={() => setSelectedPillarId(null)}
         >
           <div
-            className="max-h-[82vh] w-full max-w-xl overflow-y-auto rounded-[28px] border border-[#DCA5B5]/45 bg-[#FCF6F8] p-6 shadow-2xl dark:border-white/15 dark:bg-[#241A25]"
+            className="max-h-[82vh] w-full max-w-xl overflow-y-auto rounded-[28px] border border-[#E9B5CF]/45 bg-[#FCF7FA] p-6 shadow-2xl dark:border-white/15 dark:bg-[#241A25]"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-start justify-between border-b border-[#DCA5B5]/30 pb-3">
+            <div className="flex items-start justify-between border-b border-[#E9B5CF]/30 pb-3">
               <div>
                 <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#702D4B] dark:text-[#C9A87C]">
                   {fr ? activePillar.methodsFr : activePillar.methodsEn}
                 </p>
-                <h3 className="mt-1 font-serif text-2xl font-medium text-[#241A25] dark:text-[#FCF6F8]">
+                <h3 className="mt-1 font-serif text-2xl font-medium text-[#241A25] dark:text-[#FCF7FA]">
                   {activePillar.title}
                 </h3>
               </div>
@@ -209,7 +209,7 @@ export const ExpertiseBentoV19: React.FC<ExpertiseBentoV19Props> = ({ lang, onSe
                 type="button"
                 onClick={() => setSelectedPillarId(null)}
                 aria-label="Close"
-                className="rounded-full border border-[#DCA5B5]/50 p-1.5 text-[#241A25] dark:text-[#FCF6F8]"
+                className="rounded-full border border-[#E9B5CF]/50 p-1.5 text-[#241A25] dark:text-[#FCF7FA]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -232,11 +232,11 @@ export const ExpertiseBentoV19: React.FC<ExpertiseBentoV19Props> = ({ lang, onSe
                             setSelectedPillarId(null);
                             onSelectProject(p.id);
                           }}
-                          className="flex w-full items-center justify-between rounded-2xl border border-[#DCA5B5]/40 bg-[#F5DFE8]/45 px-4 py-3 text-left transition hover:bg-[#F5DFE8] dark:border-white/10 dark:bg-white/5"
+                          className="flex w-full items-center justify-between rounded-2xl border border-[#E9B5CF]/40 bg-[#F5DCE7]/45 px-4 py-3 text-left transition hover:bg-[#F5DCE7] dark:border-white/10 dark:bg-white/5"
                         >
                           <div>
-                            <div className="font-semibold text-[#241A25] dark:text-[#FCF6F8]">{p.title[lang]}</div>
-                            <div className="text-xs text-[#4F3846] dark:text-[#DCA5B5]">{p.period[lang]}</div>
+                            <div className="font-semibold text-[#241A25] dark:text-[#FCF7FA]">{p.title[lang]}</div>
+                            <div className="text-xs text-[#4F3846] dark:text-[#E9B5CF]">{p.period[lang]}</div>
                           </div>
                           <ArrowUpRight className="h-4 w-4 text-[#702D4B] dark:text-[#C9A87C]" />
                         </button>
@@ -253,7 +253,7 @@ export const ExpertiseBentoV19: React.FC<ExpertiseBentoV19Props> = ({ lang, onSe
                         {certs.map((c) => (
                           <span
                             key={c.id}
-                            className="rounded-full border border-[#C9A87C]/50 bg-[#FCF6F8] px-3 py-1 text-xs text-[#241A25] dark:bg-white/5 dark:text-[#FCF6F8]"
+                            className="rounded-full border border-[#C9A87C]/50 bg-[#FCF7FA] px-3 py-1 text-xs text-[#241A25] dark:bg-white/5 dark:text-[#FCF7FA]"
                           >
                             {c.title[lang]} · {c.issuer}
                           </span>

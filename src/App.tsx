@@ -1,21 +1,36 @@
 import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { ArrowUp } from 'lucide-react';
 import { Lang, Theme, ViewMode } from './data/types';
-import { NavbarV19 } from './components/v19/NavbarV19';
-import { HeroV19 } from './components/v19/HeroV19';
+import { NavbarV20, VisitorPersona } from './components/v20/NavbarV20';
+import { HeroV20 } from './components/v20/HeroV20';
 import { ExpertiseBentoV19 } from './components/v19/ExpertiseBentoV19';
-import { SelectedWorkV19 } from './components/v19/SelectedWorkV19';
+import { ProjectsProblemSolutionV20 } from './components/v20/ProjectsProblemSolutionV20';
 import { RecruiterMode } from './components/RecruiterMode';
 import { LocalAssistant } from './components/LocalAssistant';
 import { PortfolioStoreProvider, isAdminFeatureEnabled } from './store/PortfolioStore';
 import { trackEvent } from './services/analytics';
+import {
+  FinancialPassportState,
+  PASSPORT_CARDS,
+  PassportCardId,
+  collectPassportCard,
+  loadPassport,
+  recordPassportProject,
+  savePassport,
+} from './engines/v20Engines';
 
-// Strictly lazy-loaded below-the-fold experience lab, contact, and modals
-const FinancialExperienceV19 = lazy(() =>
-  import('./components/v19/FinancialExperienceV19').then((m) => ({ default: m.FinancialExperienceV19 }))
+// Strictly lazy-loaded below-the-fold Universe, Story/Passport, Contact & Modals
+const FinancialUniverseV20 = lazy(() =>
+  import('./components/v20/FinancialUniverseV20').then((m) => ({ default: m.FinancialUniverseV20 }))
 );
 const FooterContact = lazy(() =>
   import('./components/FooterContact').then((m) => ({ default: m.FooterContact }))
+);
+const InteractiveStoryModal = lazy(() =>
+  import('./components/v20/StoryAndPassportModals').then((m) => ({ default: m.InteractiveStoryModal }))
+);
+const FinancialPassportModal = lazy(() =>
+  import('./components/v20/StoryAndPassportModals').then((m) => ({ default: m.FinancialPassportModal }))
 );
 const CommandPalette = lazy(() =>
   import('./components/CommandPalette').then((m) => ({ default: m.CommandPalette }))
@@ -28,7 +43,7 @@ const AdminStudio = lazy(() =>
 );
 
 const SectionFallback: React.FC<{ label?: string }> = ({ label }) => (
-  <div className="flex min-h-[220px] items-center justify-center font-mono text-xs text-[#702D4B] opacity-70 dark:text-[#C9A87C]">
+  <div className="flex min-h-[200px] items-center justify-center font-mono text-xs text-[#702D4B] opacity-70 dark:text-[#C9A87C]">
     {label ?? 'Loading...'}
   </div>
 );
@@ -37,14 +52,21 @@ const PortfolioShell: React.FC = () => {
   const [lang, setLang] = useState<Lang>('fr');
   const [theme, setTheme] = useState<Theme>('ballet');
   const [viewMode, setViewMode] = useState<ViewMode>('immersive');
+  const [persona, setPersona] = useState<VisitorPersona>('explorer');
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [assistantOpen, setAssistantOpen] = useState(false);
   const [dynamicCvOpen, setDynamicCvOpen] = useState(false);
+  const [storyOpen, setStoryOpen] = useState(false);
+  const [passportOpen, setPassportOpen] = useState(false);
   const [adminOpen, setAdminOpen] = useState(false);
   const [showBackTop, setShowBackTop] = useState(false);
+  const [passport, setPassport] = useState<FinancialPassportState>(() => loadPassport());
 
-  // Apply theme to <html>
+  useEffect(() => {
+    savePassport(passport);
+  }, [passport]);
+
   useEffect(() => {
     const root = document.documentElement;
     root.dataset.theme = theme;
@@ -52,14 +74,12 @@ const PortfolioShell: React.FC = () => {
     else root.classList.remove('dark');
   }, [theme]);
 
-  // Back-to-top visibility
   useEffect(() => {
     const onScroll = () => setShowBackTop(window.scrollY > 560);
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  // Private Admin shortcut (#admin -> #meet) & Command Palette (Cmd/Ctrl+K)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
@@ -74,7 +94,7 @@ const PortfolioShell: React.FC = () => {
     const onHash = () => {
       if (window.location.hash === '#admin') {
         if (isAdminFeatureEnabled) setAdminOpen(true);
-        window.history.replaceState(null, '', '#meet');
+        window.history.replaceState(null, '', '#chapter-01');
       }
     };
     onHash();
@@ -92,23 +112,32 @@ const PortfolioShell: React.FC = () => {
     if (el) el.scrollIntoView({ behavior: 'smooth' });
   }, []);
 
+  const collectCard = useCallback((cardId: PassportCardId) => {
+    setPassport((prev) => collectPassportCard(prev, cardId));
+  }, []);
+
   const openProject = useCallback((id: string) => {
     setSelectedProjectId(id);
+    setPassport((prev) => recordPassportProject(prev, id));
     trackEvent('project_view', id);
-    const el = document.getElementById('work');
+    const el = document.getElementById('chapter-03');
     if (el) el.scrollIntoView({ behavior: 'smooth' });
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#FCF6F8] text-[#241A25] transition-colors dark:bg-[#241A25] dark:text-[#FCF6F8]">
-      <NavbarV19
+    <div className="min-h-screen bg-[#FCF7FA] text-[#241A25] transition-colors dark:bg-[#241A25] dark:text-[#FCF7FA]">
+      <NavbarV20
         lang={lang}
         setLang={setLang}
         theme={theme}
         onSelectTheme={setTheme}
         viewMode={viewMode}
         setViewMode={setViewMode}
+        passportCount={passport.collected.length}
+        passportTotal={PASSPORT_CARDS.length}
         onOpenDynamicCv={() => setDynamicCvOpen(true)}
+        onOpenStory={() => setStoryOpen(true)}
+        onOpenPassport={() => setPassportOpen(true)}
         onOpenAssistant={() => setAssistantOpen(true)}
         onOpenPalette={() => setPaletteOpen(true)}
         onNavigate={navigateTo}
@@ -127,47 +156,79 @@ const PortfolioShell: React.FC = () => {
         </main>
       ) : (
         <main>
-          {/* Chapter 1: WHO I AM */}
-          <HeroV19
+          {/* CHAPTER 01 — WHO I AM */}
+          <HeroV20
             lang={lang}
-            onDiscoverWork={() => navigateTo('#work')}
-            onExploreWorld={() => navigateTo('#experience')}
+            persona={persona}
+            setPersona={setPersona}
+            onDiscoverWork={() => navigateTo('#chapter-03')}
+            onExploreWorld={() => navigateTo('#chapter-04')}
             onOpenDynamicCv={() => setDynamicCvOpen(true)}
+            onOpenStory={() => setStoryOpen(true)}
           />
 
-          {/* Chapter 2: HOW I THINK */}
+          {/* CHAPTER 02 — HOW I THINK */}
           <ExpertiseBentoV19 lang={lang} onSelectProject={openProject} />
 
-          {/* Chapter 3: WHAT I BUILD */}
-          <SelectedWorkV19
+          {/* CHAPTER 03 — WHAT I CREATE (FROM PROBLEM TO SOLUTION) */}
+          <ProjectsProblemSolutionV20
             lang={lang}
             externalProjectId={selectedProjectId}
             onClearExternalProject={() => setSelectedProjectId(null)}
+            onProjectViewed={(id) => setPassport((prev) => recordPassportProject(prev, id))}
           />
 
-          {/* Chapter 4: EXPERIENCE MY EXPERTISE (Lazy-loaded Experience Lab + 3D Data Sculpture) */}
-          <Suspense fallback={<SectionFallback label={lang === 'fr' ? 'Préparation de The DR Financial Experience...' : 'Preparing The DR Financial Experience...'} />}>
-            <FinancialExperienceV19 lang={lang} onSelectProject={openProject} />
+          {/* CHAPTER 04 — EXPERIENCE MY WORLD (THE FINANCIAL UNIVERSE) */}
+          <Suspense fallback={<SectionFallback label={lang === 'fr' ? 'Préparation de The Financial Universe...' : 'Preparing The Financial Universe...'} />}>
+            <FinancialUniverseV20
+              lang={lang}
+              onSelectProject={openProject}
+              onCollectPassportCard={collectCard}
+              onOpenPassport={() => setPassportOpen(true)}
+              passportCount={passport.collected.length}
+              passportTotal={PASSPORT_CARDS.length}
+            />
           </Suspense>
         </main>
       )}
 
-      {/* Chapter 5: LET'S CONNECT */}
+      {/* CHAPTER 05 — LET'S CONNECT */}
       <Suspense fallback={<SectionFallback />}>
         <FooterContact lang={lang} onOpenAssistant={() => setAssistantOpen(true)} />
       </Suspense>
 
-      {/* Secondary Overlays (Contextual — Never Cluttering the Main Flow) */}
       <LocalAssistant
         lang={lang}
-        hidden={Boolean(selectedProjectId || paletteOpen || dynamicCvOpen || adminOpen)}
+        hidden={Boolean(selectedProjectId || paletteOpen || dynamicCvOpen || adminOpen || storyOpen || passportOpen)}
         externalOpen={assistantOpen}
         onExternalOpenChange={setAssistantOpen}
         onNavigate={navigateTo}
         onSelectProject={openProject}
         onOpenDynamicCv={() => setDynamicCvOpen(true)}
-        onOpenGalaxy={() => navigateTo('#experience')}
+        onOpenGalaxy={() => navigateTo('#chapter-04')}
       />
+
+      {storyOpen && (
+        <Suspense fallback={null}>
+          <InteractiveStoryModal
+            open={storyOpen}
+            onClose={() => setStoryOpen(false)}
+            lang={lang}
+            onJumpToChapter={navigateTo}
+          />
+        </Suspense>
+      )}
+
+      {passportOpen && (
+        <Suspense fallback={null}>
+          <FinancialPassportModal
+            open={passportOpen}
+            onClose={() => setPassportOpen(false)}
+            lang={lang}
+            passport={passport}
+          />
+        </Suspense>
+      )}
 
       {paletteOpen && (
         <Suspense fallback={null}>
@@ -182,13 +243,13 @@ const PortfolioShell: React.FC = () => {
             onSelectTheme={setTheme}
             onToggleLang={() => setLang((l) => (l === 'fr' ? 'en' : 'fr'))}
             onToggleViewMode={() => setViewMode((m) => (m === 'recruiter' ? 'immersive' : 'recruiter'))}
-            onOpenJourney={() => navigateTo('#meet')}
-            onOpenPassport={() => navigateTo('#expertise')}
-            onOpenLive={() => navigateTo('#experience')}
+            onOpenJourney={() => navigateTo('#chapter-01')}
+            onOpenPassport={() => setPassportOpen(true)}
+            onOpenLive={() => navigateTo('#chapter-04')}
             onOpenTerminal={() => setAssistantOpen(true)}
-            onOpenVault={() => navigateTo('#work')}
-            onOpenXp={() => navigateTo('#experience')}
-            onOpenQuest={() => navigateTo('#experience')}
+            onOpenVault={() => navigateTo('#chapter-03')}
+            onOpenXp={() => navigateTo('#chapter-04')}
+            onOpenQuest={() => setStoryOpen(true)}
           />
         </Suspense>
       )}
@@ -201,7 +262,13 @@ const PortfolioShell: React.FC = () => {
 
       {adminOpen && isAdminFeatureEnabled && (
         <Suspense fallback={null}>
-          <AdminStudio open={adminOpen} lang={lang} onClose={() => setAdminOpen(false)} onOpenDynamicCv={() => setDynamicCvOpen(true)} onPreviewTheme={setTheme} />
+          <AdminStudio
+            open={adminOpen}
+            lang={lang}
+            onClose={() => setAdminOpen(false)}
+            onOpenDynamicCv={() => setDynamicCvOpen(true)}
+            onPreviewTheme={setTheme}
+          />
         </Suspense>
       )}
 
@@ -210,7 +277,7 @@ const PortfolioShell: React.FC = () => {
           type="button"
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
           aria-label="Back to top"
-          className="fixed bottom-20 right-5 z-30 rounded-full border border-[#DCA5B5]/60 bg-[#FCF6F8]/95 p-2.5 text-[#702D4B] shadow-md transition hover:bg-[#F5DFE8] dark:border-white/15 dark:bg-[#241A25] dark:text-[#C9A87C]"
+          className="fixed bottom-20 right-5 z-30 rounded-full border border-[#E9B5CF]/70 bg-[#FCF7FA]/95 p-2.5 text-[#702D4B] shadow-md transition hover:bg-[#F5DCE7] dark:border-white/15 dark:bg-[#241A25] dark:text-[#C9A87C]"
         >
           <ArrowUp className="h-4 w-4" />
         </button>
