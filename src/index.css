@@ -46,6 +46,20 @@
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
+/* v24.0.1 — metric-adjusted fallbacks keep headings stable while web fonts load */
+@font-face {
+  font-family: 'Cormorant Fallback';
+  src: local('Liberation Serif'), local('LiberationSerif'), local('Times New Roman'), local('TimesNewRomanPSMT'), local('Tinos'), local('Nimbus Roman');
+  font-weight: 400 700;
+  size-adjust: 85%;
+}
+@font-face {
+  font-family: 'Cormorant Fallback Georgia';
+  src: local('Georgia'), local('Georgia-Bold'), local('DejaVu Serif');
+  font-weight: 400 700;
+  size-adjust: 80%;
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -155,14 +169,14 @@
   }
 
   h1, h2, h3, .font-display {
-    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-family: 'Cormorant Garamond', 'Cormorant Fallback', 'Cormorant Fallback Georgia', Georgia, serif;
     letter-spacing: -0.015em;
     font-weight: 500;
   }
 }
 
 .editorial-italic {
-  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-family: 'Cormorant Garamond', 'Cormorant Fallback', 'Cormorant Fallback Georgia', Georgia, serif;
 }
 
 /* Archival Editorial Surface (4px grid radius = 16px, quiet 1px hairline border) */
@@ -402,7 +416,7 @@ html.dr-intro-pending body {
   animation: drIntroIn 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .dr-intro-name {
-  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-family: 'Cormorant Garamond', 'Cormorant Fallback', 'Cormorant Fallback Georgia', Georgia, serif;
   font-weight: 500;
   font-size: clamp(1.9rem, 4.5vw, 2.75rem);
   letter-spacing: -0.01em;
@@ -418,7 +432,7 @@ html.dr-intro-pending body {
   animation: drIntroRule 520ms cubic-bezier(0.22, 1, 0.36, 1) 140ms both;
 }
 .dr-intro-tag {
-  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-family: 'Cormorant Garamond', 'Cormorant Fallback', 'Cormorant Fallback Georgia', Georgia, serif;
   font-style: italic;
   font-size: 1.05rem;
   color: #a7436b;
@@ -567,7 +581,7 @@ html[data-theme='midnight'] .dr-nav-curtain {
   background-color: #180d17;
 }
 .dr-nav-curtain-label {
-  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-family: 'Cormorant Garamond', 'Cormorant Fallback', 'Cormorant Fallback Georgia', Georgia, serif;
   font-style: italic;
   font-weight: 500;
   font-size: clamp(2rem, 5vw, 3.25rem);
@@ -1044,7 +1058,7 @@ html.dr-motion[data-theme='closing'] .dr-portrait-frame::after { background-colo
 .dr-ipo-car { fill: none; stroke: #A7436B; stroke-width: 2.5; stroke-linejoin: round; }
 [data-theme='closing'] .dr-ipo-car { stroke: #F3E6D3; }
 .dr-ipo-car-dot { fill: var(--lux-surface); stroke: #A7436B; stroke-width: 2; transition: opacity 200ms ease; }
-.dr-ipo-car-label { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 20px; fill: var(--lux-primary-deep); }
+.dr-ipo-car-label { font-family: 'Cormorant Garamond', 'Cormorant Fallback', 'Cormorant Fallback Georgia', Georgia, serif; font-size: 20px; fill: var(--lux-primary-deep); }
 .dr-ipo-caption {
   display: flex;
   flex-wrap: wrap;
@@ -1152,7 +1166,7 @@ html.dr-motion[data-theme='closing'] .dr-portrait-frame::after { background-colo
 
 /* Navbar — serif monogram, ink Contact pill, FR / EN text switch */
 .dr-logo-script {
-  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-family: 'Cormorant Garamond', 'Cormorant Fallback', 'Cormorant Fallback Georgia', Georgia, serif;
   font-size: 2rem;
   font-weight: 600;
   line-height: 1;
@@ -1261,7 +1275,7 @@ header.fixed {
   box-shadow: 0 0 0 4px rgba(22, 174, 113, 0.12);
 }
 .dr-intro-title {
-  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-family: 'Cormorant Garamond', 'Cormorant Fallback', 'Cormorant Fallback Georgia', Georgia, serif;
   font-size: clamp(4.6rem, 6.7vw, 6.4rem);
   font-weight: 500;
   letter-spacing: -0.035em;
@@ -1272,7 +1286,7 @@ header.fixed {
 .dr-intro-title .dr-line { display: block; }
 .dr-line-script { overflow: visible; }
 .dr-surname {
-  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-family: 'Cormorant Garamond', 'Cormorant Fallback', 'Cormorant Fallback Georgia', Georgia, serif;
   font-style: italic;
   letter-spacing: -0.025em;
   font-weight: 500;
@@ -1346,7 +1360,7 @@ header.fixed {
   padding-left: 16px;
   border-left: 2px solid var(--lux-champagne);
   max-width: 34em;
-  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-family: 'Cormorant Garamond', 'Cormorant Fallback', 'Cormorant Fallback Georgia', Georgia, serif;
   font-style: italic;
   font-size: 1.15rem;
   line-height: 1.35;
@@ -1494,7 +1508,7 @@ main h2.dr-section-title,
 main h2 em,
 .dr-section-title em {
   color: var(--lux-primary);
-  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-family: 'Cormorant Garamond', 'Cormorant Fallback', 'Cormorant Fallback Georgia', Georgia, serif;
   font-weight: 500;
   font-size: 1.14em;
   line-height: 1;
@@ -1697,7 +1711,7 @@ main h2 em, .dr-section-title em { padding-bottom: 0.08em; }
   text-align: center;
 }
 .dr-pro-caption-title {
-  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-family: 'Cormorant Garamond', 'Cormorant Fallback', 'Cormorant Fallback Georgia', Georgia, serif;
   font-size: 1.2rem;
   line-height: 1.2;
   font-weight: 600;

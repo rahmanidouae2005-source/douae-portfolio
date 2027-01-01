@@ -1,3 +1,5 @@
+> **Production = v24.0.1 — The Living Portfolio / Ultra Interactive Experience** (branche v24-ultra-interactive, tag v24.0.1, fusionnée dans main). Correctifs techniques d accessibilité et de performance sur v24.0.0, sans changement de design. Retour arrière possible vers v21.0.1 via le tag v21-prod-backup (f28f362). Voir docs/v24/CHANGELOG.md.
+
 > **v24.0.0 — The Living Portfolio / Ultra Interactive Experience** (branche `v24-ultra-interactive`, tag `v24.0.0`, Preview Vercel uniquement — la production reste sur `v21.0.1`). Voir [`docs/v24/`](./docs/v24/CHANGES.md) pour l'audit, le comparatif avant/après, les tests (62/62 + 3 parcours Playwright) et les scores Lighthouse (Mobile Performance 100/100).
 
 # Douae Rahmani — The Finance Edition (`v23.0.1`)
@@ -9,7 +11,8 @@ Portfolio professionnel bilingue (FR / EN) de **Douae Rahmani**, élève-ingéni
 ## État des versions déployées
 | Environnement | Branche / Tag | Version | Statut |
 | --- | --- | --- | --- |
-| **Production** | `main` (backup `v21-prod-backup`) | `v21.0.1` | En ligne (intouchée) |
+| **Production** | `main` (tag `v24.0.1`) | `v24.0.1` | En ligne |
+| **Sauvegarde production précédente** | tag `v21-prod-backup` | `v21.0.1` | Conservée pour retour arrière |
 | **Preview précédente** | `v22-beautifully-engineered` | `v22.2.1` | Archivée |
 | **Preview précédente** | `v23-finance-edition` (tag `v23.0.0`) | `v23.0.0` | Preview Vercel |
 | **Preview active** | `v23-finance-edition` (tag `v23.0.1`) | `v23.0.1` | [Preview Vercel](https://douae-portfolio-kavfclgsi-rahmanidouae2005-8679.vercel.app) |

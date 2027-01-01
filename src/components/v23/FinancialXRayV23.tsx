@@ -340,7 +340,7 @@ export const FinancialXRayV23: React.FC<FinancialXRayV23Props> = ({ lang }) => {
                           }
                         >
                           <div className="flex items-center gap-3 min-w-0">
-                            <span className={'font-mono text-[11px] ' + (active ? 'text-champagne' : 'text-burgundy/70')}>
+                            <span className={'font-mono text-[11px] ' + (active ? 'text-[#F5E6CE] font-semibold' : 'text-burgundy/70')}>
                               {layer.index}
                             </span>
                             <span className="text-xs font-medium truncate">

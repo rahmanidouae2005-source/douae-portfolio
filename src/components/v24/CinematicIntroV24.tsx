@@ -60,6 +60,7 @@ export const CinematicIntroV24: React.FC<CinematicIntroV24Props> = ({
     []
   );
   const startRef = useRef<number>(0);
+  const [particlesReady, setParticlesReady] = useState(false);
   const rafRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -69,6 +70,23 @@ export const CinematicIntroV24: React.FC<CinematicIntroV24Props> = ({
     mq.addEventListener?.('change', handler);
     return () => mq.removeEventListener?.('change', handler);
   }, []);
+
+  useEffect(() => {
+    if (!open || reducedMotion) return;
+    let idle: number | undefined;
+    let timer: number | undefined;
+    const frame = window.requestAnimationFrame(() => {
+      const w = window as Window & { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number };
+      if (w.requestIdleCallback) idle = w.requestIdleCallback(() => setParticlesReady(true), { timeout: 600 });
+      else timer = window.setTimeout(() => setParticlesReady(true), 250);
+    });
+    return () => {
+      window.cancelAnimationFrame(frame);
+      const w = window as Window & { cancelIdleCallback?: (id: number) => void };
+      if (idle !== undefined) w.cancelIdleCallback?.(idle);
+      if (timer !== undefined) window.clearTimeout(timer);
+    };
+  }, [open, reducedMotion]);
 
   // Reset & run 0 -> durationSec timeline when opened (NEVER auto-dismisses at 100%)
   useEffect(() => {
@@ -81,6 +99,7 @@ export const CinematicIntroV24: React.FC<CinematicIntroV24Props> = ({
     setElapsedMs(0);
     startRef.current = performance.now();
     const totalMs = durationSec * 1000;
+    let lastPaint = 0;
 
     const tick = (now: number) => {
       if (document.hidden) {
@@ -88,7 +107,10 @@ export const CinematicIntroV24: React.FC<CinematicIntroV24Props> = ({
         return;
       }
       const next = Math.min(totalMs, now - startRef.current);
-      setElapsedMs(next);
+      if (next >= totalMs || now - lastPaint >= 33) {
+        lastPaint = now;
+        setElapsedMs(next);
+      }
       if (next < totalMs) {
         rafRef.current = window.requestAnimationFrame(tick);
       }
@@ -225,7 +247,7 @@ export const CinematicIntroV24: React.FC<CinematicIntroV24Props> = ({
       </svg>
 
       {/* Delicate pearly particles */}
-      {!reducedMotion && (
+      {!reducedMotion && particlesReady && (
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
           {Array.from({ length: particles }).map((_, i) => (
             <span
@@ -263,7 +285,7 @@ export const CinematicIntroV24: React.FC<CinematicIntroV24Props> = ({
         <div className="inline-flex items-center gap-2 rounded-full border border-burgundy/20 bg-white/75 px-3 py-1.5 text-[11px] font-mono text-burgundy backdrop-blur-md">
           <Sparkles className="h-3.5 w-3.5 text-[#C9A472]" />
           <span>{actLabel}</span>
-          <span className="text-muted">· {Math.round(progress * 100)}%</span>
+          <span className="inline-block w-[4.5ch] tabular-nums text-[#5D4655]">· {Math.round(progress * 100)}%</span>
         </div>
 
         <div className="flex items-center gap-2">

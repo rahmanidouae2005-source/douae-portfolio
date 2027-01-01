@@ -37,7 +37,6 @@ export const NavbarV23: React.FC<NavbarV23Props> = ({
         <a
           href="#chapter-01"
           className="flex items-center gap-2.5 group focus:outline-none focus-visible:ring-2 focus-visible:ring-burgundy rounded-lg"
-          aria-label="DR — Douae Rahmani — The Finance Edition"
         >
           <span className="w-8 h-8 rounded-full bg-burgundy text-pearl font-serif text-xs font-semibold flex items-center justify-center tracking-wider shadow-sm group-hover:scale-105 transition-transform">
             DR

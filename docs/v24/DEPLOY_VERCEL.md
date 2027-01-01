@@ -1,3 +1,9 @@
+# Déploiement production — v24.0.1
+
+- Branche : v24-ultra-interactive (tag v24.0.1), fusionnée dans main.
+- Vercel production : upload direct du build VERCEL=1 npm run build (base /) avec configuration statique.
+- GitHub Pages : build npm run build (base /douae-portfolio/), .nojekyll, branche gh-pages.
+
 # Instructions de déploiement Vercel (v24.0.0)
 
 - **Branche de travail :** `v24-ultra-interactive` (tag `v24.0.0`).

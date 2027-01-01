@@ -519,7 +519,7 @@ export const TouchProjectsV24: React.FC<TouchProjectsV24Props> = ({ lang }) => {
                           }
                         >
                           <div className="flex items-center gap-3 min-w-0">
-                            <span className={'font-mono text-[11px] ' + (active ? 'text-champagne' : 'text-burgundy')}>
+                            <span className={'font-mono text-[11px] ' + (active ? 'text-[#F5E6CE] font-semibold' : 'text-burgundy')}>
                               {layer.index}
                             </span>
                             <span className="text-xs font-medium truncate">

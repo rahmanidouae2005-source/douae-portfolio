@@ -119,7 +119,7 @@ export const ConnectTheDotsV24: React.FC<ConnectTheDotsV24Props> = ({ lang }) =>
                     }
                   >
                     <div className="flex items-center justify-between gap-2 text-[10px] font-mono uppercase tracking-wider mb-1">
-                      <span className={active ? 'text-champagne' : 'text-burgundy font-semibold'}>
+                      <span className={active ? 'text-[#F5E6CE] font-semibold' : 'text-burgundy font-semibold'}>
                         {domainLabel}
                       </span>
                       <span className={active ? 'text-ballet' : 'text-muted'}>

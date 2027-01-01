@@ -5,13 +5,19 @@ import { NavbarV23 } from './components/v23/NavbarV23';
 import { HeroV24 } from './components/v24/HeroV24';
 import { CinematicIntroV24, IntroEntryAction, hasSeenIntro } from './components/v24/CinematicIntroV24';
 import { TourMode } from './components/v24/GuidedTourModalV24';
-import { ConnectTheDotsV24 } from './components/v24/ConnectTheDotsV24';
 import { DeferredSection, DEFERRED_TARGETS } from './components/v23/DeferredSection';
-import { RecruiterMode } from './components/RecruiterMode';
-import { LocalAssistant } from './components/LocalAssistant';
 import { PortfolioStoreProvider, isAdminFeatureEnabled, usePortfolioStore } from './store/PortfolioStore';
 import { trackEvent } from './services/analytics';
 
+const ConnectTheDotsV24 = lazy(() =>
+  import('./components/v24/ConnectTheDotsV24').then((m) => ({ default: m.ConnectTheDotsV24 }))
+);
+const RecruiterMode = lazy(() =>
+  import('./components/RecruiterMode').then((m) => ({ default: m.RecruiterMode }))
+);
+const LocalAssistant = lazy(() =>
+  import('./components/LocalAssistant').then((m) => ({ default: m.LocalAssistant }))
+);
 const TouchProjectsV24 = lazy(() =>
   import('./components/v24/TouchProjectsV24').then((m) => ({ default: m.TouchProjectsV24 }))
 );
@@ -206,6 +212,7 @@ const PortfolioShell: React.FC = () => {
 
       {viewMode === 'recruiter' ? (
         <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+          <Suspense fallback={<SectionFallback />}>
           <RecruiterMode
             lang={lang}
             onExitRecruiter={() => setViewMode('immersive')}
@@ -214,6 +221,7 @@ const PortfolioShell: React.FC = () => {
               setTimeout(() => openProject(id), 120);
             }}
           />
+          </Suspense>
         </div>
       ) : (
         <main>
@@ -228,18 +236,22 @@ const PortfolioShell: React.FC = () => {
             onOpenJournal={() => setJournalOpen(true)}
             hasPublishedJournal={hasPublishedJournal}
           />
-          <ConnectTheDotsV24 lang={lang} />
-          <DeferredSection id="chapter-03" minHeight={1200}>
+          <DeferredSection id="chapter-02" minHeight={1100} paused={introOpen}>
+            <Suspense fallback={<div id="chapter-02" style={{ minHeight: 1100 }} />}>
+              <ConnectTheDotsV24 lang={lang} />
+            </Suspense>
+          </DeferredSection>
+          <DeferredSection id="chapter-03" minHeight={1200} paused={introOpen}>
             <Suspense fallback={<SectionFallback />}>
               <TouchProjectsV24 lang={lang} />
             </Suspense>
           </DeferredSection>
-          <DeferredSection id="chapter-04" minHeight={1050}>
+          <DeferredSection id="chapter-04" minHeight={1050} paused={introOpen}>
             <Suspense fallback={<SectionFallback label="Loading Build Your Financial World..." />}>
               <FinancialWorldV24 lang={lang} />
             </Suspense>
           </DeferredSection>
-          <DeferredSection minHeight={280}>
+          <DeferredSection minHeight={280} paused={introOpen}>
             <Suspense fallback={null}>
               <LetterToTheFutureV21
                 lang={lang}
@@ -252,7 +264,7 @@ const PortfolioShell: React.FC = () => {
         </main>
       )}
 
-      <DeferredSection id="contact" minHeight={700}>
+      <DeferredSection id="contact" minHeight={700} paused={introOpen}>
         <Suspense fallback={<SectionFallback />}>
           <FooterContact lang={lang} onOpenAssistant={() => setAssistantOpen(true)} />
         </Suspense>
@@ -272,6 +284,7 @@ const PortfolioShell: React.FC = () => {
         </div>
       )}
 
+      <Suspense fallback={null}>
       <LocalAssistant
         lang={lang}
         hidden={Boolean(paletteOpen || dynamicCvOpen || adminOpen || journalOpen || storyOpen)}
@@ -282,6 +295,7 @@ const PortfolioShell: React.FC = () => {
         onOpenDynamicCv={() => setDynamicCvOpen(true)}
         onOpenGalaxy={() => navigateTo('#chapter-04')}
       />
+      </Suspense>
 
       {storyOpen && (
         <Suspense fallback={null}>
