@@ -1,24 +1,23 @@
 import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react';
-import { ArrowUp } from 'lucide-react';
+import { ArrowUp, Newspaper } from 'lucide-react';
 import { Lang, Theme, ViewMode } from './data/types';
-import { NavbarV22 } from './components/v22/NavbarV22';
-import { useCreativeMotion } from './components/v22/CreativeMotionV22';
-import { HeroV22 } from './components/v22/HeroV22';
-import { ExpertiseV22 } from './components/v22/ExpertiseV22';
-import { SelectedWorkV22 } from './components/v22/SelectedWorkV22';
+import { NavbarV23 } from './components/v23/NavbarV23';
+import { HeroV23 } from './components/v23/HeroV23';
+import { ExpertiseV23 } from './components/v23/ExpertiseV23';
+import { FinancialXRayV23 } from './components/v23/FinancialXRayV23';
 import { RecruiterMode } from './components/RecruiterMode';
 import { LocalAssistant } from './components/LocalAssistant';
-import { PortfolioStoreProvider, isAdminFeatureEnabled } from './store/PortfolioStore';
+import { PortfolioStoreProvider, isAdminFeatureEnabled, usePortfolioStore } from './store/PortfolioStore';
 import { trackEvent } from './services/analytics';
 
-const FinancialExperienceV22 = lazy(() =>
-  import('./components/v22/FinancialExperienceV22').then((m) => ({ default: m.FinancialExperienceV22 }))
+const OneDecisionV23 = lazy(() =>
+  import('./components/v23/OneDecisionV23').then((m) => ({ default: m.OneDecisionV23 }))
+);
+const FinancialTimesModalV23 = lazy(() =>
+  import('./components/v23/FinancialTimesModalV23').then((m) => ({ default: m.FinancialTimesModalV23 }))
 );
 const LetterToTheFutureV21 = lazy(() =>
   import('./components/v21/LetterAndStoryV21').then((m) => ({ default: m.LetterToTheFutureV21 }))
-);
-const StoryInMotionV21 = lazy(() =>
-  import('./components/v21/LetterAndStoryV21').then((m) => ({ default: m.StoryInMotionV21 }))
 );
 const FooterContact = lazy(() =>
   import('./components/FooterContact').then((m) => ({ default: m.FooterContact }))
@@ -34,23 +33,23 @@ const AdminStudio = lazy(() =>
 );
 
 const SectionFallback: React.FC<{ label?: string }> = ({ label }) => (
-  <div className="flex min-h-[180px] items-center justify-center font-mono text-xs text-[#5C243E] dark:text-[#C9A87C]">
+  <div className="flex min-h-[160px] items-center justify-center font-mono text-xs text-burgundy">
     {label ?? 'Loading...'}
   </div>
 );
 
 const PortfolioShell: React.FC = () => {
+  const { publishedJournal } = usePortfolioStore();
   const [lang, setLang] = useState<Lang>('fr');
   const [theme, setTheme] = useState<Theme>('ballet');
   const [viewMode, setViewMode] = useState<ViewMode>('immersive');
-  const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
+  const [activeSection, setActiveSection] = useState<string>('chapter-01');
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [assistantOpen, setAssistantOpen] = useState(false);
   const [dynamicCvOpen, setDynamicCvOpen] = useState(false);
-  const [storyOpen, setStoryOpen] = useState(false);
+  const [journalOpen, setJournalOpen] = useState(false);
   const [adminOpen, setAdminOpen] = useState(false);
   const [showBackTop, setShowBackTop] = useState(false);
-  const { scrollProgress, scrolled } = useCreativeMotion();
 
   useEffect(() => {
     const root = document.documentElement;
@@ -60,7 +59,16 @@ const PortfolioShell: React.FC = () => {
   }, [theme]);
 
   useEffect(() => {
-    const onScroll = () => setShowBackTop(window.scrollY > 560);
+    const onScroll = () => {
+      setShowBackTop(window.scrollY > 560);
+      const ids = ['chapter-01', 'chapter-02', 'chapter-03', 'chapter-04', 'contact'];
+      let current = 'chapter-01';
+      for (const id of ids) {
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top <= 160) current = id;
+      }
+      setActiveSection(current);
+    };
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
@@ -98,28 +106,27 @@ const PortfolioShell: React.FC = () => {
   }, []);
 
   const openProject = useCallback((id: string) => {
-    setSelectedProjectId(id);
     trackEvent('project_view', id);
     const el = document.getElementById('chapter-03');
     if (el) el.scrollIntoView({ behavior: 'smooth' });
   }, []);
 
+  const cycleTheme = useCallback(() => {
+    setTheme((t) => (t === 'ballet' ? 'burgundy' : t === 'burgundy' ? 'midnight' : 'ballet'));
+  }, []);
+
+  const hasPublishedJournal = publishedJournal.length > 0;
+
   return (
-    <div className="min-h-screen bg-[#FCF7FA] text-[#241A25] transition-colors dark:bg-[#241A25] dark:text-[#FCF7FA]">
-      <NavbarV22
+    <div className="min-h-screen bg-pearl text-ink transition-colors">
+      <NavbarV23
         lang={lang}
-        setLang={setLang}
         theme={theme}
-        onSelectTheme={setTheme}
-        viewMode={viewMode}
-        setViewMode={setViewMode}
-        onOpenDynamicCv={() => setDynamicCvOpen(true)}
-        onOpenStory={() => setStoryOpen(true)}
-        onOpenAssistant={() => setAssistantOpen(true)}
-        onOpenPalette={() => setPaletteOpen(true)}
-        onNavigate={navigateTo}
-        scrollProgress={scrollProgress}
-        scrolled={scrolled}
+        activeSection={activeSection}
+        onToggleLang={() => setLang((l) => (l === 'fr' ? 'en' : 'fr'))}
+        onCycleTheme={cycleTheme}
+        onOpenRecruiter={() => setViewMode((m) => (m === 'recruiter' ? 'immersive' : 'recruiter'))}
+        onOpenCv={() => setDynamicCvOpen(true)}
       />
 
       {viewMode === 'recruiter' ? (
@@ -135,22 +142,16 @@ const PortfolioShell: React.FC = () => {
         </main>
       ) : (
         <main>
-          <HeroV22
+          <HeroV23
             lang={lang}
-            onDiscoverWork={() => navigateTo('#chapter-03')}
-            onExploreExperience={() => navigateTo('#chapter-04')}
-            onOpenDynamicCv={() => setDynamicCvOpen(true)}
-            onOpenRecruiter={() => setViewMode('recruiter')}
-            onOpenStory={() => setStoryOpen(true)}
+            onOpenCv={() => setDynamicCvOpen(true)}
+            onOpenJournal={() => setJournalOpen(true)}
+            hasPublishedJournal={hasPublishedJournal}
           />
-          <ExpertiseV22 lang={lang} onSelectProject={openProject} />
-          <SelectedWorkV22
-            lang={lang}
-            externalProjectId={selectedProjectId}
-            onClearExternalProject={() => setSelectedProjectId(null)}
-          />
-          <Suspense fallback={<SectionFallback label="Loading DR Financial Terminal & Experience..." />}>
-            <FinancialExperienceV22 lang={lang} onSelectProject={openProject} />
+          <ExpertiseV23 lang={lang} />
+          <FinancialXRayV23 lang={lang} />
+          <Suspense fallback={<SectionFallback label="Loading One Decision Changes Everything..." />}>
+            <OneDecisionV23 lang={lang} />
           </Suspense>
           <Suspense fallback={null}>
             <LetterToTheFutureV21
@@ -167,9 +168,23 @@ const PortfolioShell: React.FC = () => {
         <FooterContact lang={lang} onOpenAssistant={() => setAssistantOpen(true)} />
       </Suspense>
 
+      {hasPublishedJournal && (
+        <div className="bg-ivory border-t border-line/70 py-3 text-center">
+          <button
+            type="button"
+            onClick={() => setJournalOpen(true)}
+            className="inline-flex items-center gap-2 text-xs text-muted hover:text-burgundy transition-colors"
+          >
+            <Newspaper className="w-3.5 h-3.5 text-champagne" />
+            <span className="font-serif italic text-sm text-ink">The DR Financial Times</span>
+            <span>· {lang === 'fr' ? 'Consulter les brèves vérifiées' : 'Read verified briefs'}</span>
+          </button>
+        </div>
+      )}
+
       <LocalAssistant
         lang={lang}
-        hidden={Boolean(selectedProjectId || paletteOpen || dynamicCvOpen || adminOpen || storyOpen)}
+        hidden={Boolean(paletteOpen || dynamicCvOpen || adminOpen || journalOpen)}
         externalOpen={assistantOpen}
         onExternalOpenChange={setAssistantOpen}
         onNavigate={navigateTo}
@@ -178,14 +193,9 @@ const PortfolioShell: React.FC = () => {
         onOpenGalaxy={() => navigateTo('#chapter-04')}
       />
 
-      {storyOpen && (
+      {journalOpen && (
         <Suspense fallback={null}>
-          <StoryInMotionV21
-            open={storyOpen}
-            onClose={() => setStoryOpen(false)}
-            lang={lang}
-            onJumpToChapter={navigateTo}
-          />
+          <FinancialTimesModalV23 open={journalOpen} lang={lang} onClose={() => setJournalOpen(false)} />
         </Suspense>
       )}
 
@@ -202,13 +212,13 @@ const PortfolioShell: React.FC = () => {
             onSelectTheme={setTheme}
             onToggleLang={() => setLang((l) => (l === 'fr' ? 'en' : 'fr'))}
             onToggleViewMode={() => setViewMode((m) => (m === 'recruiter' ? 'immersive' : 'recruiter'))}
-            onOpenJourney={() => navigateTo('#chapter-01')}
-            onOpenPassport={() => setStoryOpen(true)}
+            onOpenJourney={() => navigateTo('#chapter-02')}
+            onOpenPassport={() => setJournalOpen(true)}
             onOpenLive={() => navigateTo('#chapter-04')}
             onOpenTerminal={() => navigateTo('#chapter-04')}
-            onOpenVault={() => navigateTo('#chapter-03')}
-            onOpenXp={() => navigateTo('#chapter-04')}
-            onOpenQuest={() => setStoryOpen(true)}
+            onOpenVault={() => setDynamicCvOpen(true)}
+            onOpenXp={() => navigateTo('#chapter-03')}
+            onOpenQuest={() => navigateTo('#chapter-04')}
           />
         </Suspense>
       )}
@@ -219,7 +229,7 @@ const PortfolioShell: React.FC = () => {
         </Suspense>
       )}
 
-      {adminOpen && isAdminFeatureEnabled && (
+      {isAdminFeatureEnabled && adminOpen && (
         <Suspense fallback={null}>
           <AdminStudio
             open={adminOpen}
@@ -235,10 +245,10 @@ const PortfolioShell: React.FC = () => {
         <button
           type="button"
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-          aria-label="Back to top"
-          className="fixed bottom-20 right-5 z-30 rounded-full border border-[#B76E91]/60 bg-[#FCF7FA] p-2.5 text-[#5C243E] shadow-md transition hover:bg-[#F5DCE7] dark:border-white/15 dark:bg-[#241A25] dark:text-[#C9A87C]"
+          aria-label={lang === 'fr' ? 'Retour en haut' : 'Back to top'}
+          className="fixed bottom-6 left-6 z-30 flex h-10 w-10 items-center justify-center rounded-full border border-burgundy/30 bg-white/90 text-burgundy shadow-md backdrop-blur-md hover:bg-burgundy hover:text-pearl transition-colors"
         >
-          <ArrowUp className="h-4 w-4" aria-hidden="true" />
+          <ArrowUp className="h-4 w-4" />
         </button>
       )}
     </div>

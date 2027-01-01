@@ -1,22 +1,26 @@
-# DR — Douae Rahmani · Financial Intelligence, Beautifully Engineered (v22.2.1)
+# Douae Rahmani — The Finance Edition (`v23.0.0`)
 
-> **DOUAE RAHMANI — FINANCIAL INTELLIGENCE, BEAUTIFULLY ENGINEERED.**
-> *From numbers to insights. From insights to decisions.*
+> **Signature :** *Intelligence, elegantly engineered.*
 
-Portfolio digital interactif conçu pour **Douae Rahmani**, élève-ingénieure en 5e année de Génie Financier (Option Actuariat & Finance, EMSI Tanger), **3e place au Forum Assur’Carrière 2026 (FMA · Prix Atlantic Re)**, disponible pour un **stage PFE de 4 mois dès le 1er février 2027**.
+Portfolio professionnel bilingue (FR / EN) de **Douae Rahmani**, élève-ingénieure en 5e année de Génie Financier (option Actuariat & Finance) à l’EMSI Tanger — 3e place au Forum Assur’Carrière 2026 (FMA · Prix Atlantic Re).
 
-## Architecture en 5 Chapitres
-1. **01 — ABOUT ME (#chapter-01)** : Portrait authentique grand format, signature DR animée, distinction Assur’Carrière 2026, accès direct CV & Synthèse Recruteur 30 s.
-2. **02 — EXPERTISE (#chapter-02)** : *Financial Expertise Map* en 6 familles (outils ordonnés Python, R, Excel, SPSS, Sage, SIMPL — zéro pourcentage), méthodologie interactive en 6 étapes (*UNDERSTAND → DECIDE*), et timeline d’activité professionnelle.
-3. **03 — SELECTED WORK (#chapter-03)** : 3 études majeures en style Keynote avec comparateur visuel Avant/Après, pipelines méthodologiques et études de cas techniques complètes en 12 parties + galerie secondaire filtrable.
-4. **04 — FINANCIAL EXPERIENCE (#chapter-04)** : **DR Financial Terminal** (mode pro à 6 modules) + **The DR Financial Experience** (Butterfly Effect, Market City 3D/2D, Market in 90s, Financial Time Machine, Financial Mystery).
-5. **05 — CONTACT (#contact)** : *A Letter to the Future* (validée par Douae) + enveloppe Web3Forms scellée (honeypot + cooldown).
+## État des versions déployées
+| Environnement | Branche / Tag | Version | Statut |
+| --- | --- | --- | --- |
+| **Production** | `main` (backup `v21-prod-backup`) | `v21.0.1` | En ligne (intouchée) |
+| **Preview précédente** | `v22-beautifully-engineered` | `v22.2.1` | Archivée |
+| **Preview active (code prêt)** | `v23-finance-edition` (tag `v23.0.0`) | `v23.0.0` | Build vérifié · en attente de validation du déploiement Preview |
+
+## Les 3 innovations signature (v23.0.0)
+1. **The Financial X-Ray** : dissection interactive en 8 couches spatiales CSS 3D (+ fallback 2D/mobile) pour les 3 projets majeurs, avec mention honnête *« Non documenté publiquement »* en l'absence d'artefact public.
+2. **One Decision Changes Everything** : expérience macro-portefeuille unifiée (propagation 4 étages, Baseline vs Stressé, Mode Expert, Défi Audit 1 clic) — simulation pédagogique documentée et testée.
+3. **The DR Financial Times** : brèves factuelles vérifiées alimentées depuis Admin Studio (et prêtes pour Supabase RLS via `supabase/004_journal_and_xray.sql`), masquées automatiquement si aucune brève n'est publiée.
 
 ## Commandes
-- npm install
-- npm test (52 tests unitaires)
-- npm run dev
-- VERCEL=1 npm run build
+```bash
+npm install
+npm test                    # 56 / 56 tests unitaires & calculs financiers
+VERCEL=1 npm run build      # Build de production (base "/")
+```
 
-## Documentation v22
-Consultez docs/v22/ : BENCHMARK.md, DECISIONS.md, ARCHITECTURE.md, DESIGN_SYSTEM.md, INNOVATIONS.md, TESTS.md, BEFORE_AFTER.md, CHANGELOG.md, DEPLOY_VERCEL.md, LIMITATIONS.md.
+Documentation complète dans `docs/v23/` (`BENCHMARK.md`, `KEEP.md`, `REMOVE.md`, `IMPROVEMENTS.md`, `TESTS.md`, `BEFORE_AFTER.md`, `CHANGELOG.md`, `DEPLOY_VERCEL.md`).

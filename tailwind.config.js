@@ -6,23 +6,28 @@ export default {
     extend: {
       fontFamily: {
         display: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+        serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
         sans: ['"DM Sans"', 'system-ui', 'sans-serif'],
         mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
       },
       colors: {
         // DR — THE PINK INTELLIGENCE EMPIRE Core Palette
-        pearl: '#FFF0F5',
-        ivory: '#FFFAF7',
-        ballet: '#F5C2D7',
-        sigpink: '#E88DB2',
-        dusty: '#E88DB2',
+        pearl: '#FCF7FA',
+        ivory: '#FAF6F0',
+        ballet: '#F5DCE7',
+        sigpink: '#B76E91',
+        dusty: '#DCA5B5',
         deeprose: '#A7436B',
-        rosegold: '#A7436B',
-        burgundy: '#702343',
-        champagne: '#D9B78C',
-        plum: '#291827',
+        rosegold: '#B76E91',
+        burgundy: '#702D4B',
+        champagne: '#C9A87C',
+        plum: '#241A25',
+        ink: '#241A25',
+        muted: '#5D4655',
+        line: 'rgba(112, 45, 75, 0.16)',
         // Deep Feminine Luxury Midnight Plum scale
         midnight: {
+          DEFAULT: '#241A25',
           950: '#160B15',
           900: '#211120',
           800: '#291827',

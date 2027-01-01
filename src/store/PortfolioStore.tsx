@@ -20,6 +20,7 @@ import {
   TimelineStep,
 } from '../data/types';
 import { getSupabaseClientAsync, isSupabaseConfigured } from '../services/supabaseClient';
+import { createDefaultJournalEntries, JournalEntry, XRayOverrides } from '../engines/v23Engines';
 
 export const isAdminFeatureEnabled = import.meta.env.DEV || isSupabaseConfigured;
 
@@ -51,12 +52,15 @@ export interface ManagedProfile {
   updatedAt: string;
 }
 
+export type ManagedJournalEntry = JournalEntry;
+
 export interface ManagedProject extends CaseStudy {
   status: ContentStatus;
   displayOrder: number;
   githubUrl?: string;
   demoUrl?: string;
   mediaUrl?: string;
+  xrayOverrides?: XRayOverrides;
   updatedAt: string;
 }
 
@@ -171,6 +175,7 @@ export interface PortfolioDataState {
   timeline: ManagedTimelineStep[];
   achievements: ManagedAchievement[];
   publications: ManagedPublication[];
+  journal: ManagedJournalEntry[];
   missionProjects: MissionProjectLink[];
   siteSettings: SiteSettings;
   versions: ContentVersionEntry[];
@@ -283,6 +288,7 @@ export function createSeedData(): PortfolioDataState {
       },
     ],
     publications: [],
+    journal: createDefaultJournalEntries(now),
     missionProjects: [
       {
         missionId: 'mission-1',
@@ -316,16 +322,16 @@ export function createSeedData(): PortfolioDataState {
       customAccentHex: '',
       enableAnimations: true,
       heroTitle: {
-        fr: 'DOUAE RAHMANI — FINANCIAL INTELLIGENCE, BEAUTIFULLY ENGINEERED.',
-        en: 'DOUAE RAHMANI — FINANCIAL INTELLIGENCE, BEAUTIFULLY ENGINEERED.',
+        fr: 'DOUAE RAHMANI — THE FINANCE EDITION.',
+        en: 'DOUAE RAHMANI — THE FINANCE EDITION.',
       },
       heroSlogan: {
-        fr: 'From numbers to insights. From insights to decisions.',
-        en: 'From numbers to insights. From insights to decisions.',
+        fr: 'Intelligence, elegantly engineered.',
+        en: 'Intelligence, elegantly engineered.',
       },
       heroSignaturePhrase: {
-        fr: 'From numbers to insights. From insights to decisions.',
-        en: 'From numbers to insights. From insights to decisions.',
+        fr: 'Intelligence, elegantly engineered.',
+        en: 'Intelligence, elegantly engineered.',
       },
       letterToFuture: {
         fr: "Je suis Douae Rahmani, élève-ingénieure en 5e année de Génie Financier, option Actuariat et Finance, à l'EMSI Tanger. Formée aux mathématiques actuarielles, à l'assurance vie et non-vie, à la gestion des risques et à l'analyse financière, je transforme les données en modèles rigoureux et en recommandations opérationnelles. La finance est mon socle. La donnée est mon langage. La technologie est mon terrain d’expression.",
@@ -381,6 +387,7 @@ function loadLocalData(): PortfolioDataState {
       timeline: Array.isArray(parsed.timeline) ? parsed.timeline : seed.timeline,
       achievements: Array.isArray(parsed.achievements) ? parsed.achievements : seed.achievements,
       publications: Array.isArray(parsed.publications) ? parsed.publications : seed.publications,
+      journal: Array.isArray(parsed.journal) && parsed.journal.length > 0 ? parsed.journal : seed.journal,
       missionProjects: Array.isArray(parsed.missionProjects) ? parsed.missionProjects : seed.missionProjects,
       siteSettings: { ...seed.siteSettings, ...(parsed.siteSettings || {}) },
       versions: Array.isArray(parsed.versions) ? parsed.versions : seed.versions,
@@ -398,6 +405,7 @@ export interface PortfolioStoreContextValue {
   publishedTimeline: ManagedTimelineStep[];
   publishedAchievements: ManagedAchievement[];
   publishedPublications: ManagedPublication[];
+  publishedJournal: ManagedJournalEntry[];
   syncMode: 'supabase' | 'local';
   connectionStatus: 'connected' | 'reconnecting' | 'offline';
   lastSyncNotice: string | null;
@@ -419,6 +427,8 @@ export interface PortfolioStoreContextValue {
   deleteTimelineStep: (id: string) => Promise<MutationResult>;
   upsertAchievement: (ach: ManagedAchievement) => Promise<MutationResult>;
   deleteAchievement: (id: string) => Promise<MutationResult>;
+  upsertJournalEntry: (entry: ManagedJournalEntry) => Promise<MutationResult>;
+  deleteJournalEntry: (id: string) => Promise<MutationResult>;
   updateMissionProjects: (missionId: string, projectIds: string[]) => Promise<MutationResult>;
   updateSiteSettings: (patch: Partial<SiteSettings>) => Promise<MutationResult>;
   reorderProjects: (id: string, direction: 'up' | 'down') => Promise<MutationResult>;
@@ -665,6 +675,10 @@ export const PortfolioStoreProvider: React.FC<{ children: React.ReactNode }> = (
       .on('postgres_changes', { event: '*', schema: 'public', table: 'skills' }, () => {
         void fetchFromSupabase();
         notifySync('Compétences synchronisées via Supabase Realtime');
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'journal_entries' }, () => {
+        void fetchFromSupabase();
+        notifySync('DR Financial Times synchronisé via Supabase Realtime');
       })
       .subscribe((status) => {
         if (status === 'SUBSCRIBED') setConnectionStatus('connected');
@@ -1398,9 +1412,86 @@ export const PortfolioStoreProvider: React.FC<{ children: React.ReactNode }> = (
     () => data.achievements.filter((a) => a.status === 'published').sort((a, b) => a.displayOrder - b.displayOrder),
     [data.achievements]
   );
+  const upsertJournalEntry = useCallback(
+    async (entry: ManagedJournalEntry): Promise<MutationResult> => {
+      const guard = requireAdmin();
+      if (guard) return guard;
+      const exists = data.journal.some((j) => j.id === entry.id);
+      const stamped: ManagedJournalEntry = { ...entry, updatedAt: new Date().toISOString() };
+      const journal = exists
+        ? data.journal.map((j) => (j.id === entry.id ? stamped : j))
+        : [stamped, ...data.journal];
+      const sb = await getSupabaseClientAsync();
+      if (sb) {
+        const { error } = await sb.from('journal_entries').upsert({
+          id: stamped.id,
+          category: stamped.category,
+          date_label: stamped.date,
+          title_fr: stamped.title.fr,
+          title_en: stamped.title.en,
+          summary_fr: stamped.summary.fr,
+          summary_en: stamped.summary.en,
+          source_fr: stamped.source.fr,
+          source_en: stamped.source.en,
+          status: stamped.status,
+          updated_at: stamped.updatedAt,
+        });
+        if (error) return { ok: false, error: error.message };
+      }
+      const next: PortfolioDataState = {
+        ...data,
+        journal,
+        versions: appendVersion(
+          data,
+          'journal',
+          stamped.id,
+          exists ? 'update' : 'create',
+          (exists ? 'Modification' : 'Ajout') + ' brève DR Financial Times : ' + stamped.title.fr
+        ),
+      };
+      persistAndBroadcast(next, 'DR Financial Times mis à jour');
+      return { ok: true };
+    },
+    [appendVersion, data, persistAndBroadcast, requireAdmin]
+  );
+
+  const deleteJournalEntry = useCallback(
+    async (id: string): Promise<MutationResult> => {
+      const guard = requireAdmin();
+      if (guard) return guard;
+      const target = data.journal.find((j) => j.id === id);
+      const sb = await getSupabaseClientAsync();
+      if (sb) {
+        const { error } = await sb.from('journal_entries').delete().eq('id', id);
+        if (error) return { ok: false, error: error.message };
+      }
+      const next: PortfolioDataState = {
+        ...data,
+        journal: data.journal.filter((j) => j.id !== id),
+        versions: appendVersion(
+          data,
+          'journal',
+          id,
+          'delete',
+          'Suppression brève DR Financial Times : ' + (target?.title.fr || id)
+        ),
+      };
+      persistAndBroadcast(next, 'Brève supprimée du DR Financial Times');
+      return { ok: true };
+    },
+    [appendVersion, data, persistAndBroadcast, requireAdmin]
+  );
+
   const publishedPublications = useMemo(
     () => data.publications.filter((p) => p.status === 'published').sort((a, b) => a.displayOrder - b.displayOrder),
     [data.publications]
+  );
+  const publishedJournal = useMemo(
+    () =>
+      (data.journal || [])
+        .filter((j) => j.status === 'published')
+        .sort((a, b) => b.date.localeCompare(a.date)),
+    [data.journal]
   );
 
   const value: PortfolioStoreContextValue = {
@@ -1411,6 +1502,7 @@ export const PortfolioStoreProvider: React.FC<{ children: React.ReactNode }> = (
     publishedTimeline,
     publishedAchievements,
     publishedPublications,
+    publishedJournal,
     syncMode,
     connectionStatus,
     lastSyncNotice,
@@ -1432,6 +1524,8 @@ export const PortfolioStoreProvider: React.FC<{ children: React.ReactNode }> = (
     deleteTimelineStep,
     upsertAchievement,
     deleteAchievement,
+    upsertJournalEntry,
+    deleteJournalEntry,
     updateMissionProjects,
     updateSiteSettings,
     reorderProjects,
