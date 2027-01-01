@@ -191,7 +191,7 @@ export const OneDecisionV23: React.FC<OneDecisionV23Props> = ({ lang }) => {
                   className="rounded-2xl border border-line bg-gradient-to-b from-ivory/80 to-white p-4 space-y-2"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="font-mono text-[10px] text-champagne font-semibold">
+                    <span className="font-mono text-[10px] text-burgundy font-semibold">
                       STAGE 0{i + 1}
                     </span>
                     <span className="font-mono text-xs font-semibold px-2 py-0.5 rounded-full bg-ballet/40 text-burgundy border border-burgundy/15">

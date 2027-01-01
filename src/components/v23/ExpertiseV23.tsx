@@ -42,7 +42,7 @@ export const ExpertiseV23: React.FC<ExpertiseV23Props> = ({ lang }) => {
                 className="py-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start"
               >
                 <div className="lg:col-span-4 space-y-2">
-                  <span className="font-mono text-xs text-champagne font-semibold">
+                  <span className="font-mono text-xs text-burgundy font-semibold">
                     {group.index} / 03
                   </span>
                   <h3 className="font-serif text-2xl text-ink">

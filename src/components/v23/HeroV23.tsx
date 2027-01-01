@@ -207,12 +207,13 @@ export const HeroV23: React.FC<HeroV23Props> = ({
             />
 
             <picture className="relative block z-10">
-              <source srcSet={`${import.meta.env.BASE_URL}portrait-douae-cutout.webp`} type="image/webp" />
+              <source srcSet={`${import.meta.env.BASE_URL}portrait-douae-cutout-v23.avif`} type="image/avif" />
+              <source srcSet={`${import.meta.env.BASE_URL}portrait-douae-cutout-v23.webp`} type="image/webp" />
               <img
                 src={`${import.meta.env.BASE_URL}portrait-douae-cutout.png`}
                 alt="Douae Rahmani — Élève-ingénieure en Génie Financier, Actuariat et Finance"
-                width={430}
-                height={520}
+                width={520}
+                height={640}
                 fetchPriority="high"
                 className="relative z-10 w-full h-auto object-contain select-none"
                 style={{

@@ -37,7 +37,7 @@ export const NavbarV23: React.FC<NavbarV23Props> = ({
         <a
           href="#chapter-01"
           className="flex items-center gap-2.5 group focus:outline-none focus-visible:ring-2 focus-visible:ring-burgundy rounded-lg"
-          aria-label="Douae Rahmani — The Finance Edition"
+          aria-label="DR — Douae Rahmani — The Finance Edition"
         >
           <span className="w-8 h-8 rounded-full bg-burgundy text-pearl font-serif text-xs font-semibold flex items-center justify-center tracking-wider shadow-sm group-hover:scale-105 transition-transform">
             DR
@@ -91,7 +91,7 @@ export const NavbarV23: React.FC<NavbarV23Props> = ({
             type="button"
             onClick={onToggleLang}
             className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[11px] font-mono border border-line bg-white/75 text-ink hover:border-burgundy/40 transition-colors"
-            aria-label={lang === 'fr' ? 'Switch to English' : 'Passer en français'}
+            aria-label={lang === 'fr' ? 'FR — Switch to English' : 'EN — Passer en français'}
           >
             <Globe className="w-3 h-3 text-burgundy" />
             <span>{lang.toUpperCase()}</span>

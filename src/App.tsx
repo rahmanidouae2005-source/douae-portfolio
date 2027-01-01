@@ -4,12 +4,15 @@ import { Lang, Theme, ViewMode } from './data/types';
 import { NavbarV23 } from './components/v23/NavbarV23';
 import { HeroV23 } from './components/v23/HeroV23';
 import { ExpertiseV23 } from './components/v23/ExpertiseV23';
-import { FinancialXRayV23 } from './components/v23/FinancialXRayV23';
+import { DeferredSection, DEFERRED_TARGETS } from './components/v23/DeferredSection';
 import { RecruiterMode } from './components/RecruiterMode';
 import { LocalAssistant } from './components/LocalAssistant';
 import { PortfolioStoreProvider, isAdminFeatureEnabled, usePortfolioStore } from './store/PortfolioStore';
 import { trackEvent } from './services/analytics';
 
+const FinancialXRayV23 = lazy(() =>
+  import('./components/v23/FinancialXRayV23').then((m) => ({ default: m.FinancialXRayV23 }))
+);
 const OneDecisionV23 = lazy(() =>
   import('./components/v23/OneDecisionV23').then((m) => ({ default: m.OneDecisionV23 }))
 );
@@ -33,7 +36,7 @@ const AdminStudio = lazy(() =>
 );
 
 const SectionFallback: React.FC<{ label?: string }> = ({ label }) => (
-  <div className="flex min-h-[160px] items-center justify-center font-mono text-xs text-burgundy">
+  <div data-loading-deferred="true" className="flex min-h-[160px] items-center justify-center font-mono text-xs text-burgundy">
     {label ?? 'Loading...'}
   </div>
 );
@@ -101,9 +104,51 @@ const PortfolioShell: React.FC = () => {
 
   const navigateTo = useCallback((hash: string) => {
     const id = hash.replace(/^#/, '');
+    const behavior: ScrollBehavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+    if (DEFERRED_TARGETS.includes(id)) {
+      window.dispatchEvent(new Event('dr-load-deferred'));
+      const start = performance.now();
+      let stable = 0;
+      const seek = () => {
+        const el = document.getElementById(id);
+        const ready = el && !el.hasAttribute('data-deferred-placeholder') &&
+          !document.querySelector('[data-deferred-pending], [data-loading-deferred]');
+        stable = ready ? stable + 1 : 0;
+        if (stable >= 3 && el) {
+          el.scrollIntoView({ behavior });
+          return;
+        }
+        if (performance.now() - start < 5000) window.setTimeout(seek, 60);
+        else if (el) el.scrollIntoView({ behavior });
+      };
+      window.setTimeout(seek, 60);
+      return;
+    }
     const el = document.getElementById(id);
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
+    if (el) el.scrollIntoView({ behavior });
   }, []);
+
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const link = (e.target as Element | null)?.closest?.('a[href^="#"]');
+      const hash = link?.getAttribute('href');
+      if (hash && DEFERRED_TARGETS.includes(hash.slice(1))) {
+        e.preventDefault();
+        window.history.pushState(null, '', hash);
+        navigateTo(hash);
+      }
+    };
+    document.addEventListener('click', onClick);
+    const initial = window.location.hash;
+    const timer = DEFERRED_TARGETS.includes(initial.slice(1))
+      ? window.setTimeout(() => navigateTo(initial), 100)
+      : undefined;
+    return () => {
+      document.removeEventListener('click', onClick);
+      if (timer !== undefined) window.clearTimeout(timer);
+    };
+  }, [navigateTo]);
 
   const openProject = useCallback((id: string) => {
     trackEvent('project_view', id);
@@ -149,10 +194,17 @@ const PortfolioShell: React.FC = () => {
             hasPublishedJournal={hasPublishedJournal}
           />
           <ExpertiseV23 lang={lang} />
-          <FinancialXRayV23 lang={lang} />
-          <Suspense fallback={<SectionFallback label="Loading One Decision Changes Everything..." />}>
-            <OneDecisionV23 lang={lang} />
-          </Suspense>
+          <DeferredSection id="chapter-03" minHeight={1400}>
+            <Suspense fallback={<SectionFallback />}>
+              <FinancialXRayV23 lang={lang} />
+            </Suspense>
+          </DeferredSection>
+          <DeferredSection id="chapter-04" minHeight={1000}>
+            <Suspense fallback={<SectionFallback label="Loading One Decision Changes Everything..." />}>
+              <OneDecisionV23 lang={lang} />
+            </Suspense>
+          </DeferredSection>
+          <DeferredSection minHeight={300}>
           <Suspense fallback={null}>
             <LetterToTheFutureV21
               lang={lang}
@@ -161,12 +213,15 @@ const PortfolioShell: React.FC = () => {
               onConnect={() => navigateTo('#contact')}
             />
           </Suspense>
+          </DeferredSection>
         </main>
       )}
 
-      <Suspense fallback={<SectionFallback />}>
-        <FooterContact lang={lang} onOpenAssistant={() => setAssistantOpen(true)} />
-      </Suspense>
+      <DeferredSection id="contact" minHeight={700}>
+        <Suspense fallback={<SectionFallback />}>
+          <FooterContact lang={lang} onOpenAssistant={() => setAssistantOpen(true)} />
+        </Suspense>
+      </DeferredSection>
 
       {hasPublishedJournal && (
         <div className="bg-ivory border-t border-line/70 py-3 text-center">
