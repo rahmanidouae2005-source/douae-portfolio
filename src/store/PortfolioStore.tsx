@@ -178,7 +178,7 @@ export interface MutationResult {
 }
 
 const STORAGE_KEY = 'dr-portfolio-store-v5';
-const CHANNEL_NAME = 'douae-digital-twin-sync';
+const CHANNEL_NAME = 'dr-financial-galaxy-sync';
 const ADMIN_SESSION_KEY = 'dr-admin-local-session-v5';
 
 export function createSeedData(): PortfolioDataState {

@@ -28,6 +28,9 @@ const ProjectIntelligenceCenter = lazy(() =>
 const IpoScrollStory = lazy(() =>
   import('./components/IpoScrollStory').then((m) => ({ default: m.IpoScrollStory }))
 );
+const FinancialGalaxySection = lazy(() =>
+  import('./components/FinancialGalaxySection').then((m) => ({ default: m.FinancialGalaxySection }))
+);
 const FinancialExchange = lazy(() =>
   import('./components/FinancialExchange').then((m) => ({ default: m.FinancialExchange }))
 );
@@ -260,7 +263,7 @@ function AppInner() {
           <Hero
             lang={lang}
             onOpenRecruiter={() => setViewMode('recruiter')}
-            onOpenOffice={() => navigateTo('#exchange')}
+            onOpenGalaxy={() => navigateTo('#galaxy')}
           />
 
           <DouaeTicker lang={lang} />
@@ -286,7 +289,16 @@ function AppInner() {
             <IpoScrollStory lang={lang} onSelectProject={(id) => openProject(id)} />
           </Suspense>
 
-          {/* 4. FINANCIAL EXCHANGE — THE PINK STOCK EXCHANGE & TRADING DAY */}
+          {/* 4A. DR — THE FINANCIAL GALAXY (LAZY-LOADED 3D + 2D FALLBACK) */}
+          <Suspense fallback={<SectionFallback label={lang === 'fr' ? 'Préparation de DR Financial Galaxy...' : 'Preparing DR Financial Galaxy...'} />}>
+            <FinancialGalaxySection
+              lang={lang}
+              onSelectProject={(id) => openProject(id)}
+              onOpenDynamicCv={() => setDynamicCvOpen(true)}
+            />
+          </Suspense>
+
+          {/* 4B. DR SPATIAL EXCHANGE & TRADING DAY */}
           <Suspense fallback={<SectionFallback label={lang === 'fr' ? 'Ouverture de DR Financial Exchange...' : 'Opening DR Financial Exchange...'} />}>
             <FinancialExchange lang={lang} onSelectProject={(id) => openProject(id)} />
           </Suspense>
@@ -388,7 +400,7 @@ function AppInner() {
         onNavigate={navigateTo}
         onSelectProject={(id) => openProject(id)}
         onOpenDynamicCv={() => setDynamicCvOpen(true)}
-        onOpenOffice={() => navigateTo('#exchange')}
+        onOpenGalaxy={() => navigateTo('#galaxy')}
       />
 
       {showBackToTop && (

@@ -13,25 +13,25 @@ import { Lang } from '../data/types';
 interface HeroProps {
   lang: Lang;
   onOpenRecruiter: () => void;
-  onOpenOffice?: () => void;
+  onOpenGalaxy?: () => void;
 }
 
 export const Hero: React.FC<HeroProps> = React.memo(({
   lang,
   onOpenRecruiter,
-  onOpenOffice,
+  onOpenGalaxy,
 }) => {
   const { data } = usePortfolioStore();
   const PROFILE = data.profile;
   const baseUrl = import.meta.env.BASE_URL;
 
   const handleOpenCreative = () => {
-    const el = document.getElementById('exchange');
+    const el = document.getElementById('galaxy');
     if (el) {
       el.scrollIntoView({ behavior: 'smooth' });
       return;
     }
-    onOpenOffice?.();
+    onOpenGalaxy?.();
   };
 
   return (
@@ -187,7 +187,7 @@ export const Hero: React.FC<HeroProps> = React.memo(({
               data-testid="discover-my-world-btn"
               className="dr-underline dr-intro-world"
             >
-              {lang === 'fr' ? 'Financial Exchange' : 'Financial Exchange'}
+              {lang === 'fr' ? 'Financial Galaxy' : 'Financial Galaxy'}
             </button>
             <button
               type="button"

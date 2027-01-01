@@ -1,24 +1,27 @@
 {
   "name": "douae-portfolio",
   "private": true,
-  "version": "17.0.0",
+  "version": "18.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "node --test tests/finance.test.ts tests/v14.test.ts tests/marketEngine.test.ts tests/quantActuarial.test.ts"
+    "test": "node --test tests/finance.test.ts tests/v14.test.ts tests/marketEngine.test.ts tests/quantActuarial.test.ts tests/galaxyEngine.test.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.121.0",
+    "@types/three": "^0.188.0",
     "gsap": "^3.12.7",
     "lenis": "^1.1.20",
     "lucide-react": "^0.475.0",
     "qrcode": "^1.5.4",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "three": "^0.188.0"
   },
   "devDependencies": {
+    "@types/qrcode": "^1.5.6",
     "@types/react": "^19.0.8",
     "@types/react-dom": "^19.0.3",
     "@vitejs/plugin-react": "^4.3.4",
@@ -26,7 +29,6 @@
     "postcss": "^8.5.1",
     "tailwindcss": "^3.4.17",
     "typescript": "^5.7.3",
-    "vite": "^6.1.0",
-    "@types/qrcode": "^1.5.6"
+    "vite": "^6.1.0"
   }
 }

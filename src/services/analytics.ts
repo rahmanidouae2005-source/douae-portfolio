@@ -25,7 +25,7 @@ export interface AnalyticsSnapshot {
 }
 
 const ANALYTICS_KEY = 'dr-portfolio-analytics-v5';
-const ANALYTICS_CHANNEL = 'douae-digital-twin-analytics';
+const ANALYTICS_CHANNEL = 'dr-financial-galaxy-analytics';
 
 const EMPTY_ANALYTICS: AnalyticsSnapshot = {
   visits: 0,

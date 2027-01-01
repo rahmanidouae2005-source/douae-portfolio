@@ -72,7 +72,7 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
 
   useEffect(() => {
     if (viewMode === 'recruiter' || typeof window === 'undefined' || !('IntersectionObserver' in window)) return;
-    const ids = ['top', 'profile', 'projects', 'exchange', 'lab', 'contact'];
+    const ids = ['top', 'profile', 'projects', 'galaxy', 'exchange', 'lab', 'contact'];
     const els = ids.map((id) => document.getElementById(id)).filter((el): el is HTMLElement => Boolean(el));
     if (els.length === 0) return;
 
@@ -95,6 +95,7 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
   const navLinks = [
     { href: '#profile', label: lang === 'fr' ? 'Profil' : 'Profile' },
     { href: '#projects', label: lang === 'fr' ? 'Projets' : 'Projects' },
+    { href: '#galaxy', label: lang === 'fr' ? 'Galaxy' : 'Galaxy' },
     { href: '#exchange', label: lang === 'fr' ? 'Exchange' : 'Exchange' },
     { href: '#lab', label: lang === 'fr' ? 'Quant Lab' : 'Quant Lab' },
     { href: '#contact', label: 'Contact' },

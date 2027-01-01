@@ -9,7 +9,7 @@ interface LocalAssistantProps {
   onNavigate: (sectionId: string) => void;
   onSelectProject: (id: string) => void;
   onOpenDynamicCv?: () => void;
-  onOpenOffice?: () => void;
+  onOpenGalaxy?: () => void;
   onInteract?: () => void;
   hidden?: boolean;
   externalOpen?: boolean;
@@ -47,7 +47,7 @@ export const LocalAssistant: React.FC<LocalAssistantProps> = ({
   onNavigate,
   onSelectProject,
   onOpenDynamicCv,
-  onOpenOffice,
+  onOpenGalaxy,
   onInteract,
   hidden = false,
   externalOpen,
@@ -161,8 +161,8 @@ export const LocalAssistant: React.FC<LocalAssistantProps> = ({
             label: lang === 'fr' ? 'Voir la timeline & certifications' : 'View timeline & certifications',
             onClick: () => onNavigate('timeline'),
           },
-          ...(onOpenOffice
-            ? [{ label: lang === 'fr' ? 'Mur 3D des certifications' : '3D Certifications Wall', onClick: onOpenOffice }]
+          ...(onOpenGalaxy
+            ? [{ label: lang === 'fr' ? 'DR Financial Galaxy (Achievement World)' : 'DR Financial Galaxy (Achievement World)', onClick: onOpenGalaxy }]
             : []),
         ],
       };
