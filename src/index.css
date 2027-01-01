@@ -1884,3 +1884,33 @@ main h2 em, .dr-section-title em { padding-bottom: 0.08em; }
     transition: none !important;
   }
 }
+
+
+/* ===== v22.2 monumental hero + frameless portrait ===== */
+.dr-hero-title {
+  font-size: clamp(2.75rem, 7.4vw, 6.35rem);
+  line-height: 0.94;
+  letter-spacing: -0.025em;
+}
+.dr-portrait-halo {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  z-index: 0;
+  width: 118%;
+  height: 92%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  background:
+    radial-gradient(closest-side, rgba(201, 168, 124, 0.42), rgba(245, 220, 231, 0.55) 46%, rgba(183, 110, 145, 0.16) 68%, transparent 78%);
+  filter: blur(8px);
+}
+.dark .dr-portrait-halo {
+  background:
+    radial-gradient(closest-side, rgba(201, 168, 124, 0.28), rgba(112, 45, 75, 0.32) 52%, transparent 76%);
+}
+.dr-portrait-grid-reveal {
+  inset: 4% 0 8% 0;
+  border-radius: 0;
+  z-index: 1;
+}
