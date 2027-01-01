@@ -1,4 +1,4 @@
-# DR — Douae Rahmani · Financial Intelligence, Beautifully Engineered (v22.2.0)
+# DR — Douae Rahmani · Financial Intelligence, Beautifully Engineered (v22.2.1)
 
 > **DOUAE RAHMANI — FINANCIAL INTELLIGENCE, BEAUTIFULLY ENGINEERED.**
 > *From numbers to insights. From insights to decisions.*

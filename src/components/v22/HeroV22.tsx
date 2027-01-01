@@ -211,6 +211,7 @@ export const HeroV22: React.FC<HeroV22Props> = ({
                 <div className="dr-portrait-halo" aria-hidden="true" />
                 <div className="dr-portrait-grid-reveal" aria-hidden="true" />
 
+                <div className="dr-hero-photo relative mx-auto w-full max-w-[440px]">
                 <picture>
                   <source srcSet={`${baseUrl}portrait-douae-cutout.webp`} type="image/webp" />
                   <img
@@ -221,18 +222,18 @@ export const HeroV22: React.FC<HeroV22Props> = ({
                     loading="eager"
                     fetchPriority="high"
                     decoding="async"
-                    className="relative z-10 mx-auto block h-auto w-full max-w-[440px] object-contain object-bottom"
+                    className="dr-hero-cutout relative z-10 mx-auto block h-auto w-full max-w-[440px] object-contain object-bottom"
                   />
                 </picture>
 
-                <div className="absolute left-0 top-[18%] z-20 rounded-full border border-[#DCA5B5]/70 bg-[#FCF7FA]/92 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-[#5C243E] shadow-sm dark:border-white/15 dark:bg-[#241A25]/90 dark:text-[#F5DCE7] sm:left-1">
+                <div className="dr-hero-pill dr-hero-pill-pfe absolute left-0 top-[18%] z-20 whitespace-nowrap rounded-full border border-[#DCA5B5]/70 bg-[#FCF7FA]/92 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-[#5C243E] shadow-sm dark:border-white/15 dark:bg-[#241A25]/90 dark:text-[#F5DCE7] sm:left-1">
                   PFE · FÉV. 2027
                 </div>
-                <div className="absolute right-0 top-[8%] z-20 rounded-full border border-[#C9A87C]/70 bg-[#FCF7FA]/92 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[#702D4B] shadow-sm dark:border-[#C9A87C]/40 dark:bg-[#241A25]/90 dark:text-[#C9A87C]">
+                <div className="dr-hero-pill dr-hero-pill-quant absolute right-0 top-[8%] z-20 whitespace-nowrap rounded-full border border-[#C9A87C]/70 bg-[#FCF7FA]/92 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[#702D4B] shadow-sm dark:border-[#C9A87C]/40 dark:bg-[#241A25]/90 dark:text-[#C9A87C]">
                   • Quant · Actuariat
                 </div>
 
-                <div className="absolute bottom-[6%] right-0 z-20 inline-flex items-center gap-1.5 rounded-full border border-[#C9A87C]/55 bg-[#FCF7FA]/94 px-2 py-1 shadow-sm dark:border-[#C9A87C]/35 dark:bg-[#241A25]/92">
+                <div className="dr-hero-pill dr-hero-pill-signature absolute bottom-[6%] right-0 z-20 whitespace-nowrap inline-flex items-center gap-1.5 rounded-full border border-[#C9A87C]/55 bg-[#FCF7FA]/94 px-2 py-1 shadow-sm dark:border-[#C9A87C]/35 dark:bg-[#241A25]/92">
                   <span className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-[#C9A87C]/50 bg-[#F5DCE7] font-serif text-xs tracking-wider text-[#702D4B] dark:bg-[#702D4B]/40 dark:text-[#C9A87C]">
                     DR
                   </span>
@@ -241,6 +242,7 @@ export const HeroV22: React.FC<HeroV22Props> = ({
                   </span>
                 </div>
 
+                </div>
                 <p className="relative z-20 mt-1 text-center font-mono text-[10px] tracking-[0.08em] text-[#5C243E] dark:text-[#C9A87C]">
                   {fr
                     ? 'Passez le curseur sur le portrait pour révéler la grille financière.'

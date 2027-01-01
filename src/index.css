@@ -1914,3 +1914,59 @@ main h2 em, .dr-section-title em { padding-bottom: 0.08em; }
   border-radius: 0;
   z-index: 1;
 }
+
+/* ===== v22.2.1 readable floating pills and soft portrait bottom ===== */
+#chapter-01 .dr-hero-cutout {
+  -webkit-mask-image: linear-gradient(to bottom, #000 84%, rgba(0, 0, 0, 0.65) 92%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 84%, rgba(0, 0, 0, 0.65) 92%, transparent 100%);
+}
+#chapter-01 .dr-hero-pill {
+  background-color: #FCF7FA;
+  color: #5C243E;
+  letter-spacing: 0.06em;
+}
+.dark #chapter-01 .dr-hero-pill {
+  background-color: #241A25;
+  color: #F5DCE7;
+}
+@media (min-width: 1024px) {
+  #chapter-01 .dr-hero-pill-pfe {
+    top: 69%;
+    left: -100px;
+  }
+  #chapter-01 .dr-hero-pill-quant {
+    top: -8px;
+    right: 0;
+  }
+}
+@media (min-width: 1280px) {
+  #chapter-01 .dr-hero-pill-pfe {
+    left: -105px;
+  }
+}
+@media (max-width: 1023px) {
+  #chapter-01 .dr-hero-photo {
+    padding-bottom: 48px;
+  }
+  #chapter-01 .dr-hero-pill-pfe {
+    top: auto;
+    bottom: 4px;
+    left: 0;
+  }
+  #chapter-01 .dr-hero-pill-quant {
+    top: -30px;
+    right: 0;
+  }
+  #chapter-01 .dr-hero-pill-signature {
+    bottom: 0;
+    right: 0;
+  }
+  #chapter-01 .dr-portrait-stage {
+    padding-top: 32px;
+  }
+}
+
+
+#chapter-01 .dr-hero-photo picture {
+  display: block;
+}
