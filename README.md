@@ -1,3 +1,5 @@
+> **v24.0.0 — The Living Portfolio / Ultra Interactive Experience** (branche `v24-ultra-interactive`, tag `v24.0.0`, Preview Vercel uniquement — la production reste sur `v21.0.1`). Voir [`docs/v24/`](./docs/v24/CHANGES.md) pour l'audit, le comparatif avant/après, les tests (62/62 + 3 parcours Playwright) et les scores Lighthouse (Mobile Performance 100/100).
+
 # Douae Rahmani — The Finance Edition (`v23.0.1`)
 
 > **Signature :** *Intelligence, elegantly engineered.*

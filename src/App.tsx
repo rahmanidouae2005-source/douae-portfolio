@@ -2,19 +2,24 @@ import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { ArrowUp, Newspaper } from 'lucide-react';
 import { Lang, Theme, ViewMode } from './data/types';
 import { NavbarV23 } from './components/v23/NavbarV23';
-import { HeroV23 } from './components/v23/HeroV23';
-import { ExpertiseV23 } from './components/v23/ExpertiseV23';
+import { HeroV24 } from './components/v24/HeroV24';
+import { CinematicIntroV24, IntroEntryAction, hasSeenIntro } from './components/v24/CinematicIntroV24';
+import { TourMode } from './components/v24/GuidedTourModalV24';
+import { ConnectTheDotsV24 } from './components/v24/ConnectTheDotsV24';
 import { DeferredSection, DEFERRED_TARGETS } from './components/v23/DeferredSection';
 import { RecruiterMode } from './components/RecruiterMode';
 import { LocalAssistant } from './components/LocalAssistant';
 import { PortfolioStoreProvider, isAdminFeatureEnabled, usePortfolioStore } from './store/PortfolioStore';
 import { trackEvent } from './services/analytics';
 
-const FinancialXRayV23 = lazy(() =>
-  import('./components/v23/FinancialXRayV23').then((m) => ({ default: m.FinancialXRayV23 }))
+const TouchProjectsV24 = lazy(() =>
+  import('./components/v24/TouchProjectsV24').then((m) => ({ default: m.TouchProjectsV24 }))
 );
-const OneDecisionV23 = lazy(() =>
-  import('./components/v23/OneDecisionV23').then((m) => ({ default: m.OneDecisionV23 }))
+const FinancialWorldV24 = lazy(() =>
+  import('./components/v24/FinancialWorldV24').then((m) => ({ default: m.FinancialWorldV24 }))
+);
+const GuidedTourModalV24 = lazy(() =>
+  import('./components/v24/GuidedTourModalV24').then((m) => ({ default: m.GuidedTourModalV24 }))
 );
 const FinancialTimesModalV23 = lazy(() =>
   import('./components/v23/FinancialTimesModalV23').then((m) => ({ default: m.FinancialTimesModalV23 }))
@@ -50,6 +55,15 @@ const PortfolioShell: React.FC = () => {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [assistantOpen, setAssistantOpen] = useState(false);
   const [dynamicCvOpen, setDynamicCvOpen] = useState(false);
+  const [storyOpen, setStoryOpen] = useState(false);
+  const [tourMode, setTourMode] = useState<TourMode>('cinematic');
+  const [introOpen, setIntroOpen] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('skipIntro') === '1') return false;
+    if (params.get('intro') === '1' || params.has('introDuration')) return true;
+    return !hasSeenIntro();
+  });
   const [journalOpen, setJournalOpen] = useState(false);
   const [adminOpen, setAdminOpen] = useState(false);
   const [showBackTop, setShowBackTop] = useState(false);
@@ -111,7 +125,9 @@ const PortfolioShell: React.FC = () => {
       let stable = 0;
       const seek = () => {
         const el = document.getElementById(id);
-        const ready = el && !el.hasAttribute('data-deferred-placeholder') &&
+        const ready =
+          el &&
+          !el.hasAttribute('data-deferred-placeholder') &&
           !document.querySelector('[data-deferred-pending], [data-loading-deferred]');
         stable = ready ? stable + 1 : 0;
         if (stable >= 3 && el) {
@@ -152,9 +168,8 @@ const PortfolioShell: React.FC = () => {
 
   const openProject = useCallback((id: string) => {
     trackEvent('project_view', id);
-    const el = document.getElementById('chapter-03');
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
-  }, []);
+    navigateTo('#chapter-03');
+  }, [navigateTo]);
 
   const cycleTheme = useCallback(() => {
     setTheme((t) => (t === 'ballet' ? 'burgundy' : t === 'burgundy' ? 'midnight' : 'ballet'));
@@ -162,8 +177,23 @@ const PortfolioShell: React.FC = () => {
 
   const hasPublishedJournal = publishedJournal.length > 0;
 
+  const handleIntroEnter = useCallback((action: IntroEntryAction) => {
+    setIntroOpen(false);
+    if (action === 'lab') {
+      window.setTimeout(() => navigateTo('#chapter-04'), 120);
+    } else if (action === 'recruiter') {
+      setTourMode('express');
+      setStoryOpen(true);
+    }
+  }, [navigateTo]);
+
   return (
     <div className="min-h-screen bg-pearl text-ink transition-colors">
+      <CinematicIntroV24
+        open={introOpen}
+        lang={lang}
+        onEnter={handleIntroEnter}
+      />
       <NavbarV23
         lang={lang}
         theme={theme}
@@ -175,7 +205,7 @@ const PortfolioShell: React.FC = () => {
       />
 
       {viewMode === 'recruiter' ? (
-        <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+        <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
           <RecruiterMode
             lang={lang}
             onExitRecruiter={() => setViewMode('immersive')}
@@ -184,35 +214,40 @@ const PortfolioShell: React.FC = () => {
               setTimeout(() => openProject(id), 120);
             }}
           />
-        </main>
+        </div>
       ) : (
         <main>
-          <HeroV23
+          <HeroV24
             lang={lang}
             onOpenCv={() => setDynamicCvOpen(true)}
+            onOpenStory={() => {
+              setTourMode('cinematic');
+              setStoryOpen(true);
+            }}
+            onReplayIntro={() => setIntroOpen(true)}
             onOpenJournal={() => setJournalOpen(true)}
             hasPublishedJournal={hasPublishedJournal}
           />
-          <ExpertiseV23 lang={lang} />
-          <DeferredSection id="chapter-03" minHeight={1400}>
+          <ConnectTheDotsV24 lang={lang} />
+          <DeferredSection id="chapter-03" minHeight={1200}>
             <Suspense fallback={<SectionFallback />}>
-              <FinancialXRayV23 lang={lang} />
+              <TouchProjectsV24 lang={lang} />
             </Suspense>
           </DeferredSection>
-          <DeferredSection id="chapter-04" minHeight={1000}>
-            <Suspense fallback={<SectionFallback label="Loading One Decision Changes Everything..." />}>
-              <OneDecisionV23 lang={lang} />
+          <DeferredSection id="chapter-04" minHeight={1050}>
+            <Suspense fallback={<SectionFallback label="Loading Build Your Financial World..." />}>
+              <FinancialWorldV24 lang={lang} />
             </Suspense>
           </DeferredSection>
-          <DeferredSection minHeight={300}>
-          <Suspense fallback={null}>
-            <LetterToTheFutureV21
-              lang={lang}
-              onDownloadCv={() => setDynamicCvOpen(true)}
-              onExploreProjects={() => navigateTo('#chapter-03')}
-              onConnect={() => navigateTo('#contact')}
-            />
-          </Suspense>
+          <DeferredSection minHeight={280}>
+            <Suspense fallback={null}>
+              <LetterToTheFutureV21
+                lang={lang}
+                onDownloadCv={() => setDynamicCvOpen(true)}
+                onExploreProjects={() => navigateTo('#chapter-03')}
+                onConnect={() => navigateTo('#contact')}
+              />
+            </Suspense>
           </DeferredSection>
         </main>
       )}
@@ -230,7 +265,7 @@ const PortfolioShell: React.FC = () => {
             onClick={() => setJournalOpen(true)}
             className="inline-flex items-center gap-2 text-xs text-muted hover:text-burgundy transition-colors"
           >
-            <Newspaper className="w-3.5 h-3.5 text-champagne" />
+            <Newspaper className="w-3.5 h-3.5 text-burgundy" />
             <span className="font-serif italic text-sm text-ink">The DR Financial Times</span>
             <span>· {lang === 'fr' ? 'Consulter les brèves vérifiées' : 'Read verified briefs'}</span>
           </button>
@@ -239,7 +274,7 @@ const PortfolioShell: React.FC = () => {
 
       <LocalAssistant
         lang={lang}
-        hidden={Boolean(paletteOpen || dynamicCvOpen || adminOpen || journalOpen)}
+        hidden={Boolean(paletteOpen || dynamicCvOpen || adminOpen || journalOpen || storyOpen)}
         externalOpen={assistantOpen}
         onExternalOpenChange={setAssistantOpen}
         onNavigate={navigateTo}
@@ -247,6 +282,19 @@ const PortfolioShell: React.FC = () => {
         onOpenDynamicCv={() => setDynamicCvOpen(true)}
         onOpenGalaxy={() => navigateTo('#chapter-04')}
       />
+
+      {storyOpen && (
+        <Suspense fallback={null}>
+          <GuidedTourModalV24
+            open={storyOpen}
+            lang={lang}
+            initialMode={tourMode}
+            onClose={() => setStoryOpen(false)}
+            onNavigate={navigateTo}
+            onOpenCv={() => setDynamicCvOpen(true)}
+          />
+        </Suspense>
+      )}
 
       {journalOpen && (
         <Suspense fallback={null}>
@@ -267,7 +315,7 @@ const PortfolioShell: React.FC = () => {
             onSelectTheme={setTheme}
             onToggleLang={() => setLang((l) => (l === 'fr' ? 'en' : 'fr'))}
             onToggleViewMode={() => setViewMode((m) => (m === 'recruiter' ? 'immersive' : 'recruiter'))}
-            onOpenJourney={() => navigateTo('#chapter-02')}
+            onOpenJourney={() => setStoryOpen(true)}
             onOpenPassport={() => setJournalOpen(true)}
             onOpenLive={() => navigateTo('#chapter-04')}
             onOpenTerminal={() => navigateTo('#chapter-04')}
