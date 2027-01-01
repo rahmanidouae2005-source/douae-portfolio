@@ -271,7 +271,7 @@ export const FooterContact: React.FC<FooterContactProps> = React.memo(({ lang, o
         {/* Section Header */}
         <div className="max-w-2xl">
           <p className="text-xs font-mono " style={{ color: 'var(--lux-primary)' }}>
-            CHAPTER 05 · LET'S CONNECT · STAGE PFE · FÉVRIER 2027
+            05 · LET'S CONNECT · STAGE PFE · FÉVRIER 2027
           </p>
           <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-medium mt-2" style={{ color: 'var(--lux-ink)' }}>
             <>Let&apos;s create something <em>meaningful.</em></>
@@ -425,7 +425,7 @@ export const FooterContact: React.FC<FooterContactProps> = React.memo(({ lang, o
             <div className="py-6 sm:py-8 flex flex-col items-center text-center" data-testid="envelope-closed">
               <button
                 type="button"
-                data-testid="envelope-seal-btn"
+                data-testid="envelope-seal-btn" aria-label={lang === 'fr' ? 'DR — Ouvrir l’enveloppe de contact' : 'DR — Open contact envelope'}
                 onClick={openEnvelope}
                 disabled={envelopeOpening}
                 aria-expanded={envelopeOpen}
@@ -437,7 +437,7 @@ export const FooterContact: React.FC<FooterContactProps> = React.memo(({ lang, o
                   boxShadow: '0 18px 40px -24px rgba(107, 29, 58, 0.45)',
                   perspective: '900px',
                 }}
-                aria-label={lang === 'fr' ? 'Ouvrir l’enveloppe digitale' : 'Open digital envelope'}
+                
               >
                 <svg viewBox="0 0 400 250" className="w-full h-full overflow-visible" aria-hidden="true">
                   <defs>
@@ -733,7 +733,7 @@ export const FooterContact: React.FC<FooterContactProps> = React.memo(({ lang, o
           className="pt-6 border-t flex flex-col sm:flex-row items-center justify-between gap-3 text-xs"
           style={{ borderColor: 'var(--lux-border)', color: 'var(--lux-ink-muted)' }}
         >
-          <p className="font-mono text-[11px] tracking-wide">DOUAE RAHMANI — THE ART OF FINANCIAL INTELLIGENCE. Where numbers become art, and intelligence becomes an experience.</p>
+          <p className="font-mono text-[11px] tracking-wide">DOUAE RAHMANI — THE FINANCIAL MUSE. Turning numbers into possibilities.</p>
           <p className="italic font-display text-sm" style={{ color: 'var(--lux-primary-deep)' }}>
             Elegance in design. Intelligence in finance. Precision in every detail.
           </p>

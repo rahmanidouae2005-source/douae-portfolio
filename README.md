@@ -1,33 +1,22 @@
-# DR — Douae Rahmani Portfolio (v9.0.0 Release Candidate)
+# DR — Douae Rahmani · The Financial Muse (v21.0.0)
 
-> **DR — Feminine Intelligence & Financial Excellence**  
-> Portfolio interactif, Pink Financial Tower 3D cinématographique, DOUAE QUEST et DR Admin Studio — conçu pour **Douae Rahmani**, élève-ingénieure en Génie Financier (Option Actuariat & Finance, EMSI Tanger).
+> **DR — THE FINANCIAL MUSE.**
+> *Turning numbers into possibilities.*
 
-- **Site en ligne** : [rahmanidouae2005-source.github.io/douae-portfolio](https://rahmanidouae2005-source.github.io/douae-portfolio/)
-- **Digital Twin 3D** : [#digital-twin](https://rahmanidouae2005-source.github.io/douae-portfolio/#digital-twin)
-- **DOUAE QUEST** : [#douae-quest](https://rahmanidouae2005-source.github.io/douae-portfolio/#douae-quest)
-- **DR Admin Studio** : [#admin](https://rahmanidouae2005-source.github.io/douae-portfolio/#admin)
+Portfolio digital interactif conçu pour **Douae Rahmani**, élève-ingénieure en 5e année de Génie Financier (Option Actuariat & Finance, EMSI Tanger), **3e place au Forum Assur’Carrière 2026 (FMA · Prix Atlantic Re)**, disponible pour un **stage PFE de 4 mois dès le 1er février 2027**.
 
-## Architecture & Points Clés
-- **Stack** : React 19, TypeScript 5.7, Vite 6, Tailwind CSS 3, Three.js (lazy-loaded), GSAP, Lenis, Supabase (lazy-loaded uniquement si configuré).
-- **Single Source of Truth** : Toutes les sections (Hero, Galerie Projets, Compétences, Timeline, Ask Douae, CV Dynamique, Digital Twin 3D, DOUAE QUEST, Terminal Analyste) lisent `PortfolioStore`.
-- **Digital Twin Cinématographique** : Introduction extérieure animée + 3 modes (*Watch My World*, *Play My World* 100 % Point-and-Click, *Quick Explore*) + mode 2D Panorama accessible.
-- **Mode Recruteur (30 secondes)** : Accès direct au profil, expériences, projets, compétences et CV PDF sans charger les moteurs 3D ni les jeux.
-- **Sécurité & SEO** : 0 vulnérabilité `npm audit`, 0 secret exposé, politiques RLS prêtes pour Supabase, `robots.txt`, `sitemap.xml`, `og-preview.png`, JSON-LD `Person` et `noindex` dynamique sur `#admin`.
+## Architecture en 5 Chapitres
+1. **01 — MEET DOUAE (#chapter-01)** : *The Living Signature* — monogramme DR animé en SVG/3D (lazy-loaded), portrait authentique, distinction Assur’Carrière 2026, accès direct CV & *My Story in Motion* (60 s).
+2. **02 — THE WAY I THINK (#chapter-02)** : *The Intelligence Map* — cartographie interactive reliant **Python, R, Excel, SPSS, Sage, SIMPL** aux projets, méthodes, formations et certifications (zéro barre de pourcentage).
+3. **03 — WHAT I CREATE (#chapter-03)** : *Apple Keynote Showcase* — 3 études majeures (*IPO Cash Plus*, *Montage Financier*, *Diagnostic OCP*) en 5 temps (*Problem → Approach → Innovation → Results → Learned*) avec comparateur visuel interactif Avant/Après + galerie secondaire filtrable.
+4. **04 — THE FINANCIAL EXPERIENCE (#chapter-04)** : interface unique regroupant **The Butterfly Effect**, **Market City 3D/2D**, **Financial Time Machine**, **The Market in 90 Seconds**, **Quant Lab**, **Actuarial Lab** et **The Financial Mystery** (jeu d’enquête contrôle interne).
+5. **05 — LET'S CONNECT (#contact)** : *A Letter to the Future* (enveloppe DR) + formulaire de contact sécurisé Web3Forms (enveloppe scellée, honeypot, cooldown).
 
-## Documentation
-- [Rapport d'Audit Final (21 parties)](docs/FINAL-AUDIT-REPORT.md)
-- [Changelog (V1 → V9.0.0 RC)](docs/CHANGELOG.md)
-- [Guide de Déploiement](docs/DEPLOYMENT.md)
-- [Guide d'Administration (DR Admin Studio)](docs/admin-guide.md)
-- [Configuration Supabase Cloud](docs/supabase-setup.md)
+## Commandes
+- npm install
+- npm test (48 tests unitaires : moteurs financiers, Butterfly, Market City, Mystery, Time Machine)
+- npm run dev
+- VERCEL=1 npm run build
 
-## v14.0.0 — Fonctionnalités
-
-- **Douae ticker** : bandeau discret sous le hero avec les repères validés (pause au survol / au focus, statique si mouvement réduit).
-- **IPO Cash Plus — récit au scroll** (`#ipo-story`) : le graphique des rendements anormaux se construit étape par étape, à partir des valeurs de `src/utils/projectSandboxMath.ts` (données pédagogiques illustratives).
-- **Profil en bilan** (`#bilan`) : actif (compétences et projets démontrés), passif (compétences en cours de développement), capitaux propres (valeurs et engagements). Aucun montant.
-- **Due diligence recruteur** (`#due-diligence`, dans la vue Recruteur) : cochez des besoins pour voir les projets, compétences et certifications correspondants et pourquoi. Aucun score.
-- **Terminal de commande** : bouton « Terminal » dans la barre de navigation ou `Ctrl+Maj+T` (`Cmd+Maj+T` sur Mac). `help` liste les commandes ; `Échap` ferme.
-- **Mode nuit de clôture** : troisième thème (icône chandelier dans le sélecteur de thème), mémorisé dans le navigateur.
-- **Carte de visite téléchargeable** : en bas de la section Contact (PNG et vCard, sans téléphone ni adresse).
+## Documentation v21
+Consultez docs/v21/ : AUDIT.md, DECISIONS.md, DESIGN_SYSTEM.md, TESTS.md, PERFORMANCE.md, CHANGELOG.md, DEPLOY_VERCEL.md, LIMITATIONS.md.

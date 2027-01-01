@@ -140,6 +140,11 @@ export interface SiteSettings {
   towerAmbiance: TowerAmbiance;
   towerDefaultSpace: TowerSpaceId;
   towerTicker: BiText;
+  letterToFuture?: {
+    fr: string;
+    en: string;
+    validatedByOwner: boolean;
+  };
   updatedAt: string;
 }
 
@@ -297,16 +302,21 @@ export function createSeedData(): PortfolioDataState {
       customAccentHex: '',
       enableAnimations: true,
       heroTitle: {
-        fr: 'DR — THE PINK INTELLIGENCE EMPIRE',
-        en: 'DR — THE PINK INTELLIGENCE EMPIRE',
+        fr: 'DR — THE FINANCIAL MUSE',
+        en: 'DR — THE FINANCIAL MUSE',
       },
       heroSlogan: {
-        fr: 'Feminine energy. Financial intelligence. Limitless ambition.',
-        en: 'Feminine energy. Financial intelligence. Limitless ambition.',
+        fr: 'Turning numbers into possibilities.',
+        en: 'Turning numbers into possibilities.',
       },
       heroSignaturePhrase: {
-        fr: 'Feminine energy. Financial intelligence. Limitless ambition.',
-        en: 'Feminine energy. Financial intelligence. Limitless ambition.',
+        fr: 'Turning numbers into possibilities.',
+        en: 'Turning numbers into possibilities.',
+      },
+      letterToFuture: {
+        fr: "Je suis Douae Rahmani, élève-ingénieure en 5e année de Génie Financier, option Actuariat et Finance, à l'EMSI Tanger. Formée aux mathématiques actuarielles, à l'assurance vie et non-vie, à la gestion des risques et à l'analyse financière, je transforme les données en modèles rigoureux et en recommandations opérationnelles. La finance est mon socle. La donnée est mon langage. La technologie est mon terrain d’expression.",
+        en: "I am Douae Rahmani, a 5th-year Financial Engineering student (Actuarial Science & Finance track) at EMSI Tangier. Trained in actuarial mathematics, life and non-life insurance, risk management, and financial analysis, I turn financial data into rigorous models and actionable recommendations. Finance is my foundation. Data is my language. Technology is my playground.",
+        validatedByOwner: false,
       },
       showVirtualOffice: true,
       showGame: true,

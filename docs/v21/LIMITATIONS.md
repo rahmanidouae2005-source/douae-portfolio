@@ -1,0 +1,5 @@
+# Limitations & Honesty Notes — v21.0.0
+
+1. **Supabase Remote Sync:** VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY are not set in Vercel production/preview env vars. Local Admin synchronization (localStorage + BroadcastChannel) works immediately across tabs, while remote cross-device Supabase sync remains inactive until env vars are configured. Existing SQL & RLS schemas remain ready.
+2. **A Letter to the Future:** Assembled strictly from Douae's existing authentic sentences in Hero.tsx and portfolioData.ts (zero invented prose) and flagged validatedByOwner: false ("à valider par Douae") in PortfolioStore so she can review or edit it directly from Admin Studio.
+3. **Pedagogical Financial Models:** The Butterfly Effect impulse matrix, Market City simulated market caps/performances, Market in 90s (100,000 MAD virtual capital), Financial Time Machine (GBM), and The Financial Mystery (Atlas-Logistique) are strictly pedagogical simulations — never forecasts, econometric estimates, or live brokerage data.

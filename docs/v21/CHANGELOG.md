@@ -1,0 +1,6 @@
+# Changelog — v21.0.0 ("DR — The Financial Muse")
+
+- **P1:** Audited v20 (docs/v21/AUDIT.md), reorganized into 5 distinct narrative chapters (01 Meet Douae → 05 Let's Connect), unified quiet-luxury palette with Ivory #FAF5EF, restored **100/100 Lighthouse Accessibility**, harmonized package.json (21.0.0), PortfolioStore defaults, and README.md.
+- **P2:** Built prominent Hero Living Signature (DR monogram SVG morphing into curves, data network, and opt-in lazy 3D sculpture), Apple Keynote Project Showcase with true visual Before/After split-curtain charts, and The Intelligence Map (Python, R, Excel, SPSS, Sage, SIMPL — zero percentages).
+- **P3:** Built The Butterfly Effect (7 shock variables, 8 nodes, documented 2-step damped impulse propagation + Pro Matrix panel) and Market City 3D/2D (point-and-click Three.js towers linked to Butterfly scenarios, sector filter, fictional portfolio builder, accessible 2D skyline fallback) inside unified FinancialExperienceV21.
+- **P4:** Built The Financial Mystery (4 interactive dossiers, drag-and-drop anomaly board, chronology rebuilder, hints, linked authentic project), My Story in Motion (~60 s dynamic tour), and A Letter to the Future (DR envelope sourced strictly from Douae's authentic profile sentences, admin-editable).
