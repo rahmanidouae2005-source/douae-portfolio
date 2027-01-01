@@ -271,7 +271,7 @@ export const FooterContact: React.FC<FooterContactProps> = React.memo(({ lang, o
         {/* Section Header */}
         <div className="max-w-2xl">
           <p className="text-xs font-mono " style={{ color: 'var(--lux-primary)' }}>
-            05 · LET'S CONNECT · STAGE PFE · FÉVRIER 2027
+            05 · CONTACT · STAGE PFE · FÉVRIER 2027
           </p>
           <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-medium mt-2" style={{ color: 'var(--lux-ink)' }}>
             <>Let&apos;s create something <em>meaningful.</em></>
@@ -733,7 +733,7 @@ export const FooterContact: React.FC<FooterContactProps> = React.memo(({ lang, o
           className="pt-6 border-t flex flex-col sm:flex-row items-center justify-between gap-3 text-xs"
           style={{ borderColor: 'var(--lux-border)', color: 'var(--lux-ink-muted)' }}
         >
-          <p className="font-mono text-[11px] tracking-wide">DOUAE RAHMANI — THE FINANCIAL MUSE. Turning numbers into possibilities.</p>
+          <p className="font-mono text-[11px] tracking-wide">DOUAE RAHMANI — FINANCIAL INTELLIGENCE, BEAUTIFULLY ENGINEERED. From numbers to insights. From insights to decisions.</p>
           <p className="italic font-display text-sm" style={{ color: 'var(--lux-primary-deep)' }}>
             Elegance in design. Intelligence in finance. Precision in every detail.
           </p>

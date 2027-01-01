@@ -217,12 +217,26 @@ export function createSeedData(): PortfolioDataState {
       displayOrder: idx + 1,
       updatedAt: now,
     })),
-    timeline: TIMELINE_STEPS.map((t, idx) => ({
-      ...t,
-      status: 'published',
-      displayOrder: idx + 1,
-      updatedAt: now,
-    })),
+    timeline: [
+      ...TIMELINE_STEPS.map((t, idx) => ({
+        ...t,
+        status: 'published' as ContentStatus,
+        displayOrder: idx + 1,
+        updatedAt: now,
+      })),
+      {
+        id: 'medays-2026-draft',
+        period: { fr: '25–28 novembre 2026', en: 'Nov 25–28, 2026' },
+        year: 2026,
+        category: 'engagement' as const,
+        title: { fr: '18e édition du Forum International MEDays (Brouillon)', en: '18th MEDays International Forum (Draft)' },
+        organization: { fr: 'Institut Amadeus · Tanger', en: 'Amadeus Institute · Tangier' },
+        description: { fr: 'Participation au Forum International MEDays à Tanger (entrée brouillon à valider dans Admin Studio avant publication).', en: 'Participation in the MEDays International Forum in Tangier (draft entry to validate in Admin Studio before publishing).' },
+        status: 'draft' as ContentStatus,
+        displayOrder: 99,
+        updatedAt: now,
+      },
+    ],
     achievements: [
       {
         id: 'ach-fma-2026',
@@ -302,16 +316,16 @@ export function createSeedData(): PortfolioDataState {
       customAccentHex: '',
       enableAnimations: true,
       heroTitle: {
-        fr: 'DR — THE FINANCIAL MUSE',
-        en: 'DR — THE FINANCIAL MUSE',
+        fr: 'DOUAE RAHMANI — FINANCIAL INTELLIGENCE, BEAUTIFULLY ENGINEERED.',
+        en: 'DOUAE RAHMANI — FINANCIAL INTELLIGENCE, BEAUTIFULLY ENGINEERED.',
       },
       heroSlogan: {
-        fr: 'Turning numbers into possibilities.',
-        en: 'Turning numbers into possibilities.',
+        fr: 'From numbers to insights. From insights to decisions.',
+        en: 'From numbers to insights. From insights to decisions.',
       },
       heroSignaturePhrase: {
-        fr: 'Turning numbers into possibilities.',
-        en: 'Turning numbers into possibilities.',
+        fr: 'From numbers to insights. From insights to decisions.',
+        en: 'From numbers to insights. From insights to decisions.',
       },
       letterToFuture: {
         fr: "Je suis Douae Rahmani, élève-ingénieure en 5e année de Génie Financier, option Actuariat et Finance, à l'EMSI Tanger. Formée aux mathématiques actuarielles, à l'assurance vie et non-vie, à la gestion des risques et à l'analyse financière, je transforme les données en modèles rigoureux et en recommandations opérationnelles. La finance est mon socle. La donnée est mon langage. La technologie est mon terrain d’expression.",

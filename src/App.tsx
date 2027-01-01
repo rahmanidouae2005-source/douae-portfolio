@@ -1,17 +1,17 @@
 import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { ArrowUp } from 'lucide-react';
 import { Lang, Theme, ViewMode } from './data/types';
-import { NavbarV21 } from './components/v21/NavbarV21';
-import { HeroLivingSignatureV21 } from './components/v21/HeroLivingSignatureV21';
-import { IntelligenceMapV21 } from './components/v21/IntelligenceMapV21';
-import { ProjectsKeynoteV21 } from './components/v21/ProjectsKeynoteV21';
+import { NavbarV22 } from './components/v22/NavbarV22';
+import { HeroV22 } from './components/v22/HeroV22';
+import { ExpertiseV22 } from './components/v22/ExpertiseV22';
+import { SelectedWorkV22 } from './components/v22/SelectedWorkV22';
 import { RecruiterMode } from './components/RecruiterMode';
 import { LocalAssistant } from './components/LocalAssistant';
 import { PortfolioStoreProvider, isAdminFeatureEnabled } from './store/PortfolioStore';
 import { trackEvent } from './services/analytics';
 
-const FinancialExperienceV21 = lazy(() =>
-  import('./components/v21/FinancialExperienceV21').then((m) => ({ default: m.FinancialExperienceV21 }))
+const FinancialExperienceV22 = lazy(() =>
+  import('./components/v22/FinancialExperienceV22').then((m) => ({ default: m.FinancialExperienceV22 }))
 );
 const LetterToTheFutureV21 = lazy(() =>
   import('./components/v21/LetterAndStoryV21').then((m) => ({ default: m.LetterToTheFutureV21 }))
@@ -104,7 +104,7 @@ const PortfolioShell: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-[#FCF7FA] text-[#241A25] transition-colors dark:bg-[#241A25] dark:text-[#FCF7FA]">
-      <NavbarV21
+      <NavbarV22
         lang={lang}
         setLang={setLang}
         theme={theme}
@@ -131,21 +131,22 @@ const PortfolioShell: React.FC = () => {
         </main>
       ) : (
         <main>
-          <HeroLivingSignatureV21
+          <HeroV22
             lang={lang}
             onDiscoverWork={() => navigateTo('#chapter-03')}
-            onExploreWorld={() => navigateTo('#chapter-04')}
+            onExploreExperience={() => navigateTo('#chapter-04')}
             onOpenDynamicCv={() => setDynamicCvOpen(true)}
+            onOpenRecruiter={() => setViewMode('recruiter')}
             onOpenStory={() => setStoryOpen(true)}
           />
-          <IntelligenceMapV21 lang={lang} onSelectProject={openProject} />
-          <ProjectsKeynoteV21
+          <ExpertiseV22 lang={lang} onSelectProject={openProject} />
+          <SelectedWorkV22
             lang={lang}
             externalProjectId={selectedProjectId}
             onClearExternalProject={() => setSelectedProjectId(null)}
           />
-          <Suspense fallback={<SectionFallback label="Loading The Financial Experience..." />}>
-            <FinancialExperienceV21 lang={lang} onSelectProject={openProject} />
+          <Suspense fallback={<SectionFallback label="Loading DR Financial Terminal & Experience..." />}>
+            <FinancialExperienceV22 lang={lang} onSelectProject={openProject} />
           </Suspense>
           <Suspense fallback={null}>
             <LetterToTheFutureV21
@@ -200,7 +201,7 @@ const PortfolioShell: React.FC = () => {
             onOpenJourney={() => navigateTo('#chapter-01')}
             onOpenPassport={() => setStoryOpen(true)}
             onOpenLive={() => navigateTo('#chapter-04')}
-            onOpenTerminal={() => setAssistantOpen(true)}
+            onOpenTerminal={() => navigateTo('#chapter-04')}
             onOpenVault={() => navigateTo('#chapter-03')}
             onOpenXp={() => navigateTo('#chapter-04')}
             onOpenQuest={() => setStoryOpen(true)}
