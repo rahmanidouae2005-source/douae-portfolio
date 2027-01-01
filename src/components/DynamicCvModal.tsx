@@ -53,7 +53,7 @@ export const DynamicCvModal: React.FC<DynamicCvModalProps> = ({ open, initialLan
     >
       <div className="w-full max-w-5xl max-h-[92vh] rounded-2xl border border-slate-700/70 bg-slate-950 text-slate-100 shadow-2xl flex flex-col overflow-hidden print:max-h-none print:border-0 print:shadow-none print:bg-white print:text-black">
         {/* Toolbar (hidden on print) */}
-        <header className="px-4 sm:px-6 py-3.5 border-b border-slate-800 bg-slate-900/90 flex flex-wrap items-center justify-between gap-3 print:hidden">
+        <div className="px-4 sm:px-6 py-3.5 border-b border-slate-800 bg-slate-900/90 flex flex-wrap items-center justify-between gap-3 print:hidden">
           <div className="flex items-center gap-2.5">
             <FileText className="w-5 h-5 text-cyan-300" />
             <div>
@@ -81,7 +81,7 @@ export const DynamicCvModal: React.FC<DynamicCvModalProps> = ({ open, initialLan
             <button
               type="button"
               onClick={handlePrintPdf}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-xs transition"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#702D4B] hover:bg-[#5B223C] text-[#FCF7FA] font-semibold text-xs transition"
             >
               <Printer className="w-3.5 h-3.5" />
               {cvLang === 'fr' ? 'Générer / Imprimer PDF' : 'Generate / Print PDF'}
@@ -106,11 +106,11 @@ export const DynamicCvModal: React.FC<DynamicCvModalProps> = ({ open, initialLan
               <X className="w-4 h-4" />
             </button>
           </div>
-        </header>
+        </div>
 
         {/* Section toggles (hidden on print) */}
         <div className="px-6 py-2.5 border-b border-slate-800 bg-slate-900/50 flex flex-wrap items-center gap-3 text-xs text-slate-300 print:hidden">
-          <span className="text-[11px] font-mono uppercase text-slate-500">
+          <span className="text-[11px] font-mono uppercase text-[#F5DCE7]">
             {cvLang === 'fr' ? 'Sections :' : 'Sections:'}
           </span>
           {(
@@ -136,7 +136,7 @@ export const DynamicCvModal: React.FC<DynamicCvModalProps> = ({ open, initialLan
         </div>
 
         {/* Printable ATS Sheet */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-8 bg-slate-900/40 print:p-0 print:bg-white print:overflow-visible">
+        <div tabIndex={0} role="region" aria-label={cvLang === "fr" ? "Contenu du CV" : "CV content"} className="flex-1 overflow-y-auto p-4 sm:p-8 bg-slate-900/40 print:p-0 print:bg-white print:overflow-visible">
           <article
             id="dynamic-ats-cv-sheet"
             className="mx-auto max-w-[820px] rounded-xl bg-white text-slate-900 p-6 sm:p-10 shadow-2xl space-y-6 print:shadow-none print:rounded-none print:p-0"

@@ -1,22 +1,32 @@
-# DR — Douae Rahmani · The Financial Muse (v21.0.0)
+> **Production = v24.0.1 — The Living Portfolio / Ultra Interactive Experience** (branche v24-ultra-interactive, tag v24.0.1, fusionnée dans main). Correctifs techniques d accessibilité et de performance sur v24.0.0, sans changement de design. Retour arrière possible vers v21.0.1 via le tag v21-prod-backup (f28f362). Voir docs/v24/CHANGELOG.md.
 
-> **DR — THE FINANCIAL MUSE.**
-> *Turning numbers into possibilities.*
+> **v24.0.0 — The Living Portfolio / Ultra Interactive Experience** (branche `v24-ultra-interactive`, tag `v24.0.0`, Preview Vercel uniquement — la production reste sur `v21.0.1`). Voir [`docs/v24/`](./docs/v24/CHANGES.md) pour l'audit, le comparatif avant/après, les tests (62/62 + 3 parcours Playwright) et les scores Lighthouse (Mobile Performance 100/100).
 
-Portfolio digital interactif conçu pour **Douae Rahmani**, élève-ingénieure en 5e année de Génie Financier (Option Actuariat & Finance, EMSI Tanger), **3e place au Forum Assur’Carrière 2026 (FMA · Prix Atlantic Re)**, disponible pour un **stage PFE de 4 mois dès le 1er février 2027**.
+# Douae Rahmani — The Finance Edition (`v23.0.1`)
 
-## Architecture en 5 Chapitres
-1. **01 — MEET DOUAE (#chapter-01)** : *The Living Signature* — monogramme DR animé en SVG/3D (lazy-loaded), portrait authentique, distinction Assur’Carrière 2026, accès direct CV & *My Story in Motion* (60 s).
-2. **02 — THE WAY I THINK (#chapter-02)** : *The Intelligence Map* — cartographie interactive reliant **Python, R, Excel, SPSS, Sage, SIMPL** aux projets, méthodes, formations et certifications (zéro barre de pourcentage).
-3. **03 — WHAT I CREATE (#chapter-03)** : *Apple Keynote Showcase* — 3 études majeures (*IPO Cash Plus*, *Montage Financier*, *Diagnostic OCP*) en 5 temps (*Problem → Approach → Innovation → Results → Learned*) avec comparateur visuel interactif Avant/Après + galerie secondaire filtrable.
-4. **04 — THE FINANCIAL EXPERIENCE (#chapter-04)** : interface unique regroupant **The Butterfly Effect**, **Market City 3D/2D**, **Financial Time Machine**, **The Market in 90 Seconds**, **Quant Lab**, **Actuarial Lab** et **The Financial Mystery** (jeu d’enquête contrôle interne).
-5. **05 — LET'S CONNECT (#contact)** : *A Letter to the Future* (enveloppe DR) + formulaire de contact sécurisé Web3Forms (enveloppe scellée, honeypot, cooldown).
+> **Signature :** *Intelligence, elegantly engineered.*
+
+Portfolio professionnel bilingue (FR / EN) de **Douae Rahmani**, élève-ingénieure en 5e année de Génie Financier (option Actuariat & Finance) à l’EMSI Tanger — 3e place au Forum Assur’Carrière 2026 (FMA · Prix Atlantic Re).
+
+## État des versions déployées
+| Environnement | Branche / Tag | Version | Statut |
+| --- | --- | --- | --- |
+| **Production** | `main` (tag `v24.0.1`) | `v24.0.1` | En ligne |
+| **Sauvegarde production précédente** | tag `v21-prod-backup` | `v21.0.1` | Conservée pour retour arrière |
+| **Preview précédente** | `v22-beautifully-engineered` | `v22.2.1` | Archivée |
+| **Preview précédente** | `v23-finance-edition` (tag `v23.0.0`) | `v23.0.0` | Preview Vercel |
+| **Preview active** | `v23-finance-edition` (tag `v23.0.1`) | `v23.0.1` | [Preview Vercel](https://douae-portfolio-kavfclgsi-rahmanidouae2005-8679.vercel.app) |
+
+## Les 3 innovations signature (v23.0.0)
+1. **The Financial X-Ray** : dissection interactive en 8 couches spatiales CSS 3D (+ fallback 2D/mobile) pour les 3 projets majeurs, avec mention honnête *« Non documenté publiquement »* en l'absence d'artefact public.
+2. **One Decision Changes Everything** : expérience macro-portefeuille unifiée (propagation 4 étages, Baseline vs Stressé, Mode Expert, Défi Audit 1 clic) — simulation pédagogique documentée et testée.
+3. **The DR Financial Times** : brèves factuelles vérifiées alimentées depuis Admin Studio (et prêtes pour Supabase RLS via `supabase/004_journal_and_xray.sql`), masquées automatiquement si aucune brève n'est publiée.
 
 ## Commandes
-- npm install
-- npm test (48 tests unitaires : moteurs financiers, Butterfly, Market City, Mystery, Time Machine)
-- npm run dev
-- VERCEL=1 npm run build
+```bash
+npm install
+npm test                    # 56 / 56 tests unitaires & calculs financiers
+VERCEL=1 npm run build      # Build de production (base "/")
+```
 
-## Documentation v21
-Consultez docs/v21/ : AUDIT.md, DECISIONS.md, DESIGN_SYSTEM.md, TESTS.md, PERFORMANCE.md, CHANGELOG.md, DEPLOY_VERCEL.md, LIMITATIONS.md.
+Documentation complète dans `docs/v23/` (`BENCHMARK.md`, `KEEP.md`, `REMOVE.md`, `IMPROVEMENTS.md`, `TESTS.md`, `BEFORE_AFTER.md`, `CHANGELOG.md`, `DEPLOY_VERCEL.md`).

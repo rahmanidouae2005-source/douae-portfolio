@@ -1,13 +1,13 @@
 {
   "name": "douae-portfolio",
   "private": true,
-  "version": "21.0.0",
+  "version": "24.0.1",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "node --test tests/finance.test.ts tests/v14.test.ts tests/marketEngine.test.ts tests/quantActuarial.test.ts tests/galaxyEngine.test.ts tests/galaxyWorldMath.test.ts tests/v20Engines.test.ts tests/v21Engines.test.ts"
+    "test": "node --test tests/finance.test.ts tests/v14.test.ts tests/marketEngine.test.ts tests/quantActuarial.test.ts tests/galaxyEngine.test.ts tests/galaxyWorldMath.test.ts tests/v20Engines.test.ts tests/v21Engines.test.ts tests/v22Engines.test.ts tests/v23Engines.test.ts tests/v24Engines.test.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.121.0",

@@ -38,6 +38,7 @@ import {
 import {
   ContentStatus,
   ManagedCertification,
+  ManagedJournalEntry,
   ManagedProject,
   ManagedSkill,
   TowerAmbiance,
@@ -67,6 +68,7 @@ type AdminTab =
   | 'skills'
   | 'profile'
   | 'appearance'
+  | 'journal'
   | 'missions'
   | 'analytics'
   | 'backup';
@@ -94,6 +96,8 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({ open, lang, onClose, o
   const [editingProj, setEditingProj] = useState<ManagedProject | null>(null);
   // Skill editor state
   const [editingSkill, setEditingSkill] = useState<ManagedSkill | null>(null);
+  // DR Financial Times journal editor state
+  const [editingJournal, setEditingJournal] = useState<ManagedJournalEntry | null>(null);
   // Profile editor state
   const [profileDraft, setProfileDraft] = useState(() => ({
     name: store.data.profile.name,
@@ -542,7 +546,8 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({ open, lang, onClose, o
                 [
                   { id: 'overview', label: 'Vue d’ensemble', icon: BarChart3 },
                   { id: 'certifications', label: 'Certifications', icon: Award, badge: store.data.certifications.length },
-                  { id: 'projects', label: 'Projets', icon: FolderKanban, badge: store.data.projects.length },
+                  { id: 'projects', label: 'Projets & X-Ray', icon: FolderKanban, badge: store.data.projects.length },
+                  { id: 'journal', label: 'DR Financial Times', icon: FileJson, badge: (store.data.journal || []).length },
                   { id: 'skills', label: 'Compétences', icon: Sparkles, badge: store.data.skills.length },
                   { id: 'profile', label: 'Profil & Parcours', icon: User },
                   { id: 'appearance', label: 'Apparence & Identité', icon: Palette },
@@ -1757,6 +1762,161 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({ open, lang, onClose, o
                       <Save className="w-3.5 h-3.5" />
                       Publier l’apparence en temps réel
                     </button>
+                  </div>
+                </div>
+              )}
+
+              {tab === 'journal' && (
+                <div className="space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h3 className="font-serif text-lg text-ink">The DR Financial Times — Brèves & Actualités</h3>
+                      <p className="text-xs text-muted">
+                        Seules les entrées au statut « published » apparaissent dans le journal public. Les brouillons restent privés jusqu’à votre validation.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setEditingJournal({
+                          id: 'ft-' + Date.now(),
+                          category: 'academic',
+                          date: new Date().toISOString().slice(0, 10),
+                          title: { fr: '', en: '' },
+                          summary: { fr: '', en: '' },
+                          source: { fr: 'Validation manuelle (Admin Studio)', en: 'Manual validation (Admin Studio)' },
+                          status: 'draft',
+                          updatedAt: new Date().toISOString(),
+                        })
+                      }
+                      className="btn-primary text-xs px-3 py-2"
+                    >
+                      <Plus className="w-3.5 h-3.5" /> Nouvelle brève
+                    </button>
+                  </div>
+
+                  {editingJournal && (
+                    <div className="rounded-xl border border-gold/40 bg-ivory p-4 space-y-3">
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+                        <input
+                          value={editingJournal.date}
+                          onChange={(e) => setEditingJournal({ ...editingJournal, date: e.target.value })}
+                          placeholder="YYYY-MM-DD"
+                          className="px-3 py-2 rounded-lg border border-line bg-white text-xs text-ink"
+                        />
+                        <select
+                          value={editingJournal.category}
+                          onChange={(e) =>
+                            setEditingJournal({ ...editingJournal, category: e.target.value as ManagedJournalEntry['category'] })
+                          }
+                          className="px-3 py-2 rounded-lg border border-line bg-white text-xs text-ink"
+                        >
+                          <option value="distinction">Distinction</option>
+                          <option value="certification">Certification</option>
+                          <option value="project">Projet</option>
+                          <option value="academic">Parcours académique</option>
+                        </select>
+                        <select
+                          value={editingJournal.status}
+                          onChange={(e) =>
+                            setEditingJournal({ ...editingJournal, status: e.target.value as ContentStatus })
+                          }
+                          className="px-3 py-2 rounded-lg border border-line bg-white text-xs text-ink"
+                        >
+                          <option value="draft">Brouillon (privé)</option>
+                          <option value="published">Publié (visible)</option>
+                          <option value="archived">Archivé</option>
+                        </select>
+                      </div>
+                      <input
+                        value={editingJournal.title.fr}
+                        onChange={(e) =>
+                          setEditingJournal({
+                            ...editingJournal,
+                            title: { ...editingJournal.title, fr: e.target.value, en: editingJournal.title.en || e.target.value },
+                          })
+                        }
+                        placeholder="Titre factuel (FR)"
+                        className="w-full px-3 py-2 rounded-lg border border-line bg-white text-xs text-ink"
+                      />
+                      <textarea
+                        rows={3}
+                        value={editingJournal.summary.fr}
+                        onChange={(e) =>
+                          setEditingJournal({
+                            ...editingJournal,
+                            summary: { ...editingJournal.summary, fr: e.target.value, en: editingJournal.summary.en || e.target.value },
+                          })
+                        }
+                        placeholder="Brève factuelle (FR)"
+                        className="w-full px-3 py-2 rounded-lg border border-line bg-white text-xs text-ink"
+                      />
+                      <div className="flex gap-2 justify-end">
+                        <button type="button" onClick={() => setEditingJournal(null)} className="btn-secondary text-xs px-3 py-1.5">
+                          Annuler
+                        </button>
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            const res = await store.upsertJournalEntry(editingJournal);
+                            setFeedback(res.ok ? 'Brève enregistrée et synchronisée.' : res.error || 'Erreur');
+                            if (res.ok) setEditingJournal(null);
+                          }}
+                          className="btn-primary text-xs px-3 py-1.5"
+                        >
+                          <Save className="w-3.5 h-3.5" /> Enregistrer
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="space-y-2">
+                    {(store.data.journal || []).map((entry) => (
+                      <div key={entry.id} className="rounded-xl border border-line bg-white p-3 flex flex-wrap items-center justify-between gap-2">
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-2 text-[11px]">
+                            <span className="font-mono text-muted">{entry.date}</span>
+                            <span className={'px-2 py-0.5 rounded-full border text-[10px] ' + STATUS_BADGE[entry.status]}>
+                              {entry.status}
+                            </span>
+                            <span className="text-muted">{entry.source.fr}</span>
+                          </div>
+                          <div className="text-sm font-medium text-ink truncate mt-0.5">{entry.title.fr}</div>
+                        </div>
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              const nextStatus: ContentStatus = entry.status === 'published' ? 'draft' : 'published';
+                              await store.upsertJournalEntry({ ...entry, status: nextStatus });
+                              setFeedback(nextStatus === 'published' ? 'Brève publiée dans DR Financial Times.' : 'Brève repassée en brouillon.');
+                            }}
+                            className="btn-secondary text-[11px] px-2.5 py-1"
+                          >
+                            {entry.status === 'published' ? 'Repasser en brouillon' : 'Publier'}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setEditingJournal(entry)}
+                            className="p-1.5 rounded-lg border border-line text-muted hover:text-ink"
+                            aria-label="Modifier"
+                          >
+                            <Edit3 className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              await store.deleteJournalEntry(entry.id);
+                              setFeedback('Brève supprimée.');
+                            }}
+                            className="p-1.5 rounded-lg border border-line text-rose-500 hover:bg-rose-50"
+                            aria-label="Supprimer"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 </div>
               )}
