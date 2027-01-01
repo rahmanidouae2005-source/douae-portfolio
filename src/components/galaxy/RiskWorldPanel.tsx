@@ -64,7 +64,7 @@ export const RiskWorldPanel: React.FC<Props> = ({ lang, questCompleted, hasFront
             {[3, 2, 1].map((impact) =>
               [1, 2, 3].map((prob) => {
                 const score = impact * prob;
-                const bg = score >= 6 ? 'bg-rose-500/25 border-rose-400/40' : score >= 3 ? 'bg-amber-400/15 border-amber-300/30' : 'bg-emerald-500/15 border-emerald-400/30';
+                const bg = score >= 6 ? 'bg-[#702D4B]/70 border-[#DCA5B5]/60' : score >= 3 ? 'bg-[#C9A87C]/25 border-[#C9A87C]/50' : 'bg-[#F5DFE8]/12 border-[#DCA5B5]/30';
                 const cards = RISK_MATRIX_CARDS.filter((c) => {
                   const p = Math.min(3, c.baseProb + (stressed ? c.stressShiftProb : 0));
                   const im = Math.min(3, c.baseImpact + (stressed ? c.stressShiftImpact : 0));

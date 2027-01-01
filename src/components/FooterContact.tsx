@@ -271,10 +271,10 @@ export const FooterContact: React.FC<FooterContactProps> = React.memo(({ lang, o
         {/* Section Header */}
         <div className="max-w-2xl">
           <p className="text-xs font-mono " style={{ color: 'var(--lux-primary)' }}>
-            {lang === 'fr' ? 'STAGE PFE · FÉVRIER 2027' : 'PFE INTERNSHIP · FEBRUARY 2027'}
+            05 · LET'S CONNECT · STAGE PFE · FÉVRIER 2027
           </p>
           <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-medium mt-2" style={{ color: 'var(--lux-ink)' }}>
-            {lang === 'fr' ? <>Contactez-<em>moi</em></> : <>Get in <em>touch</em></>}
+            <>Let&apos;s create something <em>meaningful.</em></>
           </h2>
           <p className="text-sm sm:text-base mt-3 leading-relaxed" style={{ color: 'var(--lux-ink-muted)' }}>
             {lang === 'fr'
@@ -733,7 +733,7 @@ export const FooterContact: React.FC<FooterContactProps> = React.memo(({ lang, o
           className="pt-6 border-t flex flex-col sm:flex-row items-center justify-between gap-3 text-xs"
           style={{ borderColor: 'var(--lux-border)', color: 'var(--lux-ink-muted)' }}
         >
-          <p>© {new Date().getFullYear()} Douae Rahmani — DR Financial Intelligence Platform · Tanger, Maroc</p>
+          <p className="font-mono text-[11px] tracking-wide">DOUAE RAHMANI — BEYOND NUMBERS. BEYOND LIMITS. Less noise. More intelligence.</p>
           <p className="italic font-display text-sm" style={{ color: 'var(--lux-primary-deep)' }}>
             Elegance in design. Intelligence in finance. Precision in every detail.
           </p>

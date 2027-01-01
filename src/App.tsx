@@ -1,53 +1,21 @@
-import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { ArrowUp } from 'lucide-react';
-import type Lenis from 'lenis';
 import { Lang, Theme, ViewMode } from './data/types';
-import { runThemeTransition, useEditorialTransitions } from './motion/transitions';
-import { DouaeTicker } from './components/DouaeTicker';
-import { useClosingCounters } from './hooks/useClosingCounters';
-import { Navbar } from './components/Navbar';
-import { Hero } from './components/Hero';
+import { NavbarV19 } from './components/v19/NavbarV19';
+import { HeroV19 } from './components/v19/HeroV19';
+import { ExpertiseBentoV19 } from './components/v19/ExpertiseBentoV19';
+import { SelectedWorkV19 } from './components/v19/SelectedWorkV19';
 import { RecruiterMode } from './components/RecruiterMode';
 import { LocalAssistant } from './components/LocalAssistant';
-import { PortfolioStoreProvider, isAdminFeatureEnabled, usePortfolioStore } from './store/PortfolioStore';
+import { PortfolioStoreProvider, isAdminFeatureEnabled } from './store/PortfolioStore';
 import { trackEvent } from './services/analytics';
 
-// Lazy-loaded below-the-fold destinations & modals for fast mobile LCP / low TBT
-const AcademicTimeline = lazy(() =>
-  import('./components/AcademicTimeline').then((m) => ({ default: m.AcademicTimeline }))
-);
-const ProfileBalanceSheet = lazy(() =>
-  import('./components/ProfileBalanceSheet').then((m) => ({ default: m.ProfileBalanceSheet }))
-);
-const SkillsIntelligenceMap = lazy(() =>
-  import('./components/SkillsIntelligenceMap').then((m) => ({ default: m.SkillsIntelligenceMap }))
-);
-const ProjectIntelligenceCenter = lazy(() =>
-  import('./components/ProjectIntelligenceCenter').then((m) => ({ default: m.ProjectIntelligenceCenter }))
-);
-const IpoScrollStory = lazy(() =>
-  import('./components/IpoScrollStory').then((m) => ({ default: m.IpoScrollStory }))
-);
-const FinancialGalaxySection = lazy(() =>
-  import('./components/FinancialGalaxySection').then((m) => ({ default: m.FinancialGalaxySection }))
-);
-const FinancialExchange = lazy(() =>
-  import('./components/FinancialExchange').then((m) => ({ default: m.FinancialExchange }))
-);
-const QuantRiskLab = lazy(() =>
-  import('./components/QuantRiskLab').then((m) => ({ default: m.QuantRiskLab }))
-);
-const IntelligenceDashboard = lazy(() =>
-  import('./components/IntelligenceDashboard').then((m) => ({ default: m.IntelligenceDashboard }))
+// Strictly lazy-loaded below-the-fold experience lab, contact, and modals
+const FinancialExperienceV19 = lazy(() =>
+  import('./components/v19/FinancialExperienceV19').then((m) => ({ default: m.FinancialExperienceV19 }))
 );
 const FooterContact = lazy(() =>
   import('./components/FooterContact').then((m) => ({ default: m.FooterContact }))
-);
-const RecruiterDueDiligence = lazy(() =>
-  import('./components/RecruiterDueDiligence').then((m) => ({ default: m.RecruiterDueDiligence }))
-);
-const CommandTerminal = lazy(() =>
-  import('./components/CommandTerminal').then((m) => ({ default: m.CommandTerminal }))
 );
 const CommandPalette = lazy(() =>
   import('./components/CommandPalette').then((m) => ({ default: m.CommandPalette }))
@@ -60,377 +28,203 @@ const AdminStudio = lazy(() =>
 );
 
 const SectionFallback: React.FC<{ label?: string }> = ({ label }) => (
-  <div className="min-h-[260px] flex items-center justify-center text-xs font-mono opacity-60">
-    {label || 'Chargement...'}
+  <div className="flex min-h-[220px] items-center justify-center font-mono text-xs text-[#702D4B] opacity-70 dark:text-[#C9A87C]">
+    {label ?? 'Loading...'}
   </div>
 );
 
-function AppInner() {
-  const { lastSyncNotice } = usePortfolioStore();
-
-  const [lang, setLang] = useState<Lang>(() => {
-    const saved = localStorage.getItem('dr-lang');
-    return saved === 'en' ? 'en' : 'fr';
-  });
-
-  const [theme, setTheme] = useState<Theme>(() => {
-    const saved = localStorage.getItem('dr-theme');
-    return saved === 'midnight' || saved === 'closing' ? saved : 'ballet';
-  });
-
+const PortfolioShell: React.FC = () => {
+  const [lang, setLang] = useState<Lang>('fr');
+  const [theme, setTheme] = useState<Theme>('ballet');
   const [viewMode, setViewMode] = useState<ViewMode>('immersive');
-  const [showBackToTop, setShowBackToTop] = useState(false);
-
-  useEffect(() => {
-    const onScroll = () => setShowBackToTop(window.scrollY > 480);
-    window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
-  const lenisRef = useRef<Lenis | null>(null);
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
-  const [commandOpen, setCommandOpen] = useState(false);
-  const [terminalOpen, setTerminalOpen] = useState(false);
-  const [dynamicCvOpen, setDynamicCvOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
   const [assistantOpen, setAssistantOpen] = useState(false);
+  const [dynamicCvOpen, setDynamicCvOpen] = useState(false);
+  const [adminOpen, setAdminOpen] = useState(false);
+  const [showBackTop, setShowBackTop] = useState(false);
 
-  // Security containment: Admin Studio is ONLY enabled in local DEV or when real Supabase auth is configured.
-  const [adminOpen, setAdminOpen] = useState<boolean>(() => {
-    if (!isAdminFeatureEnabled || typeof window === 'undefined') return false;
-    return window.location.hash === '#admin';
-  });
-
+  // Apply theme to <html>
   useEffect(() => {
     const root = document.documentElement;
     root.dataset.theme = theme;
     if (theme === 'midnight' || theme === 'closing') root.classList.add('dark');
     else root.classList.remove('dark');
-    localStorage.setItem('dr-theme', theme);
-    const metaTheme = document.querySelector('meta[name="theme-color"]');
-    if (metaTheme) {
-      metaTheme.setAttribute(
-        'content',
-        theme === 'midnight' ? '#180D17' : theme === 'closing' ? '#140A13' : '#FFF0F5'
-      );
-    }
   }, [theme]);
 
+  // Back-to-top visibility
   useEffect(() => {
-    document.documentElement.lang = lang;
-    localStorage.setItem('dr-lang', lang);
-  }, [lang]);
-
-  useEffect(() => {
-    const checkHash = () => {
-      if (window.location.hash === '#admin') {
-        if (isAdminFeatureEnabled) {
-          setAdminOpen(true);
-        } else {
-          window.history.replaceState(null, '', '#top');
-        }
-      } else if (window.location.hash === '#cv') {
-        setDynamicCvOpen(true);
-      }
-    };
-    checkHash();
-    window.addEventListener('hashchange', checkHash);
-    return () => window.removeEventListener('hashchange', checkHash);
+    const onScroll = () => setShowBackTop(window.scrollY > 560);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  useEffect(() => {
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced || window.innerWidth < 768) return;
-    let cancelled = false;
-    let rafId = 0;
-    let instance: Lenis | null = null;
-    const timer = window.setTimeout(() => {
-      import('lenis').then(({ default: LenisCtor }) => {
-        if (cancelled) return;
-        instance = new LenisCtor({ duration: 0.9, smoothWheel: true });
-        lenisRef.current = instance;
-        const raf = (time: number) => {
-          instance?.raf(time);
-          rafId = requestAnimationFrame(raf);
-        };
-        rafId = requestAnimationFrame(raf);
-      }).catch(() => {});
-    }, 350);
-    return () => {
-      cancelled = true;
-      window.clearTimeout(timer);
-      cancelAnimationFrame(rafId);
-      lenisRef.current = null;
-      instance?.destroy();
-    };
-  }, []);
-
+  // Private Admin shortcut (#admin -> #meet) & Command Palette (Cmd/Ctrl+K)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
-        setCommandOpen((o) => !o);
-      } else if ((e.metaKey || e.ctrlKey) && e.shiftKey && (e.code === 'KeyT' || e.key.toLowerCase() === 't')) {
+        setPaletteOpen((v) => !v);
+      }
+      if (isAdminFeatureEnabled && (e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === 'a') {
         e.preventDefault();
-        setTerminalOpen((o) => !o);
-      } else if (
-        isAdminFeatureEnabled &&
-        (e.metaKey || e.ctrlKey) &&
-        e.shiftKey &&
-        !e.altKey &&
-        (e.code === 'KeyA' || e.key.toLowerCase() === 'a')
-      ) {
-        e.preventDefault();
-        setAdminOpen((o) => !o);
+        setAdminOpen(true);
       }
     };
+    const onHash = () => {
+      if (window.location.hash === '#admin') {
+        if (isAdminFeatureEnabled) setAdminOpen(true);
+        window.history.replaceState(null, '', '#meet');
+      }
+    };
+    onHash();
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener('hashchange', onHash);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('hashchange', onHash);
+    };
   }, []);
 
-  const openProject = useCallback((id: string | null) => {
+  const navigateTo = useCallback((hash: string) => {
+    const id = hash.replace(/^#/, '');
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
+  }, []);
+
+  const openProject = useCallback((id: string) => {
     setSelectedProjectId(id);
-    if (id) {
-      setViewMode('immersive');
-      trackEvent('project_view', id);
-      window.setTimeout(() => {
-        const el = document.getElementById('projects');
-        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }, 60);
-    }
+    trackEvent('project_view', id);
+    const el = document.getElementById('work');
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
   }, []);
-
-  const navigateTo = useCallback((href: string) => {
-    setViewMode('immersive');
-    const id = href.replace(/^#/, '');
-    window.setTimeout(() => {
-      const el = document.getElementById(id);
-      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }, 60);
-  }, []);
-
-  const handleSelectTheme = useCallback((next: Theme, origin?: { x: number; y: number }) => {
-    runThemeTransition(() => setTheme(next), origin);
-  }, []);
-
-  const handleToggleRecruiter = useCallback(() => {
-    setViewMode((v) => {
-      const next = v === 'recruiter' ? 'immersive' : 'recruiter';
-      
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      return next;
-    });
-  }, []);
-
-  useEditorialTransitions(lenisRef, viewMode);
-  useClosingCounters(theme === 'closing', viewMode);
 
   return (
-    <div
-      className="min-h-screen transition-colors duration-300"
-      style={{ backgroundColor: 'var(--lux-bg)', color: 'var(--lux-ink)' }}
-    >
-      <a
-        href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-burgundy focus:text-ivory focus:text-sm"
-      >
-        {lang === 'fr' ? 'Aller au contenu principal' : 'Skip to main content'}
-      </a>
-
-      <Navbar
+    <div className="min-h-screen bg-[#FCF6F8] text-[#241A25] transition-colors dark:bg-[#241A25] dark:text-[#FCF6F8]">
+      <NavbarV19
         lang={lang}
-        onToggleLang={() => setLang((l) => (l === 'fr' ? 'en' : 'fr'))}
+        setLang={setLang}
         theme={theme}
-        onSelectTheme={handleSelectTheme}
+        onSelectTheme={setTheme}
         viewMode={viewMode}
-        onToggleViewMode={handleToggleRecruiter}
-        onOpenTerminal={() => setTerminalOpen(true)}
+        setViewMode={setViewMode}
+        onOpenDynamicCv={() => setDynamicCvOpen(true)}
+        onOpenAssistant={() => setAssistantOpen(true)}
+        onOpenPalette={() => setPaletteOpen(true)}
+        onNavigate={navigateTo}
       />
 
       {viewMode === 'recruiter' ? (
-        <RecruiterMode
-          lang={lang}
-          onExitRecruiter={() => { setViewMode('immersive'); window.history.replaceState(null, '', '#top'); window.scrollTo({ top: 0, behavior: 'auto' }); }}
-          onSelectProject={(id) => openProject(id)}
-        >
-          <Suspense fallback={<div className="dr-dd-reserve" aria-hidden="true" />}>
-            <RecruiterDueDiligence lang={lang} onSelectProject={(id) => openProject(id)} />
-          </Suspense>
-        </RecruiterMode>
-      ) : (
-        <main id="main-content">
-          {/* 1. HOME */}
-          <Hero
+        <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+          <RecruiterMode
             lang={lang}
-            onOpenRecruiter={() => setViewMode('recruiter')}
-            onOpenGalaxy={() => navigateTo('#galaxy')}
+            onExitRecruiter={() => setViewMode('immersive')}
+            onSelectProject={(id) => {
+              setViewMode('immersive');
+              setTimeout(() => openProject(id), 120);
+            }}
+          />
+        </main>
+      ) : (
+        <main>
+          {/* Chapter 1: WHO I AM */}
+          <HeroV19
+            lang={lang}
+            onDiscoverWork={() => navigateTo('#work')}
+            onExploreWorld={() => navigateTo('#experience')}
+            onOpenDynamicCv={() => setDynamicCvOpen(true)}
           />
 
-          <DouaeTicker lang={lang} />
+          {/* Chapter 2: HOW I THINK */}
+          <ExpertiseBentoV19 lang={lang} onSelectProject={openProject} />
 
-          {/* 2. PROFESSIONAL PROFILE */}
-          <div id="profile">
-            <Suspense fallback={<SectionFallback />}>
-              <AcademicTimeline lang={lang} onSelectProject={(id) => openProject(id)} />
-              <ProfileBalanceSheet lang={lang} onSelectProject={(id) => openProject(id)} />
-              <SkillsIntelligenceMap lang={lang} onSelectProject={(id) => openProject(id)} />
-            </Suspense>
-          </div>
+          {/* Chapter 3: WHAT I BUILD */}
+          <SelectedWorkV19
+            lang={lang}
+            externalProjectId={selectedProjectId}
+            onClearExternalProject={() => setSelectedProjectId(null)}
+          />
 
-          {/* 3. PROJECT INTELLIGENCE */}
-          <Suspense fallback={<SectionFallback />}>
-            <ProjectIntelligenceCenter
-              lang={lang}
-              selectedProjectId={selectedProjectId}
-              onSelectProject={openProject}
-              favoriteIds={[]}
-              onToggleFavorite={() => {}}
-            />
-            <IpoScrollStory lang={lang} onSelectProject={(id) => openProject(id)} />
-          </Suspense>
-
-          {/* 4A. DR — THE FINANCIAL GALAXY (LAZY-LOADED 3D + 2D FALLBACK) */}
-          <Suspense fallback={<SectionFallback label={lang === 'fr' ? 'Préparation de DR Financial Galaxy...' : 'Preparing DR Financial Galaxy...'} />}>
-            <FinancialGalaxySection
-              lang={lang}
-              onSelectProject={(id) => openProject(id)}
-              onOpenDynamicCv={() => setDynamicCvOpen(true)}
-            />
-          </Suspense>
-
-          {/* 4B. DR SPATIAL EXCHANGE & TRADING DAY */}
-          <Suspense fallback={<SectionFallback label={lang === 'fr' ? 'Ouverture de DR Financial Exchange...' : 'Opening DR Financial Exchange...'} />}>
-            <FinancialExchange lang={lang} onSelectProject={(id) => openProject(id)} />
-          </Suspense>
-
-          {/* 5. QUANT & RISK LAB (QUANT, ACTUARIAL & RISK TIME MACHINE) */}
-          <Suspense fallback={<SectionFallback label={lang === 'fr' ? 'Chargement du laboratoire quantitatif...' : 'Loading Quant & Risk Lab...'} />}>
-            <QuantRiskLab lang={lang} />
-          </Suspense>
-
-          {/* 6. INSIGHTS & CERTIFICATIONS */}
-          <Suspense fallback={<SectionFallback />}>
-            <IntelligenceDashboard lang={lang} onSelectProject={(id) => openProject(id)} />
-          </Suspense>
-
-          {/* 7. CONTACT */}
-          <Suspense fallback={<SectionFallback />}>
-            <FooterContact lang={lang} onOpenAssistant={() => setAssistantOpen(true)} />
+          {/* Chapter 4: EXPERIENCE MY EXPERTISE (Lazy-loaded Experience Lab + 3D Data Sculpture) */}
+          <Suspense fallback={<SectionFallback label={lang === 'fr' ? 'Préparation de The DR Financial Experience...' : 'Preparing The DR Financial Experience...'} />}>
+            <FinancialExperienceV19 lang={lang} onSelectProject={openProject} />
           </Suspense>
         </main>
       )}
 
-      {/* Analyst Command Terminal */}
-      {terminalOpen && (
-        <Suspense fallback={null}>
-          <CommandTerminal
-            open={terminalOpen}
-            lang={lang}
-            theme={theme}
-            onClose={() => setTerminalOpen(false)}
-            onNavigate={navigateTo}
-            onSelectProject={(id) => openProject(id)}
-            onOpenDynamicCv={() => setDynamicCvOpen(true)}
-            onRecruiter={() => setViewMode('recruiter')}
-            onSelectTheme={(t) => handleSelectTheme(t)}
-          />
-        </Suspense>
-      )}
+      {/* Chapter 5: LET'S CONNECT */}
+      <Suspense fallback={<SectionFallback />}>
+        <FooterContact lang={lang} onOpenAssistant={() => setAssistantOpen(true)} />
+      </Suspense>
 
-      {/* Command Palette */}
-      {commandOpen && (
-        <Suspense fallback={null}>
-          <CommandPalette
-            open={commandOpen}
-            lang={lang}
-            theme={theme}
-            viewMode={viewMode}
-            onClose={() => setCommandOpen(false)}
-            onNavigate={navigateTo}
-            onSelectProject={(id) => openProject(id)}
-            onSelectTheme={(t) => handleSelectTheme(t)}
-            onToggleLang={() => setLang((l) => (l === 'fr' ? 'en' : 'fr'))}
-            onToggleViewMode={handleToggleRecruiter}
-            onOpenJourney={() => {}}
-            onOpenPassport={() => {}}
-            onOpenLive={() => {}}
-            onOpenTerminal={() => setTerminalOpen(true)}
-            onOpenVault={() => {}}
-            onOpenXp={() => {}}
-            onOpenQuest={() => navigateTo('#exchange')}
-          />
-        </Suspense>
-      )}
-
-      {/* Dynamic CV Modal */}
-      {dynamicCvOpen && (
-        <Suspense fallback={null}>
-          <DynamicCvModal
-            open={dynamicCvOpen}
-            initialLang={lang}
-            onClose={() => setDynamicCvOpen(false)}
-          />
-        </Suspense>
-      )}
-
-      {/* Private Admin Studio (never enabled in public production without Supabase) */}
-      {isAdminFeatureEnabled && adminOpen && (
-        <Suspense fallback={null}>
-          <AdminStudio
-            open={adminOpen}
-            lang={lang}
-            onClose={() => {
-              setAdminOpen(false);
-              if (window.location.hash === '#admin') {
-                window.history.replaceState(null, '', '#top');
-              }
-            }}
-            onOpenDynamicCv={() => setDynamicCvOpen(true)}
-            onPreviewTheme={(t) => handleSelectTheme(t)}
-          />
-        </Suspense>
-      )}
-
-      {/* Ask Douae (Douae AI) */}
+      {/* Secondary Overlays (Contextual — Never Cluttering the Main Flow) */}
       <LocalAssistant
         lang={lang}
-        hidden={Boolean(terminalOpen || selectedProjectId || commandOpen || dynamicCvOpen || adminOpen)}
+        hidden={Boolean(selectedProjectId || paletteOpen || dynamicCvOpen || adminOpen)}
         externalOpen={assistantOpen}
         onExternalOpenChange={setAssistantOpen}
         onNavigate={navigateTo}
-        onSelectProject={(id) => openProject(id)}
+        onSelectProject={openProject}
         onOpenDynamicCv={() => setDynamicCvOpen(true)}
-        onOpenGalaxy={() => navigateTo('#galaxy')}
+        onOpenGalaxy={() => navigateTo('#experience')}
       />
 
-      {showBackToTop && (
+      {paletteOpen && (
+        <Suspense fallback={null}>
+          <CommandPalette
+            open={paletteOpen}
+            lang={lang}
+            theme={theme}
+            viewMode={viewMode}
+            onClose={() => setPaletteOpen(false)}
+            onNavigate={navigateTo}
+            onSelectProject={openProject}
+            onSelectTheme={setTheme}
+            onToggleLang={() => setLang((l) => (l === 'fr' ? 'en' : 'fr'))}
+            onToggleViewMode={() => setViewMode((m) => (m === 'recruiter' ? 'immersive' : 'recruiter'))}
+            onOpenJourney={() => navigateTo('#meet')}
+            onOpenPassport={() => navigateTo('#expertise')}
+            onOpenLive={() => navigateTo('#experience')}
+            onOpenTerminal={() => setAssistantOpen(true)}
+            onOpenVault={() => navigateTo('#work')}
+            onOpenXp={() => navigateTo('#experience')}
+            onOpenQuest={() => navigateTo('#experience')}
+          />
+        </Suspense>
+      )}
+
+      {dynamicCvOpen && (
+        <Suspense fallback={null}>
+          <DynamicCvModal open={dynamicCvOpen} initialLang={lang} onClose={() => setDynamicCvOpen(false)} />
+        </Suspense>
+      )}
+
+      {adminOpen && isAdminFeatureEnabled && (
+        <Suspense fallback={null}>
+          <AdminStudio open={adminOpen} lang={lang} onClose={() => setAdminOpen(false)} onOpenDynamicCv={() => setDynamicCvOpen(true)} onPreviewTheme={setTheme} />
+        </Suspense>
+      )}
+
+      {showBackTop && (
         <button
           type="button"
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-          aria-label={lang === 'fr' ? 'Retour en haut' : 'Back to top'}
-          className="fixed bottom-20 right-5 z-[70] p-2.5 rounded-full bg-white/90 dark:bg-midnight-900/90 border border-champagne/40 text-burgundy dark:text-champagne shadow-md hover:scale-105 transition print:hidden"
+          aria-label="Back to top"
+          className="fixed bottom-20 right-5 z-30 rounded-full border border-[#DCA5B5]/60 bg-[#FCF6F8]/95 p-2.5 text-[#702D4B] shadow-md transition hover:bg-[#F5DFE8] dark:border-white/15 dark:bg-[#241A25] dark:text-[#C9A87C]"
         >
-          <ArrowUp className="w-4 h-4" aria-hidden="true" />
+          <ArrowUp className="h-4 w-4" />
         </button>
-      )}
-
-      {lastSyncNotice && (
-        <div
-          role="status"
-          data-testid="realtime-sync-toast"
-          className="fixed bottom-5 left-5 z-[90] px-4 py-2 rounded-full text-xs font-mono bg-burgundy text-ivory shadow-lg border border-champagne/40 print:hidden"
-        >
-          {lastSyncNotice}
-        </div>
       )}
     </div>
   );
-}
+};
 
-export default function App() {
+export function App() {
   return (
     <PortfolioStoreProvider>
-      <AppInner />
+      <PortfolioShell />
     </PortfolioStoreProvider>
   );
 }
+
+export default App;
