@@ -14,6 +14,8 @@ interface NavbarV22Props {
   onOpenAssistant: () => void;
   onOpenPalette: () => void;
   onNavigate: (hash: string) => void;
+  scrollProgress?: number;
+  scrolled?: boolean;
 }
 
 const CHAPTERS = [
@@ -36,6 +38,8 @@ export const NavbarV22: React.FC<NavbarV22Props> = ({
   onOpenAssistant,
   onOpenPalette,
   onNavigate,
+  scrollProgress = 0,
+  scrolled = false,
 }) => {
   const [activeId, setActiveId] = useState('chapter-01');
   const [moreOpen, setMoreOpen] = useState(false);
@@ -74,8 +78,14 @@ export const NavbarV22: React.FC<NavbarV22Props> = ({
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#DCA5B5]/55 bg-[#FCF7FA]/95 backdrop-blur-md dark:border-white/10 dark:bg-[#241A25]/95">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4 sm:px-6">
+    <header className={`sticky top-0 z-40 transition-all duration-300 ${scrolled ? 'px-3 pt-2.5 sm:px-6' : 'border-b border-[#DCA5B5]/55 bg-[#FCF7FA]/95 backdrop-blur-md dark:border-white/10 dark:bg-[#241A25]/95'}`}>
+      <div aria-hidden="true" className="pointer-events-none fixed left-0 right-0 top-0 z-50 h-[2px] bg-transparent">
+        <div
+          className="h-full origin-left bg-gradient-to-r from-[#702D4B] via-[#B76E91] to-[#C9A87C] transition-transform duration-100"
+          style={{ transform: `scaleX(${scrollProgress.toFixed(4)})` }}
+        />
+      </div>
+      <div className={`mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4 transition-all duration-300 sm:px-6 ${scrolled ? 'rounded-full border border-[#DCA5B5]/70 bg-[#FCF7FA]/90 shadow-lg shadow-[#702D4B]/12 backdrop-blur-xl dark:border-[#C9A87C]/25 dark:bg-[#1E1520]/92' : ''}`}>
         <button
           type="button"
           onClick={() => jump('chapter-01')}

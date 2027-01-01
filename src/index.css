@@ -1751,3 +1751,136 @@ main h2 em, .dr-section-title em { padding-bottom: 0.08em; }
   -webkit-backdrop-filter: blur(14px);
   border: 1px solid rgba(230, 179, 197, 0.22);
 }
+
+
+/* ===== v22.1 Creative Motion & Craft (Girly Luxury x Editorial) ===== */
+.dr-dot-grid {
+  background-image: radial-gradient(rgba(183, 110, 145, 0.22) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+.dark .dr-dot-grid {
+  background-image: radial-gradient(rgba(201, 168, 124, 0.16) 1px, transparent 1px);
+}
+
+.dr-portrait-stage {
+  position: relative;
+  --px: 50%;
+  --py: 50%;
+  --pspot: 0;
+}
+.dr-portrait-grid-reveal {
+  position: absolute;
+  inset: -14px;
+  border-radius: 2.25rem;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, rgba(183, 110, 145, 0.22) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(183, 110, 145, 0.22) 1px, transparent 1px);
+  background-size: 22px 22px;
+  opacity: var(--pspot);
+  transition: opacity 320ms ease;
+  -webkit-mask-image: radial-gradient(210px circle at var(--px) var(--py), rgba(0, 0, 0, 1), transparent 72%);
+  mask-image: radial-gradient(210px circle at var(--px) var(--py), rgba(0, 0, 0, 1), transparent 72%);
+}
+.dark .dr-portrait-grid-reveal {
+  background-image:
+    linear-gradient(to right, rgba(201, 168, 124, 0.28) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(201, 168, 124, 0.28) 1px, transparent 1px);
+}
+
+.dr-spotlight-card {
+  position: relative;
+  overflow: hidden;
+  --mx: -300px;
+  --my: -300px;
+}
+.dr-spotlight-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 280ms ease;
+  background: radial-gradient(
+    360px circle at var(--mx) var(--my),
+    rgba(201, 168, 124, 0.16),
+    rgba(183, 110, 145, 0.08) 42%,
+    transparent 72%
+  );
+}
+.dr-spotlight-card:hover::before {
+  opacity: 1;
+}
+
+@keyframes dr-marquee-scroll {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
+}
+.dr-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: dr-marquee-scroll 34s linear infinite;
+}
+.dr-marquee-track:hover {
+  animation-play-state: paused;
+}
+
+@keyframes dr-mesh-float-a {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(28px, -18px, 0) scale(1.06); }
+}
+@keyframes dr-mesh-float-b {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(-24px, 22px, 0) scale(1.05); }
+}
+.dr-mesh-a { animation: dr-mesh-float-a 16s ease-in-out infinite; }
+.dr-mesh-b { animation: dr-mesh-float-b 20s ease-in-out infinite; }
+
+@keyframes dr-wire-flow {
+  0% { stroke-dashoffset: 36; }
+  100% { stroke-dashoffset: 0; }
+}
+.dr-wire-flow {
+  stroke-dasharray: 5 7;
+  animation: dr-wire-flow 1.8s linear infinite;
+}
+
+@keyframes dr-live-ring {
+  0% { transform: scale(1); opacity: 0.75; }
+  100% { transform: scale(2.35); opacity: 0; }
+}
+.dr-live-ring {
+  animation: dr-live-ring 2.2s cubic-bezier(0.2, 0.7, 0.2, 1) infinite;
+}
+
+@keyframes dr-word-in {
+  0% { opacity: 0; transform: translateY(10px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+.dr-word-in {
+  display: inline-block;
+  animation: dr-word-in 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.dr-sheet-section {
+  border-top-left-radius: 2rem;
+  border-top-right-radius: 2rem;
+  box-shadow: 0 -14px 40px -26px rgba(36, 26, 37, 0.16);
+}
+.dark .dr-sheet-section {
+  box-shadow: 0 -14px 40px -26px rgba(0, 0, 0, 0.5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dr-marquee-track,
+  .dr-mesh-a,
+  .dr-mesh-b,
+  .dr-wire-flow,
+  .dr-live-ring,
+  .dr-word-in {
+    animation: none !important;
+  }
+  .dr-portrait-grid-reveal {
+    transition: none !important;
+  }
+}

@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { ArrowUpRight, Award, BookOpen, Calendar, ChevronDown, ChevronUp, ExternalLink, Layers, Wrench } from 'lucide-react';
 import { Lang } from '../../data/types';
 import { usePortfolioStore } from '../../store/PortfolioStore';
+import { OrbitalProcessDialV22, SpotlightCard, StickyTimelineV22 } from './CreativeMotionV22';
 import {
   CANONICAL_TOOL_ORDER,
   EXPERTISE_FAMILIES_V22,
@@ -53,7 +54,7 @@ export const ExpertiseV22: React.FC<ExpertiseV22Props> = ({ lang, onSelectProjec
   const activeStep = PROBLEM_SOLVING_STEPS_V22[activeStepIdx] ?? PROBLEM_SOLVING_STEPS_V22[0];
 
   return (
-    <section id="chapter-02" aria-label="02 — EXPERTISE" className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+    <section id="chapter-02" aria-label="02 — EXPERTISE" data-reveal className="dr-sheet-section mx-auto max-w-6xl px-4 py-20 sm:px-6">
       {/* PART A: 6-FAMILY FINANCIAL EXPERTISE MAP */}
       <div className="mb-8 max-w-3xl">
         <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-[#702D4B] dark:text-[#C9A87C]">
@@ -242,8 +243,16 @@ export const ExpertiseV22: React.FC<ExpertiseV22Props> = ({ lang, onSelectProjec
           })}
         </div>
 
-        {/* Dynamic Step Detail Panel */}
-        <div className="mt-5 grid grid-cols-1 gap-4 rounded-2xl border border-white/10 bg-black/25 p-5 lg:grid-cols-12">
+        {/* Dynamic Orbital Dial + Step Detail Panel (Amine-inspired interactive ring) */}
+        <SpotlightCard className="mt-5 grid grid-cols-1 items-center gap-6 rounded-2xl border border-white/10 bg-black/25 p-5 lg:grid-cols-12">
+          <div className="lg:col-span-4">
+            <OrbitalProcessDialV22
+              activeIndex={activeStepIdx}
+              onSelect={setActiveStepIdx}
+              lang={lang}
+            />
+          </div>
+          <div className="grid grid-cols-1 gap-4 lg:col-span-8 lg:grid-cols-12">
           <div className="space-y-2.5 lg:col-span-5">
             <h4 className="font-serif text-xl font-medium text-[#FCF7FA]">
               0{activeStep.step} · {fr ? activeStep.titleFr : activeStep.titleEn}
@@ -287,6 +296,7 @@ export const ExpertiseV22: React.FC<ExpertiseV22Props> = ({ lang, onSelectProjec
             </button>
           </div>
         </div>
+        </SpotlightCard>
       </div>
 
       {/* PART C: PROFESSIONAL ACTIVITY TIMELINE (Progressive Disclosure) */}
@@ -316,41 +326,31 @@ export const ExpertiseV22: React.FC<ExpertiseV22Props> = ({ lang, onSelectProjec
         </div>
 
         {showActivity && (
-          <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-12">
-            <div className="space-y-2.5 lg:col-span-8">
-              {publishedTimeline.map((step) => (
-                <div key={step.id} className="rounded-2xl border border-[#DCA5B5]/50 bg-[#FCF7FA] p-3.5 dark:border-white/10 dark:bg-[#241A25]/80">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="text-xs font-semibold text-[#241A25] dark:text-[#FCF7FA]">
-                      {step.title[lang]} — {step.organization[lang]}
-                    </p>
-                    <span className="font-mono text-[10px] font-semibold text-[#702D4B] dark:text-[#C9A87C]">
-                      {step.period[lang]}
-                    </span>
-                  </div>
-                  <p className="mt-1 text-xs text-[#3E2736] dark:text-[#E8D4DF]">{step.description[lang]}</p>
-                </div>
-              ))}
-            </div>
-            <div className="space-y-2.5 lg:col-span-4">
-              <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#702D4B] dark:text-[#C9A87C]">
-                GITHUB PUBLIC · rahmanidouae2005-source
+          <div className="mt-5 space-y-6 border-t border-[#DCA5B5]/40 pt-5 dark:border-white/10">
+            <StickyTimelineV22 items={publishedTimeline} lang={lang} />
+
+            {/* Real public GitHub repos */}
+            <div className="rounded-2xl border border-[#DCA5B5]/50 bg-[#FCF7FA] p-4 dark:border-white/10 dark:bg-[#1A131C]">
+              <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#702D4B] dark:text-[#C9A87C]">
+                GITHUB PUBLIC · RAHMANIDOUAE2005-SOURCE
               </p>
-              {VERIFIED_GITHUB_REPOS.map((repo) => (
-                <a
-                  key={repo.name}
-                  href={repo.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="block rounded-2xl border border-[#DCA5B5]/55 bg-[#FCF7FA] p-3.5 transition hover:border-[#702D4B] dark:border-white/10 dark:bg-[#241A25]/80"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs font-semibold text-[#241A25] dark:text-[#FCF7FA]">{repo.name}</span>
-                    <ExternalLink className="h-3.5 w-3.5 text-[#702D4B] dark:text-[#C9A87C]" aria-hidden="true" />
-                  </div>
-                  <p className="mt-1 text-[11px] text-[#3E2736] dark:text-[#E8D4DF]">{fr ? repo.descFr : repo.descEn}</p>
-                </a>
-              ))}
+              <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                {VERIFIED_GITHUB_REPOS.map((repo) => (
+                  <a
+                    key={repo.name}
+                    href={repo.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="flex items-start justify-between gap-2 rounded-xl border border-[#DCA5B5]/45 bg-white p-3 transition hover:border-[#702D4B] dark:border-white/10 dark:bg-white/5"
+                  >
+                    <div>
+                      <p className="font-mono text-xs font-semibold text-[#241A25] dark:text-[#FCF7FA]">{repo.name}</p>
+                      <p className="mt-0.5 text-[11px] text-[#5B4958] dark:text-[#D5C3CF]">{fr ? repo.descFr : repo.descEn}</p>
+                    </div>
+                    <ExternalLink className="h-3.5 w-3.5 shrink-0 text-[#702D4B] dark:text-[#C9A87C]" aria-hidden="true" />
+                  </a>
+                ))}
+              </div>
             </div>
           </div>
         )}

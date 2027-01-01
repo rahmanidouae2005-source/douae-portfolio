@@ -2,6 +2,7 @@ import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { ArrowUp } from 'lucide-react';
 import { Lang, Theme, ViewMode } from './data/types';
 import { NavbarV22 } from './components/v22/NavbarV22';
+import { useCreativeMotion } from './components/v22/CreativeMotionV22';
 import { HeroV22 } from './components/v22/HeroV22';
 import { ExpertiseV22 } from './components/v22/ExpertiseV22';
 import { SelectedWorkV22 } from './components/v22/SelectedWorkV22';
@@ -49,6 +50,7 @@ const PortfolioShell: React.FC = () => {
   const [storyOpen, setStoryOpen] = useState(false);
   const [adminOpen, setAdminOpen] = useState(false);
   const [showBackTop, setShowBackTop] = useState(false);
+  const { scrollProgress, scrolled } = useCreativeMotion();
 
   useEffect(() => {
     const root = document.documentElement;
@@ -116,6 +118,8 @@ const PortfolioShell: React.FC = () => {
         onOpenAssistant={() => setAssistantOpen(true)}
         onOpenPalette={() => setPaletteOpen(true)}
         onNavigate={navigateTo}
+        scrollProgress={scrollProgress}
+        scrolled={scrolled}
       />
 
       {viewMode === 'recruiter' ? (

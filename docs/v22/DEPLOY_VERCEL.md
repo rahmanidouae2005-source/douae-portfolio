@@ -12,3 +12,11 @@
 1. Vérifier la Preview sur desktop et mobile via le lien de partage.
 2. Fusionner `v22-beautifully-engineered` dans `main` uniquement après accord explicite de Douae.
 3. Configurer `VITE_SUPABASE_URL` et `VITE_SUPABASE_ANON_KEY` sur Vercel si la synchronisation distante multi-appareils est souhaitée.
+
+
+## Preview v22.1.0 (Creative Craft Upgrade)
+- **Tag** : `v22.1.0` (branche `v22-beautifully-engineered`, `target: null` — Preview UNIQUEMENT)
+- **Deployment ID** : `dpl_8pX2C89FjWSL5XEDqWM9XeG7ywd3`
+- **Preview URL** : `https://douae-portfolio-c4n2qogpd-rahmanidouae2005-8679.vercel.app`
+- **Share Link** : `https://douae-portfolio-c4n2qogpd-rahmanidouae2005-8679.vercel.app/?_vercel_share=ak97SuKpaqMlU0ryl1Kk3oMCMTtAfOmA`
+- **Expiration** : **2 janvier 2027 à 12h20 (Africa/Casablanca, UTC+0)**

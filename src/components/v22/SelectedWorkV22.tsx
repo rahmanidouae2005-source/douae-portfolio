@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowUpRight, ChevronDown, ChevronUp, Search, SlidersHorizontal, X } from 'lucide-react';
 import { CaseStudy, Lang } from '../../data/types';
 import { usePortfolioStore } from '../../store/PortfolioStore';
+import { SpotlightCard } from './CreativeMotionV22';
 import { buildTwelvePartCaseStudy } from '../../engines/v22Engines';
 
 interface SelectedWorkV22Props {
@@ -133,7 +134,7 @@ export const SelectedWorkV22: React.FC<SelectedWorkV22Props> = ({
   );
 
   return (
-    <section id="chapter-03" aria-label="03 — SELECTED WORK" className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+    <section id="chapter-03" aria-label="03 — SELECTED WORK" data-reveal className="dr-sheet-section mx-auto max-w-6xl px-4 py-20 sm:px-6">
       <div className="mb-12 max-w-3xl">
         <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-[#702D4B] dark:text-[#C9A87C]">
           03 · SELECTED WORK · 12-PART TECHNICAL CASE STUDIES
@@ -150,9 +151,9 @@ export const SelectedWorkV22: React.FC<SelectedWorkV22Props> = ({
         {flagship.map((p, idx) => {
           const cs = buildTwelvePartCaseStudy(p, lang);
           return (
-            <article
+            <SpotlightCard
               key={p.id}
-              className="overflow-hidden rounded-[30px] border border-[#DCA5B5]/50 bg-gradient-to-br from-[#241A25] via-[#311B2D] to-[#201322] p-6 text-[#FCF7FA] shadow-xl sm:p-8"
+              className="rounded-[30px] border border-[#DCA5B5]/50 bg-gradient-to-br from-[#241A25] via-[#311B2D] to-[#201322] p-6 text-[#FCF7FA] shadow-xl sm:p-8"
             >
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
@@ -205,7 +206,7 @@ export const SelectedWorkV22: React.FC<SelectedWorkV22Props> = ({
                 onChange={(v) => setSplits((s) => ({ ...s, [p.id]: v }))}
                 fr={fr}
               />
-            </article>
+            </SpotlightCard>
           );
         })}
       </div>

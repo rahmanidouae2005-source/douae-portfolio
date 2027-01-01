@@ -1,4 +1,11 @@
-# Changelog — v22.0.0
+# Changelog — v22.1.0
+
+## [22.1.0] — 2027-01-01 (Creative Craft Upgrade)
+### Added
+- `docs/v22/AMINE_CREATIVE_ANALYSIS.md` : audit créatif passif détaillé d'Amine (`medamineelkhattabi.me/fr`) et adaptations fidèles à l'identité DR Finance.
+- `src/components/v22/CreativeMotionV22.tsx` : Lenis smooth scroll desktop + GSAP ScrollTrigger `[data-reveal]`, barre de progression 2 px, navbar morphing en pilule vitrée flottante au scroll, `SpotlightCard` à suivi curseur sans re-render, `MagneticButton`, `MarqueeBandV22` infini, `OrbitalProcessDialV22` 6 nœuds, `StickyTimelineV22` (colonne gauche sticky + anneau SVG synchronisé au scroll), et horloge temps réel de Tanger (`GMT+0`) avec anneau `live-ring`.
+- Hero v22.1 : grille architecturale nacrée, orbes mesh doux, verbe italique rotatif (*insights. / models. / clarity.*), et révélation de grille au survol du grand portrait.
+- Connecteurs SVG animés (`dr-wire-flow`) sur les pipelines de Selected Work.
 
 ## [22.0.0] — 2027-01-01
 ### Added
